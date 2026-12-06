@@ -40,6 +40,8 @@ const FORUM = [
   { id: 'craft', name: 'Craft & forms', name_ro: 'Tehnică și forme', desc: 'Meter, rhyme, forms, revision and technique.', desc_ro: 'Metrică, rimă, forme, revizie și tehnică.' },
   { id: 'contests', name: 'Contests & challenges', name_ro: 'Concursuri și provocări', desc: 'Talk about contests and the weekly challenge.', desc_ro: 'Discuții despre concursuri și provocarea săptămânii.' },
   { id: 'reading', name: 'Reading & books', name_ro: 'Lecturi și cărți', desc: 'Recommend poets, books and anthologies.', desc_ro: 'Recomandă poeți, cărți și antologii.' },
+  { id: 'articles', name: 'Articles', name_ro: 'Articole', desc: 'Essays and articles by members about poetry, reading and writing.', desc_ro: 'Eseuri și articole scrise de membri despre poezie, lectură și scris.' },
+  { id: 'classifieds', name: 'Classifieds', name_ro: 'Anunțuri', desc: 'Members\' announcements: new books, readings, events, calls for submissions. Free; no paid advertising.', desc_ro: 'Anunțurile membrilor: cărți noi, lecturi, evenimente, apeluri la texte. Gratuit; fără reclame plătite.' },
   { id: 'cafe', name: "Poets' café", name_ro: 'Cafeneaua poeților', desc: 'Off-topic chat.', desc_ro: 'Discuții libere.' },
 ];
 const FORUM_IDS = new Set(FORUM.map(f => f.id));

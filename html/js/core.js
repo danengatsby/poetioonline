@@ -167,9 +167,9 @@ const NAV = [
 ];
 const NAV_ALIAS = {poem:"poems",poet:"poets",contest:"contests",challenge:"challenges",book:"library",books:"library",thread:"forum",post:"blog",form:"forms",forms:"forms",notifications:"my",game:"tools",tool:"tools"};
 const NAV2 = [   // [data-nav, link, label, title]
-  ["forms","#/forms","Poem Types"],["","#/library?kind=book","Books"],["tools","#/tools","Resources"],["blog","#/blog","Blog"],
-  ["","#/tools/syllables","Syllable Counter"],["challenges","#/challenges","Challenges"],["forum","#/forum","Forum"],["potd","#/potd","POTD","Poem of the Day"],
-  ["","#/poems?sort=new","New Poems"],["","#/library?kind=anthology","Anthologies"],["community","#/community","Community"],["quotes","#/quotes","Quotes"],
+  ["forms","#/forms","Poem Types"],["","#/library?kind=book","Books"],["tools","#/tools","Resources"],["blog","#/blog","Blogs"],
+  ["","#/tools/syllables","Syllable Counter"],["","#/forum/articles","Articles"],["forum","#/forum","Forum"],["potd","#/potd","POTD","Poem of the Day"],
+  ["","#/poems?sort=new","New Poems"],["","#/library?kind=anthology","Anthology"],["","#/forum/classifieds","Classifieds"],["quotes","#/quotes","Quotes"],
 ];
 const USER_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path fill="currentColor" d="M3.5 21c.6-4.6 4-7 8.5-7s7.9 2.4 8.5 7z"/></svg>`;
 const FOOT_COUNTRIES = ["Romania","Moldova","England","Scotland","Ireland","United States","Canada","France","Germany","Austria","Spain","Italy"];
@@ -194,8 +194,8 @@ function renderChrome(){
       <a href="#/tools" class="nb-orange">${t("Fun & Games")}</a>
       <a href="#/poems" data-nav="poems">${t("Poems")}</a>
       <a href="#/poets" data-nav="poets">${t("Poets")}</a>
-      <a href="#/poems?type=famous">${t("Classic Poems")}</a>
-      <a href="#/poets?type=famous">${t("Classic Poets")}</a>
+      <a href="#/poems?type=famous">${t("Famous Poems")}</a>
+      <a href="#/poets?type=famous">${t("Famous Poets")}</a>
       <a href="#/tools/rhymes" title="${esc(t("Rhyme Finder"))}">${t("Dictionary")}</a>
     </div>
     <div class="nav-row">${NAV2.map(([k,h,l,ti])=>`<a href="${h}"${k?` data-nav="${k}"`:""}${ti?` title="${esc(t(ti))}"`:""}>${t(l)}</a>`).join("")}</div>
@@ -225,11 +225,11 @@ function renderChrome(){
 function renderUser(){
   const el=$("#user-area"), tabs=$("#user-tabs"); if(!el) return;
   el.innerHTML = P.ME
-    ? `${t("Hi")}, <a href="#/poet/me">${esc(P.ME.name)}</a>${P.premiumBadge(P.ME.premium)}`
+    ? `${t("Hi")}, <a href="#/poet/me">${esc(P.ME.name)}</a>${P.premiumBadge(P.ME.premium)}${P.isStaff()?` · <a href="#/admin">${t("Admin")}</a>`:""}`
     : `<a href="#/join">${t("Sign in")}</a> · <a href="#/join?mode=register">${t("Join Free")}</a>`;
   if (!tabs) return;
   tabs.innerHTML = P.ME
-    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Logout")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/my" data-nav="my" class="nb-sky nb-bell" id="nav-bell" aria-label="${esc(t("My Member Area"))}" title="${esc(t("My Member Area"))}">${USER_ICON}<span class="nbadge" id="nbadge" hidden></span></a>`
+    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Logout")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a><a href="#/my" data-nav="my" class="nb-sky nb-bell" id="nav-bell" aria-label="${esc(t("My Member Area"))}" title="${esc(t("My Member Area"))}">${USER_ICON}<span class="nbadge" id="nbadge" hidden></span></a>`
     : `<a href="#/join" data-nav="join" class="nb-orange">${t("Sign in")}</a><a href="#/join?mode=register" class="nb-grey">${t("Join Free")}</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
   P.setUnread(P.unread);
   const so=$("#nav-signout");
