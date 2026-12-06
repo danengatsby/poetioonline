@@ -197,7 +197,7 @@ function renderChrome(){
     ${t("Poems are © {year} of their respective authors.",{year:y})} © ${y} POETIO. ${t("Classic poems are in the public domain.")}
   </div></div>
   <div class="wrap footer-grid">
-    <div><h4>${t("Member Area")}</h4>${links(T([["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
+    <div><h4>${t("Member Area")}</h4>${links(T([["#/my","My Member Area"],["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
     <div><h4>${t("Member Poems")}</h4>${links(T([["#/poems?sort=featured","Recommended Poems"],["#/poems?type=member","New Poems"],["#/poems?sort=liked","Most Liked Poems"]]))}
       <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member","Member Poets"],["#/poets","All Poets"],["#/community","Community Activity"]]))}</div>
     <div><h4>${t("Poems by Topic")}</h4>${links(PN.categories.slice(0,12).map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}</div>
@@ -215,7 +215,7 @@ function renderUser(){
     : `<a href="#/join">${t("Sign in")}</a> · <a href="#/join?mode=register">${t("Join Free")}</a>`;
   if (!tabs) return;
   tabs.innerHTML = P.ME
-    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/notifications" data-nav="notifications" class="nb-sky nb-bell" id="nav-bell">${BELL_ICON}<span class="nbadge" id="nbadge" hidden></span></a><a href="#/account" data-nav="account" class="nb-sky" aria-label="${esc(t("Account"))}" title="${esc(t("Account"))}">${USER_ICON}</a>`
+    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/notifications" data-nav="notifications" class="nb-sky nb-bell" id="nav-bell">${BELL_ICON}<span class="nbadge" id="nbadge" hidden></span></a><a href="#/my" data-nav="my" class="nb-sky" aria-label="${esc(t("My Member Area"))}" title="${esc(t("My Member Area"))}">${USER_ICON}</a>`
     : `<a href="#/join" data-nav="join" class="nb-orange">${t("Sign in")}</a><a href="#/join?mode=register" class="nb-grey">${t("Join Free")}</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
   P.setUnread(P.unread);
   const so=$("#nav-signout");
@@ -263,6 +263,7 @@ document.addEventListener("click", e => {
   e.preventDefault(); P.go(href);
 });
 let seq=0, lastPath=null;
+const MEMBER_PAGES = new Set(["my","account","write","notifications","stats"]);
 async function route(opts={}){
   normalizeHash();
   const my=++seq;
@@ -281,6 +282,7 @@ async function route(opts={}){
   catch(e) { failed=true; html = e.status===404 ? P.notFound(e.message) : `<div class="empty"><h1>${t("Something went wrong")}</h1><p>${esc(e.message)}</p><p><button id="reload-btn">${t("Try again")}</button></p></div>`; }
   clearTimeout(slow);
   if (my!==seq || html===null) return;   // a newer navigation started, or the page redirected
+  if (!failed && P.ME && MEMBER_PAGES.has(name)) html = `<a class="member-bar" href="#/my">${t("Member Area")}</a>` + html;   // green bar on the member's own pages
   app.innerHTML = html;
   const rb=$("#reload-btn",app); if(rb) rb.onclick=()=>location.reload();
   if (!failed && page.after) { try { page.after(params, parts[1], parts[2]); } catch(e) { console.error(e); } }

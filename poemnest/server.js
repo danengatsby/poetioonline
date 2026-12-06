@@ -1286,6 +1286,25 @@ route('POST', '/api/notifications/read', (ctx) => {
 });
 
 /* ---------- premium ---------- */
+/* member home (/my): counts and lists for the member's own dashboard */
+route('GET', '/api/me/home', (ctx) => {
+  const u = needUser(ctx), id = u.id;
+  const n = (sql, ...a) => q1(sql, ...a).n;
+  return {
+    poems: n('SELECT COUNT(*) n FROM poems WHERE user_id=?', id),
+    pinned: n('SELECT COUNT(*) n FROM poems WHERE user_id=? AND pinned=1', id),
+    followers: n('SELECT COUNT(*) n FROM follows WHERE followee_id=?', id),
+    following: n('SELECT COUNT(*) n FROM follows WHERE follower_id=?', id),
+    books: n('SELECT COUNT(*) n FROM books WHERE user_id=?', id),
+    likes: n('SELECT COUNT(*) n FROM likes l JOIN poems p ON p.id=l.poem_id WHERE p.user_id=? AND l.user_id<>?', id, id),
+    comments: n(`SELECT COUNT(*) n FROM comments c JOIN poems p ON p.id=c.poem_id WHERE p.user_id=? AND c.user_id<>? AND ${NOT_BANNED('c.user_id')}`, id, id),
+    entries: qa(`SELECT c.slug AS contest, c.title, c.title_ro, p.slug AS poem, p.title AS poem_title FROM entries e
+      JOIN contests c ON c.id=e.contest_id JOIN poems p ON p.id=e.poem_id WHERE e.user_id=? ORDER BY c.deadline DESC LIMIT 10`, id),
+    premiumRequest: q1('SELECT status, substr(created_at,1,10) AS date FROM premium_requests WHERE user_id=? ORDER BY id DESC LIMIT 1', id) || null,
+    unread: unreadCount(id),
+    url: `${SITE_URL}/poet/${u.slug}`,   // SITE_URL is defined further down; handlers run after load
+  };
+});
 route('GET', '/api/premium', (ctx) => {
   const u = ctx.user;
   const req = u ? q1('SELECT id, status, substr(created_at,1,10) AS date FROM premium_requests WHERE user_id=? ORDER BY id DESC LIMIT 1', u.id) : null;
@@ -1498,8 +1517,8 @@ function getShell() {
 }
 const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
-  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links']);
-const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books', 'notifications']);
+  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my']);
+const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books', 'notifications', 'my']);
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
     'An international poetry community: publish and read poems, follow poets, enter contests and weekly challenges. In Romanian and English.',

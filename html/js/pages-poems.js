@@ -437,6 +437,66 @@ async function shrinkPhoto(file){
   for (const q of [0.86,0.76,0.66,0.56]) { const d=c.toDataURL("image/jpeg",q); if (d.length*0.75 < 590*1024) return d; }
   throw new Error(t("That image is too large."));
 }
+/* ---------- member home: every setting and personal page in one place ---------- */
+pages.my = async () => {
+  if(!P.ME) return P.needLogin("/my");
+  const [h, side]=await Promise.all([api("GET","/me/home"), P.sidebar()]), me=P.ME;
+  const li=(href,label,n)=>`<li><a href="${href}">${esc(label)}</a>${n!=null?` <span class="muted">(${n})</span>`:""}</li>`;
+  const ul=items=>`<ul class="my-links">${items.filter(Boolean).join("")}</ul>`;
+  const status = me.premium
+    ? `<div class="my-status ok">★ ${t("You are a Premium member.")} ${t("Premium on POETIO is free and does not expire.")}</div>`
+    : h.premiumRequest&&h.premiumRequest.status==="pending"
+      ? `<div class="my-status">${t("Your Premium request from {date} is waiting for a decision.",{date:P.fmtDate(h.premiumRequest.date)})}</div>`
+      : `<div class="my-status">${t("You are a free member.")} <a href="#/premium">${t("Premium is free: ask for it on the Premium page.")}</a></div>`;
+  // link texts are plain text (P.tText does not escape); the HTML snippet escapes them once, the page escapes the snippet again
+  const snippets=[P.tText("Poems by {name} on POETIO",{name:me.name}), P.tText("Read poetry by {name}",{name:me.name}), P.tText("Read my poetry on POETIO")]
+    .map(label=>({ label, html:`<a href="${esc(h.url)}" target="_blank">${esc(label)}</a>` }));
+  const admin=P.isAdmin();
+  return `<div class="grid"><div class="my-page">
+    <h1>${t("My Member Area:")} <span class="my-name">${esc(me.name)}</span></h1>
+    <p>${t("All your POETIO settings and pages, in one place.")}</p>
+    ${status}
+    ${P.isStaff()?`<div class="my-status ok">${admin?t("You are an administrator of POETIO."):t("You are an editor of POETIO.")} <a href="#/admin">${t("Administration")}</a></div>`:""}
+    <div class="my-url">
+      <p><b>${t("This is the link to your public poetry page on POETIO:")}</b><br><a href="${esc(h.url)}">${esc(h.url)}</a> | <a href="#" id="my-copy" data-copy="${esc(h.url)}">${t("Copy link")}</a></p>
+    </div>
+    <div class="my-cols">
+      <div>
+        <h2>${t("Personal Profile Links")}</h2>
+        ${ul([li("#/account",t("My Profile & Settings")),li("#/account#photo",t("Change Profile Photo")),li("#/account#prof-form",t("Change Pen Name, Country and Bio")),li("#/account#pw-form",t("Change Password"))])}
+        <h2>${t("My Links")}</h2>
+        ${ul([li("#/poet/me",t("My Poems"),h.poems),li("#/write",t("Write a Poem")),li("#/notifications",t("Notifications"),h.unread||null)])}
+        <hr>
+        ${ul([h.books?li("#/poet/me?tab=bio#books",t("My Books"),h.books):"",li("#/books/new",t("Publish a Book")),li("#/poet/me/followers",t("My Followers"),h.followers),li("#/poet/me/following",t("Poets I Follow"),h.following),li("#/poems?following=1",t("Poems of Poets I Follow"))])}
+        <hr>
+        ${ul([li("#/contests",t("Poetry Contests")),li("#/challenges",t("Weekly Challenges"))])}
+        ${h.entries.length?`<p class="small"><b>${t("My contest entries:")}</b></p>${ul(h.entries.map(e=>`<li><a href="#/poem/${esc(e.poem)}">${esc(e.poem_title)}</a> → <a href="#/contest/${esc(e.contest)}">${esc(L(e,"title"))}</a></li>`))}`:""}
+        <h2>${t("Other Account Info")}</h2>
+        ${ul([li("#/account#export-btn",t("Download My Data")),li("#/account#del-form",t("Delete / Close My Account"))])}
+      </div>
+      <div class="stack">
+        <div class="card my-box"><h2>${t("At a glance")}</h2>
+          <div class="my-glance"><span><b>${h.poems}</b> ${t("Poems")}</span><span><b>${h.likes}</b> ${t("Likes received")}</span><span><b>${h.comments}</b> ${t("Comments received")}</span><span><b>${h.followers}</b> ${t("Followers")}</span></div></div>
+        <div class="card my-box"><h2>${t("Premium Member Links")}</h2>
+          ${me.premium?ul([li("#/stats",t("My Poem Statistics")),li("#/tools/analysis",t("Poem Analysis")),li("#/books/new",t("Publish a Book (unlimited)"))])
+            :`<p class="small">${t("Unlimited books, statistics and advanced tools.")}</p>${ul([li("#/premium",t("Become a Premium member"))])}`}</div>
+        ${P.isStaff()?`<div class="card my-box"><h2>${t("POETIO Team Links")}</h2>${ul([li("#/admin/overview",t("Overview")),li("#/admin/reports",t("Reports")),li("#/admin/poems",t("Poems")),li("#/admin/comments",t("Comments")),admin&&li("#/admin/users",t("Users")),admin&&li("#/admin/premium",t("Premium requests")),admin&&li("#/admin/messages",t("Messages"))])}</div>`:""}
+        <div class="my-share"><h2>${t("Links to My Poetry")}</h2>
+          <p class="small">${t("Put these links on your website or blog so readers can find your poems on POETIO. Copy the HTML from a box and paste it into your page.")}</p>
+          ${snippets.map((s,i)=>`<div class="snip"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>
+            <textarea readonly rows="3" id="snip-${i}" aria-label="${esc(t("HTML code"))}">${esc(s.html)}</textarea>
+            <button type="button" class="btn-ghost snip-copy" data-for="snip-${i}">${t("Copy HTML")}</button></div>`).join("")}
+        </div>
+      </div>
+    </div>
+  </div>${side}</div>`;
+};
+pages.my.after = () => {
+  const copy=async(text)=>{ try{ await navigator.clipboard.writeText(text); P.toast(t("Copied")); }catch(e){ P.toast(t("Select the text and copy it with Ctrl+C.")); } };
+  const c=$("#my-copy"); if(c) c.onclick=e=>{ e.preventDefault(); copy(c.dataset.copy); };
+  document.querySelectorAll(".snip-copy").forEach(b=>b.onclick=()=>{ const ta=$("#"+b.dataset.for); ta.select(); copy(ta.value); });
+  document.querySelectorAll(".snip textarea").forEach(ta=>ta.onfocus=()=>ta.select());
+};
 pages.account = () => {
   if(!P.ME) return P.needLogin("/account");
   const me=P.ME;
