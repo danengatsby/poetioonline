@@ -356,6 +356,11 @@ main.wrap>:last-child:not(.grid){margin-bottom:50px}
 .mainnav .nb-orange{background:#d4782a}
 .mainnav .nb-sky{background:var(--sky)}
 .mainnav .nb-grey{background:var(--grey)}
+.mainnav .nb-bell{position:relative}
+.nbadge{background:#c62828;color:#fff;border-radius:10px;font-size:.72rem;font-weight:700;line-height:1;padding:3px 6px;margin-left:5px}
+.nbadge[hidden]{display:none}
+.list-row.note.unread{background:#fdf5e1;margin:0 -12px;padding:10px 12px;border-radius:6px}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mainnav .nb-green:hover,.mainnav .nb-orange:hover,.mainnav .nb-sky:hover,.mainnav .nb-grey:hover{filter:brightness(1.12)}
 /* layout with full-height light-blue sidebar */
 .grid{grid-template-columns:minmax(0,1fr) 340px;gap:0;align-items:stretch}

@@ -16,6 +16,7 @@ ${sec("Who is responsible", `<p>The site is run by the POETIO team, which is the
 ${sec("What we keep", ul([
  "<b>Account:</b> username, pen name, password (stored only as a salted scrypt hash, never in clear), and the country and short bio if you choose to give them.",
  "<b>What you publish:</b> poems, comments, forum topics and replies, books, likes, follows, contest and challenge entries, reports you file and Premium requests.",
+ "<b>Notifications</b> about activity on your content (who commented, liked, followed you or replied to you), kept for at most 180 days.",
  "<b>Messages</b> you send through the contact form (name, the e-mail address if you give one, the message).",
  "<b>Technical data:</b> the web server writes an access log (IP address, date, requested page, browser) that is deleted automatically after 14 days. To stop abuse and count views fairly, the application also keeps IP addresses in memory for a few hours; they are not written to the database."
 ]))}
@@ -41,6 +42,7 @@ ${sec("Cine răspunde", `<p>Site-ul este administrat de echipa POETIO, care este
 ${sec("Ce păstrăm", ul([
  "<b>Contul:</b> numele de utilizator, pseudonimul, parola (păstrată doar ca hash scrypt cu sare, niciodată în clar) și, dacă alegi să le completezi, țara și scurta biografie.",
  "<b>Ce publici:</b> poezii, comentarii, subiecte și răspunsuri pe forum, cărți, aprecieri, urmăriri, înscrieri la concursuri și provocări, raportările pe care le faci și cererile de Premium.",
+ "<b>Notificări</b> despre activitatea legată de conținutul tău (cine a comentat, a apreciat, te-a urmărit sau ți-a răspuns), păstrate cel mult 180 de zile.",
  "<b>Mesajele</b> trimise prin formularul de contact (nume, adresa de e-mail dacă o dai, mesajul).",
  "<b>Date tehnice:</b> serverul web scrie un jurnal de acces (adresa IP, data, pagina cerută, browserul), șters automat după 14 zile. Pentru a opri abuzurile și a număra corect vizualizările, aplicația ține adresele IP și în memorie câteva ore; ele nu sunt scrise în baza de date."
 ]))}

@@ -274,6 +274,30 @@ const ACT = {
   join: a=>t("{name} joined POETIO",{name:P.html(`<a href="#/poet/${esc(a.poet)}">${esc(a.name)}</a>`)}),
 };
 const ICON = {poem:"✍",comment:"💬",thread:"🗨",reply:"↩",book:"📚",join:"👋"};
+/* ---------- notifications ---------- */
+const who = n => n.actor ? P.html(`<a href="#/poet/${esc(n.actor)}"><b>${esc(n.actor_name)}</b></a>`) : P.html("<b>POETIO</b>");
+const poemLink = (slug, title, hash="") => P.html(`<a href="#/poem/${esc(slug)}${hash}">${esc(title)}</a>`);
+const NOTE = {
+  comment: n => ["💬", t("{name} commented on your poem {title}",{name:who(n),title:poemLink(n.target,n.title,"#comments")})],
+  like: n => ["♥", t("{name} liked your poem {title}",{name:who(n),title:poemLink(n.target,n.title)})],
+  follow: n => ["👤", t("{name} started following you",{name:who(n)})],
+  reply: n => ["↩", t("{name} replied in the topic {title}",{name:who(n),title:P.html(`<a href="#/thread/${esc(n.target)}">${esc(n.title)}</a>`)})],
+  contest_win: n => ["🏆", t("Your poem {poem} won place {place} in {contest}",{poem:poemLink(n.extra.poem,n.extra.poem_title),place:String(n.extra.place),
+    contest:P.html(`<a href="#/contest/${esc(n.target)}">${esc(L({title:n.title,title_ro:n.extra.title_ro},"title"))}</a>`)})],
+  premium_approved: n => ["★", `${t("Your account is now Premium.")} <a href="#/premium">${t("Learn more")}</a>`],
+  premium_denied: n => ["★", t("Your Premium request was not approved this time.")],
+};
+pages.notifications = async () => {
+  if (!P.ME) return P.needLogin("/notifications");
+  const r = await api("GET","/notifications");
+  const rows = r.items.filter(n=>NOTE[n.kind]).map(n=>{ const [icon,text]=NOTE[n.kind](n);
+    return `<div class="list-row note${n.read?"":" unread"}"><span class="act-icon" aria-hidden="true">${icon}</span><div class="grow">${text}${n.read?"":` <span class="sr-only">(${t("new")})</span>`}</div><span class="small muted">${esc(P.fmtDateTime(n.at))}</span></div>`; });
+  return `<h1>${t("Notifications")}</h1>
+  <p class="muted">${t("Comments and likes on your poems, new followers, replies in your forum topics, contest results and Premium decisions.")}</p>
+  <div class="card">${rows.join("") || `<p class="muted">${t("No notifications yet.")}</p>`}</div>`;
+};
+pages.notifications.after = async () => { try { P.setUnread((await api("POST","/notifications/read",{})).unread); } catch(e) {} };
+
 pages.community = async () => {
   const r=await api("GET","/community");
   return `<h1>${t("Community")}</h1><p class="muted">${t("What's happening on POETIO right now.")}</p>

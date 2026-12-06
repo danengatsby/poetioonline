@@ -319,7 +319,7 @@ pages.join.after = (params) => {
       const r = register
         ? await api("POST","/register",{username:$("#a-user").value.trim(),name:$("#a-name").value,password:$("#a-pass").value,country:$("#a-country").value,bio:$("#a-bio").value,accept:$("#a-accept").checked,website:$("#a-web").value,elapsed:Date.now()-shownAt})
         : await api("POST","/login",{username:$("#a-user").value.trim(),password:$("#a-pass").value});
-      P.ME=r.user; P.renderUser(); P.invalidate(); P.toast(P.tText(register?"Welcome, {name}!":"Welcome back, {name}!",{name:P.ME.name}));
+      P.ME=r.user; P.unread=0; P.renderUser(); P.invalidate(); P.refreshUnread(true); P.toast(P.tText(register?"Welcome, {name}!":"Welcome back, {name}!",{name:P.ME.name}));
       location.hash="#"+(next.startsWith("/")?next:"/poet/me");
     }catch(err){ P.toast(err.message); P.busy(btn,false); }
   };

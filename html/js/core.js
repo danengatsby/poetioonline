@@ -156,6 +156,7 @@ const NAV2 = [
   ["","#/tools/syllables","Syllable Counter"],["","#/tools/rhymes","Rhyme Finder"],["forum","#/forum","Forum"],["challenges","#/challenges","Weekly Challenges"],
   ["","#/poems?type=member","New Poems"],["","#/library?kind=anthology","Anthologies"],["quotes","#/quotes","Quotes"],["community","#/community","Community"],["premium","#/premium","Premium"],
 ];
+const BELL_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.6-1.6-1.7V10a5.4 5.4 0 0 0-4.2-5.3V4a1.2 1.2 0 0 0-2.4 0v.7A5.4 5.4 0 0 0 6.6 10v4.7L5 16.4v1h14z"/></svg>`;
 const USER_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path fill="currentColor" d="M3.5 21c.6-4.6 4-7 8.5-7s7.9 2.4 8.5 7z"/></svg>`;
 function renderChrome(){
   document.documentElement.lang = P.lang;
@@ -193,7 +194,7 @@ function renderChrome(){
     ${t("Poems are © {year} of their respective authors.",{year:y})} © ${y} POETIO. ${t("Classic poems are in the public domain.")}
   </div></div>
   <div class="wrap footer-grid">
-    <div><h4>${t("Member Area")}</h4>${links(T([["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
+    <div><h4>${t("Member Area")}</h4>${links(T([["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
     <div><h4>${t("Member Poems")}</h4>${links(T([["#/poems?sort=featured","Recommended Poems"],["#/poems?type=member","New Poems"],["#/poems?sort=liked","Most Liked Poems"]]))}
       <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member","Member Poets"],["#/poets","All Poets"],["#/community","Community Activity"]]))}</div>
     <div><h4>${t("Poems by Topic")}</h4>${links(PN.categories.slice(0,12).map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}</div>
@@ -211,12 +212,31 @@ function renderUser(){
     : `<a href="#/join">${t("Sign in")}</a> · <a href="#/join?mode=register">${t("Join Free")}</a>`;
   if (!tabs) return;
   tabs.innerHTML = P.ME
-    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/account" data-nav="account" class="nb-sky" aria-label="${esc(t("Account"))}" title="${esc(t("Account"))}">${USER_ICON}</a>`
+    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/notifications" data-nav="notifications" class="nb-sky nb-bell" id="nav-bell">${BELL_ICON}<span class="nbadge" id="nbadge" hidden></span></a><a href="#/account" data-nav="account" class="nb-sky" aria-label="${esc(t("Account"))}" title="${esc(t("Account"))}">${USER_ICON}</a>`
     : `<a href="#/join" data-nav="join" class="nb-orange">${t("Sign in")}</a><a href="#/join?mode=register" class="nb-grey">${t("Join Free")}</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
+  P.setUnread(P.unread);
   const so=$("#nav-signout");
   if (so) so.onclick=async e=>{ e.preventDefault(); try{ await api("POST","/logout"); }catch(err){} P.ME=null; renderUser(); if(P.invalidate) P.invalidate(); if(location.hash==="#/"||location.hash==="") route(); else location.hash="#/"; };
 }
 P.renderUser = renderUser;
+
+/* ---------------- notifications: unread badge on the bell, refreshed every 90 s while the tab is visible ---------------- */
+P.unread = 0;
+let unreadAt = 0;
+P.setUnread = n => {
+  P.unread = Math.max(0, Number(n)||0);
+  const b=$("#nbadge"), bell=$("#nav-bell"); if(!b||!bell) return;
+  b.textContent = P.unread>99 ? "99+" : String(P.unread); b.hidden = !P.unread;
+  const label = P.unread ? P.tText("Notifications ({n} unread)",{n:P.unread}) : P.tText("Notifications");
+  bell.setAttribute("aria-label", label); bell.title = label;
+};
+P.refreshUnread = async (force) => {
+  if (!P.ME || document.visibilityState==="hidden" || (!force && Date.now()-unreadAt<30e3)) return;
+  unreadAt = Date.now();
+  try { P.setUnread((await api("GET","/notifications/count")).unread); } catch(e) {}
+};
+setInterval(()=>P.refreshUnread(true), 90e3);
+document.addEventListener("visibilitychange", ()=>P.refreshUnread());
 
 /* ---------------- router ----------------
    Routes are real paths (/poem/slug) so search engines and link previews see every page; the server renders the
@@ -267,6 +287,7 @@ async function route(opts={}){
   if (anchor) anchor.scrollIntoView(); else window.scrollTo(0, opts.keepScroll?y:0);
   if (!opts.keepScroll && opts.focus!==false && P.booted) app.focus({preventScroll:true});   // screen readers: announce the new page
   P.booted = true;
+  if (name!=="notifications") P.refreshUnread();
 }
 P.route = route;
 P.boot = () => {
@@ -275,6 +296,6 @@ P.boot = () => {
   // popstate: back/forward, and also fires for location.hash = "#/…"; a change of the in-page #anchor alone is not a new page
   window.addEventListener("popstate",()=>{ if (normalizeHash() || P.here()!==lastPath) route(); });
   window.addEventListener("hashchange",()=>{ if (isRouteHash(location.hash)) route(); });
-  api("GET","/me").then(r=>{ P.ME=r.user; }).catch(()=>{}).finally(()=>{ renderUser(); route(); });
+  api("GET","/me").then(r=>{ P.ME=r.user; P.unread=r.unread||0; unreadAt=Date.now(); }).catch(()=>{}).finally(()=>{ renderUser(); route(); });
 };
 })();

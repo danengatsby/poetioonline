@@ -6,5 +6,6 @@ Disallow: /write
 Disallow: /stats
 Disallow: /search
 Disallow: /join
+Disallow: /notifications
 
 Sitemap: https://contabo.space/sitemap.xml

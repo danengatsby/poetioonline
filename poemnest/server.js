@@ -251,6 +251,40 @@ CREATE INDEX IF NOT EXISTS reports_user ON reports(user_id);
 CREATE INDEX IF NOT EXISTS premium_requests_user ON premium_requests(user_id);
 `);
 
+/* notifications (in-site): someone commented on / liked your poem, followed you, replied in your topic,
+   your poem won a contest, your Premium request was decided. actor_id NULL = the POETIO team. */
+db.exec(`
+CREATE TABLE IF NOT EXISTS notifications(
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  actor_id INTEGER REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, target TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '', extra TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), read_at TEXT);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id, read_at);
+CREATE INDEX IF NOT EXISTS notifications_actor ON notifications(actor_id);
+`);
+function notify(to, actor, kind, target, title, extra) {
+  if (!to || to === actor) return;
+  const r = q1('SELECT username, banned FROM users WHERE id=?', to);
+  if (!r || !r.username || r.banned) return;   // classic poets and sample members cannot sign in
+  // one unread notification per actor + kind + target: a second comment or a re-like refreshes it instead of piling up
+  run('DELETE FROM notifications WHERE user_id=? AND actor_id IS ? AND kind=? AND target=? AND read_at IS NULL', to, actor || null, kind, String(target));
+  run('INSERT INTO notifications(user_id, actor_id, kind, target, title, extra) VALUES (?,?,?,?,?,?)',
+    to, actor || null, kind, String(target), title || '', extra ? JSON.stringify(extra) : null);
+}
+const unnotify = (to, actor, kind, target) =>
+  run('DELETE FROM notifications WHERE user_id=? AND actor_id=? AND kind=? AND target=? AND read_at IS NULL', to, actor, kind, String(target));
+const unreadCount = id => q1(`SELECT COUNT(*) n FROM notifications n LEFT JOIN users a ON a.id=n.actor_id
+  WHERE n.user_id=? AND n.read_at IS NULL AND (a.id IS NULL OR a.banned=0)`, id).n;
+setInterval(() => run("DELETE FROM notifications WHERE created_at < datetime('now','-180 days')"), 3600e3).unref();
+/* tell the authors of newly announced contest winners (only poems that were not winners before) */
+function notifyWinners(contest, oldJson, newJson) {
+  const before = new Set(oldJson ? JSON.parse(oldJson) : []);
+  (newJson ? JSON.parse(newJson) : []).forEach((slug, i) => {
+    if (before.has(slug)) return;
+    const p = q1('SELECT user_id, slug, title FROM poems WHERE slug=?', slug);
+    if (p) notify(p.user_id, null, 'contest_win', contest.slug, contest.title, { place: i + 1, poem: p.slug, poem_title: p.title, title_ro: contest.title_ro || null });
+  });
+}
+
 /* weekly challenge: if no challenge covers today, create one for the current ISO week from the prompt list */
 function mondayOf(d) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x; }
 function ensureWeekly() {
@@ -466,7 +500,7 @@ const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' 
 route('GET', '/api/health', () => ({ ok: true }));
 
 /* ---------- auth ---------- */
-route('GET', '/api/me', ({ user }) => ({ user: publicUser(user) }));
+route('GET', '/api/me', ({ user }) => ({ user: publicUser(user), unread: user ? unreadCount(user.id) : 0 }));
 
 route('POST', '/api/register', async ({ req, res, body, ip }) => {
   limit('reg:' + ip, 5, 3600e3);
@@ -545,6 +579,7 @@ route('GET', '/api/me/export', (ctx) => {
     reports_filed: qa('SELECT kind, target, reason, created_at FROM reports WHERE user_id=?', id),
     premium_requests: qa('SELECT message, status, created_at, decided_at FROM premium_requests WHERE user_id=?', id),
     contact_messages: qa('SELECT name, email, message, created_at FROM contact_messages WHERE user_id=?', id),
+    notifications: qa('SELECT kind, target, title, created_at, read_at FROM notifications WHERE user_id=? ORDER BY id', id),
   };
 });
 route('DELETE', '/api/me', async (ctx) => {
@@ -703,18 +738,20 @@ route('DELETE', '/api/poems/:slug', (ctx) => {
 route('POST', '/api/poems/:slug/like', (ctx) => {
   const u = needUser(ctx);
   limit('like:' + u.id, 300, 3600e3);
-  const p = q1(`SELECT p.id FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`, ctx.params.slug);
+  const p = q1(`SELECT p.id, p.user_id, p.slug, p.title FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`, ctx.params.slug);
   if (!p) throw new HttpError(404, 'Poem not found.');
   const had = run('DELETE FROM likes WHERE user_id=? AND poem_id=?', u.id, p.id).changes > 0;
-  if (!had) run('INSERT INTO likes(user_id, poem_id) VALUES (?,?)', u.id, p.id);
+  if (!had) { run('INSERT INTO likes(user_id, poem_id) VALUES (?,?)', u.id, p.id); notify(p.user_id, u.id, 'like', p.slug, p.title); }
+  else unnotify(p.user_id, u.id, 'like', p.slug);
   return { liked: !had, likes: q1('SELECT base_likes + (SELECT COUNT(*) FROM likes WHERE poem_id=?) n FROM poems WHERE id=?', p.id, p.id).n };
 });
 route('POST', '/api/poems/:slug/comments', (ctx) => {
   const u = needUser(ctx);
   limit('comment:' + u.id, 60, 3600e3);
-  const p = q1(`SELECT p.id FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`, ctx.params.slug);
+  const p = q1(`SELECT p.id, p.user_id, p.slug, p.title FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`, ctx.params.slug);
   if (!p) throw new HttpError(404, 'Poem not found.');
   run('INSERT INTO comments(poem_id, user_id, body) VALUES (?,?,?)', p.id, u.id, text(ctx.body.text, 'Comment', { required: true, max: 2000, multiline: true }));
+  notify(p.user_id, u.id, 'comment', p.slug, p.title);
   return { ok: true };
 });
 route('DELETE', '/api/comments/:id', (ctx) => {
@@ -781,7 +818,8 @@ route('POST', '/api/poets/:slug/follow', (ctx) => {
   if (u.id === me.id) throw bad('You cannot follow yourself.');
   if (u.famous) throw bad('Classic poets cannot be followed.');
   const had = run('DELETE FROM follows WHERE follower_id=? AND followee_id=?', me.id, u.id).changes > 0;
-  if (!had) run(`INSERT INTO follows(follower_id, followee_id, created_at) VALUES (?,?,datetime('now'))`, me.id, u.id);
+  if (!had) { run(`INSERT INTO follows(follower_id, followee_id, created_at) VALUES (?,?,datetime('now'))`, me.id, u.id); notify(u.id, me.id, 'follow', me.slug, ''); }
+  else unnotify(u.id, me.id, 'follow', me.slug);
   return { following: !had, followers: q1('SELECT COUNT(*) n FROM follows WHERE followee_id=?', u.id).n };
 });
 
@@ -964,6 +1002,8 @@ route('POST', '/api/threads/:id/replies', (ctx) => {
   if (t.locked && !isStaff(u)) throw new HttpError(403, 'This thread is locked.');
   run('INSERT INTO replies(thread_id, user_id, body) VALUES (?,?,?)', t.id, u.id, text(ctx.body.body, 'Message', { required: true, max: 10000, multiline: true }));
   run(`UPDATE threads SET last_at=datetime('now') WHERE id=?`, t.id);
+  const people = new Set([t.user_id, ...qa('SELECT DISTINCT user_id FROM replies WHERE thread_id=? LIMIT 200', t.id).map(r => r.user_id)]);
+  for (const id of people) notify(id, u.id, 'reply', t.id, t.title);
   return { ok: true };
 });
 route('PUT', '/api/threads/:id', (ctx) => {
@@ -1133,6 +1173,22 @@ route('GET', '/api/tools/rhymes', ({ query, ip }) => {
   return { word, key, rhymes, near: nearR };
 });
 
+/* ---------- notifications ---------- */
+route('GET', '/api/notifications', (ctx) => {
+  const u = needUser(ctx);
+  const items = qa(`SELECT n.id, n.kind, n.target, n.title, n.extra, n.created_at AS at, n.read_at IS NOT NULL AS read, a.slug AS actor, a.pen_name AS actor_name
+      FROM notifications n LEFT JOIN users a ON a.id=n.actor_id WHERE n.user_id=? AND (a.id IS NULL OR a.banned=0) ORDER BY n.id DESC LIMIT 100`, u.id)
+    .map(n => ({ ...n, read: !!n.read, extra: n.extra ? JSON.parse(n.extra) : null }));
+  return { items, unread: unreadCount(u.id) };
+});
+route('GET', '/api/notifications/count', (ctx) => ({ unread: unreadCount(needUser(ctx).id) }));
+route('POST', '/api/notifications/read', (ctx) => {
+  const u = needUser(ctx), id = Number(ctx.body.id) || 0;
+  if (id) run(`UPDATE notifications SET read_at=datetime('now') WHERE id=? AND user_id=? AND read_at IS NULL`, id, u.id);
+  else run(`UPDATE notifications SET read_at=datetime('now') WHERE user_id=? AND read_at IS NULL`, u.id);
+  return { unread: unreadCount(u.id) };
+});
+
 /* ---------- premium ---------- */
 route('GET', '/api/premium', (ctx) => {
   const u = ctx.user;
@@ -1200,6 +1256,7 @@ route('PUT', '/api/admin/users/:slug', (ctx) => {
     run('UPDATE users SET role=?, premium=?, banned=? WHERE id=?', role, premium, banned, u.id);
     if (banned) run('DELETE FROM sessions WHERE user_id=?', u.id);
     if (premium && !u.premium) run(`UPDATE premium_requests SET status='approved', decided_at=datetime('now') WHERE user_id=? AND status='pending'`, u.id);
+    if (premium && !u.premium) notify(u.id, null, 'premium_approved', 'premium', '');
   });
   return { ok: true };
 });
@@ -1266,6 +1323,7 @@ route('PUT', '/api/admin/premium/:id', (ctx) => {
   tx(() => {
     run(`UPDATE premium_requests SET status=?, decided_at=datetime('now') WHERE id=?`, approve ? 'approved' : 'denied', r.id);
     if (approve) run('UPDATE users SET premium=1 WHERE id=?', r.user_id);
+    if (r.status === 'pending') notify(r.user_id, null, approve ? 'premium_approved' : 'premium_denied', 'premium', '');
   });
   return { ok: true };
 });
@@ -1293,6 +1351,7 @@ route('POST', '/api/admin/contests', (ctx) => {
   const d = contestInput(ctx.body), slug = uniqueSlug('contests', d.title);
   run(`INSERT INTO contests(slug, title, title_ro, description, description_ro, opens, deadline, prize, judge, forms, max_lines, winners) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     slug, d.title, d.title_ro, d.description, d.description_ro, d.opens, d.deadline, d.prize, d.judge, d.forms, d.maxLines, d.winners);
+  notifyWinners({ slug, title: d.title, title_ro: d.title_ro }, null, d.winners);
   return { id: slug };
 });
 route('PUT', '/api/admin/contests/:slug', (ctx) => {
@@ -1302,6 +1361,7 @@ route('PUT', '/api/admin/contests/:slug', (ctx) => {
   const d = contestInput(ctx.body);
   run(`UPDATE contests SET title=?, title_ro=?, description=?, description_ro=?, opens=?, deadline=?, prize=?, judge=?, forms=?, max_lines=?, winners=? WHERE id=?`,
     d.title, d.title_ro, d.description, d.description_ro, d.opens, d.deadline, d.prize, d.judge, d.forms, d.maxLines, d.winners, c.id);
+  notifyWinners({ slug: c.slug, title: d.title, title_ro: d.title_ro }, c.winners, d.winners);
   return { id: c.slug };
 });
 route('DELETE', '/api/admin/contests/:slug', (ctx) => {
@@ -1341,8 +1401,8 @@ function getShell() {
 }
 const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
-  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact']);
-const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books']);
+  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications']);
+const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books', 'notifications']);
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
     'An international poetry community: publish and read poems, follow poets, enter contests and weekly challenges. In Romanian and English.',
