@@ -166,8 +166,6 @@ const NAV = [
   ["library","#/library","Library"],["forum","#/forum","Forum"],["blog","#/blog","Blog"],["community","#/community","Community"],["tools","#/tools","Tools & Games"],
 ];
 const NAV_ALIAS = {poem:"poems",poet:"poets",contest:"contests",challenge:"challenges",book:"library",books:"library",thread:"forum",post:"blog",form:"forms",forms:"forms",notifications:"my",game:"tools",tool:"tools"};
-/* The menu keeps the English labels of the reference menu in both languages; in Romanian the translation is the tooltip. */
-const navTip = l => P.lang==="ro" ? ` title="${esc(t(l))}"` : "";
 const NAV2 = [   // [data-nav, link, label, title]
   ["forms","#/forms","Poem Types"],["","#/library?kind=book","Books"],["tools","#/tools","Resources"],["blog","#/blog","Blogs"],
   ["","#/tools/syllables","Syllable Counter"],["","#/forum/articles","Articles"],["forum","#/forum","Forum"],["potd","#/potd","POTD","Poem of the Day"],
@@ -189,18 +187,18 @@ function renderChrome(){
   <nav class="mainnav" id="mainnav"><div class="wrap">
     <div class="nav-row">
       <a href="#/" data-nav="home" class="nb-home" aria-label="${esc(t("Home"))}"><svg viewBox="0 0 14 15" width="14" height="15" aria-hidden="true"><path fill="currentColor" d="M7 0 0 6.6h1.8V15h3.7v-4.6h3V15h3.7V6.6H14z"/></svg></a>
-      <a href="#/write" data-nav="write" class="nb-green"${navTip("Submit")}>Submit</a>
+      <a href="#/write" data-nav="write" class="nb-green">${t("Submit")}</a>
       <span id="user-tabs"></span>
-      <a href="#/contests" data-nav="contests" class="nb-orange"${navTip("Contests")}>Contests</a>
-      <a href="#/featured" data-nav="featured" class="nb-sky"${navTip("Featured Poems")}>Featured Poems</a>
-      <a href="#/tools" class="nb-orange"${navTip("Fun & Games")}>Fun &amp; Games</a>
-      <a href="#/poems" data-nav="poems"${navTip("Poems")}>Poems</a>
-      <a href="#/poets" data-nav="poets"${navTip("Poets")}>Poets</a>
-      <a href="#/poems?type=famous"${navTip("Famous Poems")}>Famous Poems</a>
-      <a href="#/poets?type=famous"${navTip("Famous Poets")}>Famous Poets</a>
-      <a href="#/tools/rhymes" title="${esc(t("Rhyme Finder"))}">Dictionary</a>
+      <a href="#/contests" data-nav="contests" class="nb-orange">${t("Contests")}</a>
+      <a href="#/featured" data-nav="featured" class="nb-sky">${t("Featured Poems")}</a>
+      <a href="#/tools" class="nb-orange">${t("Fun & Games")}</a>
+      <a href="#/poems" data-nav="poems">${t("Poems")}</a>
+      <a href="#/poets" data-nav="poets">${t("Poets")}</a>
+      <a href="#/poems?type=famous">${t("Famous Poems")}</a>
+      <a href="#/poets?type=famous">${t("Famous Poets")}</a>
+      <a href="#/tools/rhymes" title="${esc(t("Rhyme Finder"))}">${t("Dictionary")}</a>
     </div>
-    <div class="nav-row">${NAV2.map(([k,h,l,ti])=>`<a href="${h}"${k?` data-nav="${k}"`:""}${ti?` title="${esc(t(ti))}"`:navTip(l)}>${esc(l)}</a>`).join("")}</div>
+    <div class="nav-row">${NAV2.map(([k,h,l,ti])=>`<a href="${h}"${k?` data-nav="${k}"`:""}${ti?` title="${esc(t(ti))}"`:""}>${t(l)}</a>`).join("")}</div>
   </div></nav>`;
   const links = ls => ls.map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join("");
   const T = ls => ls.map(([h,l])=>[h,t(l)]);
@@ -231,8 +229,8 @@ function renderUser(){
     : `<a href="#/join">${t("Sign in")}</a> · <a href="#/join?mode=register">${t("Join Free")}</a>`;
   if (!tabs) return;
   tabs.innerHTML = P.ME
-    ? `<a href="#/" id="nav-signout" class="nb-orange"${navTip("Logout")}>Logout</a><a href="#/links" data-nav="links" class="nb-grey"${navTip("Links")}>Links</a><a href="#/my" data-nav="my" class="nb-sky nb-bell" id="nav-bell" aria-label="${esc(t("My Member Area"))}" title="${esc(t("My Member Area"))}">${USER_ICON}<span class="nbadge" id="nbadge" hidden></span></a>`
-    : `<a href="#/join" data-nav="join" class="nb-orange"${navTip("Sign in")}>Login</a><a href="#/links" data-nav="links" class="nb-grey"${navTip("Links")}>Links</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
+    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Logout")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a><a href="#/my" data-nav="my" class="nb-sky nb-bell" id="nav-bell" aria-label="${esc(t("My Member Area"))}" title="${esc(t("My Member Area"))}">${USER_ICON}<span class="nbadge" id="nbadge" hidden></span></a>`
+    : `<a href="#/join" data-nav="join" class="nb-orange">${t("Login")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
   P.setUnread(P.unread);
   const so=$("#nav-signout");
   if (so) so.onclick=async e=>{ e.preventDefault(); try{ await api("POST","/logout"); }catch(err){} P.ME=null; renderUser(); if(P.invalidate) P.invalidate(); if(location.hash==="#/"||location.hash==="") route(); else location.hash="#/"; };
