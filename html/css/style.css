@@ -664,3 +664,18 @@ table.data.choose-table th{background:var(--nav-d,#0d3b66);color:#fff;text-trans
 /* tagline under the logo, larger (2026-12-06) */
 .logo-tag{font-size:1.05rem;margin-top:6px}
 @media (max-width:640px){ .logo-tag{font-size:.88rem} }
+
+/* login page (reference layout) */
+.login-box{background:#fff;padding:18px 28px 26px;max-width:640px}
+.login-title{text-align:center;font-size:2.1rem;font-weight:400;margin:6px 0 18px}
+.login-form label{display:block;font-weight:700;margin:12px 0 4px}
+.login-form input[type=text],.login-form input:not([type]),.login-form input[type=password]{width:100%;padding:8px 10px;border:1px solid #bbb;border-radius:3px}
+.login-form .login-remember{display:flex;align-items:center;gap:6px;font-weight:400;margin:14px 0 16px}
+.login-btn{display:block;width:100%;background:#008000;border-radius:22px;padding:.7em 1em;font-size:1.05rem}
+.login-btn:hover{background:#006400}
+.login-hr{border:0;border-top:1px solid #ccc;margin:22px 0}
+.login-join{font-size:1.05rem;margin:0 0 14px}
+.login-join a{font-weight:700}
+.login-note{margin:0 0 12px;color:#333}
+.login-forgot{margin:0}
+@media (max-width:640px){ .login-box{padding:14px 4px 20px} .login-title{font-size:1.7rem} }

@@ -255,5 +255,15 @@ Object.assign(window.RO, {
 /* menu like the reference, Poem of the Day */
 "Logout":"Ieșire","Login":"Autentificare","POTD":"Poezia zilei","Read and comment":"Citește și comentează","All recommended poems":"Toate poeziile recomandate","Dictionary":"Dicționar","Featured Poems":"Recomandate","Every day POETIO shows one of the poems recommended by its editors. Read it slowly, then tell the poet what stayed with you.":"În fiecare zi, POETIO îți arată una dintre poeziile recomandate de editori. Citește-o încet, apoi spune-i poetului ce ți-a rămas în minte.","No poem today yet.":"Încă nu e nicio poezie azi.","Previous Poems of the Day":"Poeziile zilei din zilele trecute",
 /* menu labels exactly like the reference */
-"Famous Poems":"Poezii celebre","Famous Poets":"Poeți celebri","Blogs":"Bloguri","Articles":"Articole","Classifieds":"Anunțuri"
+"Famous Poems":"Poezii celebre","Famous Poets":"Poeți celebri","Blogs":"Bloguri","Articles":"Articole","Classifieds":"Anunțuri",
+/* login page */
+  "User Name:":"Nume de utilizator:",
+  "Password:":"Parolă:",
+  "Remember me next time.":"Ține-mă minte data viitoare.",
+  "Log In":"Intră în cont",
+  "Register":"Înregistrează-te",
+  "Join POETIO Today!":"Alătură-te comunității POETIO astăzi!",
+  "For your security, an account is locked for 15 minutes after 7 failed login attempts.":"Pentru siguranța ta, un cont se blochează timp de 15 minute după 7 încercări greșite de autentificare.",
+  "I forgot my login information":"Mi-am uitat datele de autentificare",
+  "This account is locked for 15 minutes after {n} failed sign-in attempts.":"Acest cont este blocat timp de 15 minute după {n} încercări greșite de autentificare."
 });

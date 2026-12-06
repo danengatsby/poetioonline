@@ -488,21 +488,27 @@ pages.write.after = (params) => {
 };
 
 /* ---------- sign in / join / account ---------- */
-pages.join = (params) => {
+pages.join = async (params) => {
   if(P.ME){ location.hash="#/account"; return null; }
   const mode=params.get("mode")==="register"?"register":"login";
   const next=params.get("next")||"";
-  const tab=(k,l)=>`<a href="#/join?mode=${k}${next?"&next="+enc(next):""}" class="${mode===k?"active":""}">${l}</a>`;
-  return `<div class="narrow"><div class="card">
-    <div class="tabs">${tab("login",t("Sign In"))}${tab("register",t("Join Free"))}</div>
-    ${mode==="login"?`
-    <h1>${t("Welcome back")}</h1>
-    <form id="auth-form">
-      <label for="a-user">${t("Username")}</label><input id="a-user" autocomplete="username" required maxlength="24">
-      <label for="a-pass">${t("Password")}</label><input id="a-pass" type="password" autocomplete="current-password" required>
-      <p style="margin-top:16px"><button>${t("Sign In")}</button></p>
+  const nextQ=next?"&next="+enc(next):"";
+  if(mode==="login") return `<div class="grid"><div><div class="login-box">
+    <h1 class="login-title">${t("Login")}</h1>
+    <form id="auth-form" class="login-form">
+      <label for="a-user">${t("User Name:")}</label><input id="a-user" autocomplete="username" required maxlength="24" autofocus>
+      <label for="a-pass">${t("Password:")}</label><input id="a-pass" type="password" autocomplete="current-password" required>
+      <label class="inline check login-remember"><input type="checkbox" id="a-remember" checked> <span>${t("Remember me next time.")}</span></label>
+      <button class="login-btn">${t("Log In")}</button>
     </form>
-    <p class="small muted">${t("New here?")} <a href="#/join?mode=register${next?"&next="+enc(next):""}">${t("Create a free account")}</a>.</p>`:`
+    <hr class="login-hr">
+    <p class="login-join"><a href="#/join?mode=register${nextQ}">${t("Register")}</a> - ${t("Join POETIO Today!")}</p>
+    <p class="login-note">${t("For your security, an account is locked for 15 minutes after 7 failed login attempts.")}</p>
+    <p class="login-forgot"><a href="#/contact">${t("I forgot my login information")}</a></p>
+  </div></div>${await P.sidebar()}</div>`;
+  const tab=(k,l)=>`<a href="#/join?mode=${k}${nextQ}" class="${mode===k?"active":""}">${l}</a>`;
+  return `<div class="narrow"><div class="card">
+    <div class="tabs">${tab("login",t("Login"))}${tab("register",t("Join Free"))}</div>
     <h1>${t("Join POETIO")}</h1>
     <p class="muted">${t("Share your poems, comment, follow poets and enter contests.")}</p>
     <form id="auth-form">
@@ -514,7 +520,7 @@ pages.join = (params) => {
       <div class="hp" aria-hidden="true"><label for="a-web">Website</label><input id="a-web" tabindex="-1" autocomplete="off"></div>
       <label class="inline check"><input type="checkbox" id="a-accept" required> <span>${t("I am at least 16 and I accept {terms} and {privacy}.",{terms:P.html(`<a href="#/terms" target="_blank">${t("the Terms of Use")}</a>`),privacy:P.html(`<a href="#/privacy" target="_blank">${t("the Privacy Policy")}</a>`)})}</span></label>
       <p style="margin-top:16px"><button>${t("Create Account")}</button></p>
-    </form>`}
+    </form>
   </div></div>`;
 };
 pages.join.after = (params) => {
@@ -526,7 +532,7 @@ pages.join.after = (params) => {
     try{
       const r = register
         ? await api("POST","/register",{username:$("#a-user").value.trim(),name:$("#a-name").value,password:$("#a-pass").value,country:$("#a-country").value,bio:$("#a-bio").value,accept:$("#a-accept").checked,website:$("#a-web").value,elapsed:Date.now()-shownAt})
-        : await api("POST","/login",{username:$("#a-user").value.trim(),password:$("#a-pass").value});
+        : await api("POST","/login",{username:$("#a-user").value.trim(),password:$("#a-pass").value,remember:$("#a-remember").checked});
       P.ME=r.user; P.unread=0; P.renderUser(); P.invalidate(); P.refreshUnread(true); P.toast(P.tText(register?"Welcome, {name}!":"Welcome back, {name}!",{name:P.ME.name}));
       location.hash="#"+(next.startsWith("/")?next:"/poet/me");
     }catch(err){ P.toast(err.message); P.busy(btn,false); }

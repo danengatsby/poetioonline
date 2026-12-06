@@ -440,12 +440,13 @@ function cookies(req) {
 }
 function sessionCookie(req, value, maxAge) {
   const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-  return `pn_sid=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  return `pn_sid=${value}; Path=/; HttpOnly; SameSite=Lax${maxAge == null ? '' : `; Max-Age=${maxAge}`}${secure}`;
 }
-function startSession(req, res, userId) {
+/* remember=false: the cookie ends when the browser closes and the session lasts at most one day */
+function startSession(req, res, userId, remember = true) {
   const token = crypto.randomBytes(32).toString('base64url');
-  run('INSERT INTO sessions(token_hash, user_id, expires_at) VALUES (?,?,?)', sha256(token), userId, Date.now() + SESSION_DAYS * 864e5);
-  res.setHeader('Set-Cookie', sessionCookie(req, token, SESSION_DAYS * 86400));
+  run('INSERT INTO sessions(token_hash, user_id, expires_at) VALUES (?,?,?)', sha256(token), userId, Date.now() + (remember ? SESSION_DAYS : 1) * 864e5);
+  res.setHeader('Set-Cookie', sessionCookie(req, token, remember ? SESSION_DAYS * 86400 : null));
 }
 function currentUser(req) {
   const t = cookies(req).pn_sid; if (!t) return null;
@@ -620,14 +621,22 @@ route('POST', '/api/register', async ({ req, res, body, ip }) => {
   return { user: publicUser(q1('SELECT * FROM users WHERE id=?', r.lastInsertRowid)) };
 });
 
+const LOGIN_FAILS = 7, LOGIN_LOCK_MS = 900e3;
 route('POST', '/api/login', async ({ req, res, body, ip }) => {
   limit('login:' + ip, 20, 900e3);
   const username = String(body.username || '').trim(), password = String(body.password || '');
   const u = username ? q1('SELECT * FROM users WHERE username=?', username) : null;
+  const failKey = 'loginfail:' + (u ? u.id : '');
+  const fails = u ? (hits.get(failKey) || []).filter(t => Date.now() - t < LOGIN_LOCK_MS) : [];
+  if (fails.length >= LOGIN_FAILS) throw new HttpError(429, 'This account is locked for 15 minutes after {n} failed sign-in attempts.', { n: LOGIN_FAILS });
   const ok = await checkPassword(password, u && u.password_hash);
-  if (!u || !ok) throw new HttpError(401, 'Wrong username or password.');
+  if (!u || !ok) {
+    if (u) { fails.push(Date.now()); hits.set(failKey, fails); }
+    throw new HttpError(401, 'Wrong username or password.');
+  }
   if (u.banned) throw new HttpError(403, 'Your account is suspended.');
-  startSession(req, res, u.id);
+  hits.delete(failKey);
+  startSession(req, res, u.id, body.remember !== false);
   return { user: publicUser(u) };
 });
 
