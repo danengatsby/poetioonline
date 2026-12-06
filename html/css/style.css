@@ -649,3 +649,13 @@ table.data.choose-table th{background:var(--nav-d,#0d3b66);color:#fff;text-trans
 .potd h2{margin:.2em 0 .5em;font-size:1.6rem}
 .potd .byline{margin-bottom:14px}
 .potd .poem-full{font-family:Lora,serif;font-size:1.08rem;line-height:1.7;margin-bottom:16px}
+/* menu colours measured on the reference screenshot (2026-12-06); no highlight on the current tab, as in the reference */
+.masthead{background:#093256}
+.mainnav{background:#0e4c82}
+.mainnav a.active{background:none}
+.mainnav a.nb-green,.mainnav a.nb-green.active{background:#008000}
+.mainnav a.nb-orange,.mainnav a.nb-orange.active{background:#cc7722}
+.mainnav a.nb-grey,.mainnav a.nb-grey.active{background:#696969}
+.mainnav a.nb-sky,.mainnav a.nb-sky.active{background:#4682b4}
+.mainnav a.nb-home{padding:10px 5px}
+.mainnav a.nb-sky[href="#/my"],.mainnav a.nb-sky[href="#/join"],.mainnav a#nav-bell{padding-left:11px;padding-right:11px}
