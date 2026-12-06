@@ -74,7 +74,7 @@ ADMIN.users = async (params) => {
   ${r.items.map(u=>`<tr data-u="${esc(u.id)}"><td><a href="#/poet/${esc(u.id)}">${esc(u.name)}</a><div class="small muted">${u.username?"@"+esc(u.username):t("sample account")}</div></td><td>${P.fmtDate(u.joined)}</td><td class="num">${u.poems}</td>
     <td><select class="u-role">${["member","editor","admin"].map(x=>`<option value="${x}" ${u.role===x?"selected":""}>${t(x[0].toUpperCase()+x.slice(1))}</option>`).join("")}</select></td>
     <td><input type="checkbox" class="u-prem" ${u.premium?"checked":""} aria-label="Premium"></td><td><input type="checkbox" class="u-ban" ${u.banned?"checked":""} aria-label="${esc(t("Suspended"))}"></td>
-    <td>${u.username?`<button class="linkish u-pw">${t("Reset password")}</button>`:""}</td></tr>`).join("")}</tbody></table></div>`;
+    <td>${u.username?`<button class="linkish u-pw">${t("Reset password")}</button>`:""}${u.photo?`<br><button class="linkish u-photo">${t("Remove photo")}</button>`:""}</td></tr>`).join("")}</tbody></table></div>`;
 };
 ADMIN_AFTER.users = () => {
   const f=$("#u-search"); if(!f) return;
@@ -83,6 +83,8 @@ ADMIN_AFTER.users = () => {
     const save=async(body,el)=>{ try{ await api("PUT","/admin/users/"+enc(tr.dataset.u),body); P.toast(t("Saved")); }catch(e){ P.toast(e.message); P.route({keepScroll:true}); } };
     $(".u-role",tr).onchange=e=>save({role:e.target.value});
     $(".u-prem",tr).onchange=e=>save({premium:e.target.checked});
+    const ph=$(".u-photo",tr);
+    if(ph) ph.onclick=()=>P.confirmDo(t("Remove this member's profile photo?"), async()=>{ await api("PUT","/admin/users/"+enc(tr.dataset.u),{removePhoto:true}); P.toast(t("Photo removed")); P.route({keepScroll:true}); });
     const pw=$(".u-pw",tr);
     if(pw) pw.onclick=()=>P.confirmDo(t("Give this member a new temporary password? They will be signed out everywhere."), async()=>{
       const r=await api("POST","/admin/users/"+enc(tr.dataset.u)+"/password");

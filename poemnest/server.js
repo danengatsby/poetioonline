@@ -275,6 +275,15 @@ const unnotify = (to, actor, kind, target) =>
 const unreadCount = id => q1(`SELECT COUNT(*) n FROM notifications n LEFT JOIN users a ON a.id=n.actor_id
   WHERE n.user_id=? AND n.read_at IS NULL AND (a.id IS NULL OR a.banned=0)`, id).n;
 setInterval(() => run("DELETE FROM notifications WHERE created_at < datetime('now','-180 days')"), 3600e3).unref();
+/* profile photos: data/media/avatars/<slug>-<16 hex>.<ext>, served by the app (see serveAvatar) */
+addCol('users', 'photo', 'TEXT');
+const AVATAR_DIR = path.join(DATA_DIR, 'media', 'avatars');
+fs.mkdirSync(AVATAR_DIR, { recursive: true, mode: 0o700 });
+const AVATAR_RE = /^[a-z0-9_-]{1,60}-[a-f0-9]{16}\.(jpg|png|webp)$/;
+const AVATAR_MAX = 600 * 1024;
+const photoUrl = u => (u && u.photo && !u.banned ? '/media/avatars/' + u.photo : null);
+function dropPhotoFile(name) { if (name && AVATAR_RE.test(name)) fs.rm(path.join(AVATAR_DIR, name), { force: true }, () => {}); }
+
 /* tell the authors of newly announced contest winners (only poems that were not winners before) */
 function notifyWinners(contest, oldJson, newJson) {
   const before = new Set(oldJson ? JSON.parse(oldJson) : []);
@@ -399,7 +408,7 @@ function needStaff(ctx) { const u = needUser(ctx); if (!isStaff(u)) throw new Ht
 function needAdmin(ctx) { const u = needUser(ctx); if (!isAdmin(u)) throw new HttpError(403, 'Admins only.'); return u; }
 const publicUser = u => u && ({
   id: u.slug, username: u.username, name: u.pen_name, country: u.country, bio: u.bio,
-  joined: u.created_at.slice(0, 10), role: u.role, premium: !!u.premium, banned: !!u.banned,
+  joined: u.created_at.slice(0, 10), role: u.role, premium: !!u.premium, banned: !!u.banned, photo: photoUrl(u),
 });
 
 /* ================================================================== poems */
@@ -452,7 +461,7 @@ const poemById = (uid, id) => q1(`SELECT ${POEM_COLS} FROM poems p JOIN users u 
 function poetOut(u) {
   return {
     id: u.slug, name: u.pen_name, famous: !!u.famous, years: u.years, country: u.country, bio: u.bio, bio_ro: u.bio_ro || null,
-    joined: u.created_at.slice(0, 10), role: u.role, premium: !!u.premium, sample: isSample(u),
+    joined: u.created_at.slice(0, 10), role: u.role, premium: !!u.premium, sample: isSample(u), photo: photoUrl(u),
     poems: q1('SELECT COUNT(*) n FROM poems WHERE user_id=?', u.id).n,
   };
 }
@@ -495,7 +504,7 @@ function enterChallenge(user, ch, poem) {
 
 /* ================================================================== routes */
 const routes = [];
-const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn });
+const route = (method, pattern, fn, opts = {}) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn, maxBody: opts.maxBody || MAX_BODY });
 
 route('GET', '/api/health', () => ({ ok: true }));
 
@@ -556,6 +565,30 @@ route('PUT', '/api/me/password', async (ctx) => {
   return { ok: true };
 });
 
+/* profile photo: the browser resizes the picture and sends it as a data: URL (JPEG, PNG or WebP, at most 600 KB) */
+const MAGIC = { jpg: b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff, png: b => b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+  webp: b => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' };
+route('PUT', '/api/me/photo', (ctx) => {
+  const u = needUser(ctx);
+  limit('photo:' + u.id, 20, 3600e3);
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(ctx.body.data || ''));
+  if (!m) throw bad('Choose a JPG, PNG or WebP image.');
+  const ext = m[1] === 'jpeg' ? 'jpg' : m[1], buf = Buffer.from(m[2], 'base64');
+  if (buf.length > AVATAR_MAX) throw new HttpError(413, 'That image is too large.');
+  if (buf.length < 100 || !MAGIC[ext](buf)) throw bad('Choose a JPG, PNG or WebP image.');
+  const name = `${u.slug.replace(/[^a-z0-9_-]/g, '').slice(0, 60) || 'user'}-${crypto.randomBytes(8).toString('hex')}.${ext}`;
+  fs.writeFileSync(path.join(AVATAR_DIR, name), buf, { mode: 0o600 });
+  run('UPDATE users SET photo=? WHERE id=?', name, u.id);
+  dropPhotoFile(u.photo);
+  return { user: publicUser(q1('SELECT * FROM users WHERE id=?', u.id)) };
+}, { maxBody: 900 * 1024 });
+route('DELETE', '/api/me/photo', (ctx) => {
+  const u = needUser(ctx);
+  run('UPDATE users SET photo=NULL WHERE id=?', u.id);
+  dropPhotoFile(u.photo);
+  return { user: publicUser(q1('SELECT * FROM users WHERE id=?', u.id)) };
+});
+
 /* GDPR: download everything we hold about you, or delete the account and everything you posted */
 route('GET', '/api/me/export', (ctx) => {
   const u = needUser(ctx), id = u.id;
@@ -588,6 +621,7 @@ route('DELETE', '/api/me', async (ctx) => {
   if (!(await checkPassword(String(ctx.body.password || ''), u.password_hash))) throw new HttpError(403, 'Current password is wrong.');
   if (u.role === 'admin' && !q1("SELECT 1 FROM users WHERE role='admin' AND id<>? AND password_hash IS NOT NULL AND banned=0", u.id))
     throw bad('You are the only admin. Make another member admin before deleting your account.');
+  dropPhotoFile(u.photo);
   run('DELETE FROM users WHERE id=?', u.id);   // ON DELETE CASCADE removes poems, comments, topics, books, likes, follows, sessions…
   corpus = null;
   ctx.res.setHeader('Set-Cookie', sessionCookie(ctx.req, '', 0));
@@ -1241,7 +1275,7 @@ route('GET', '/api/admin/users', (ctx) => {
   const l = likeEsc(q);
   const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u WHERE u.famous=0
       ${q ? "AND (u.username LIKE ? ESCAPE '\\' OR u.pen_name LIKE ? ESCAPE '\\')" : ''} ORDER BY u.created_at DESC LIMIT 200`, ...(q ? [l, l] : []));
-  return { items: rows.map(u => ({ id: u.slug, username: u.username, name: u.pen_name, role: u.role, premium: !!u.premium, banned: !!u.banned, poems: u.n, joined: u.created_at.slice(0, 10), canLogin: !!u.password_hash })) };
+  return { items: rows.map(u => ({ id: u.slug, username: u.username, name: u.pen_name, role: u.role, premium: !!u.premium, banned: !!u.banned, poems: u.n, joined: u.created_at.slice(0, 10), canLogin: !!u.password_hash, photo: !!u.photo })) };
 });
 route('PUT', '/api/admin/users/:slug', (ctx) => {
   const me = needAdmin(ctx);
@@ -1255,6 +1289,7 @@ route('PUT', '/api/admin/users/:slug', (ctx) => {
   tx(() => {
     run('UPDATE users SET role=?, premium=?, banned=? WHERE id=?', role, premium, banned, u.id);
     if (banned) run('DELETE FROM sessions WHERE user_id=?', u.id);
+    if (bool(b.removePhoto) && u.photo) { run('UPDATE users SET photo=NULL WHERE id=?', u.id); dropPhotoFile(u.photo); }
     if (premium && !u.premium) run(`UPDATE premium_requests SET status='approved', decided_at=datetime('now') WHERE user_id=? AND status='pending'`, u.id);
     if (premium && !u.premium) notify(u.id, null, 'premium_approved', 'premium', '');
   });
@@ -1442,7 +1477,7 @@ function pageFor(parts, ro) {
     const u = q1('SELECT * FROM users WHERE slug=?', a);
     if (!u || u.banned) return null;
     const poems = qa('SELECT slug, title FROM poems WHERE user_id=? ORDER BY created_at DESC LIMIT 100', u.id);
-    return { title: u.pen_name, desc: snippet(L(u, 'bio') || `${u.pen_name} – ${poems.length} poems on POETIO`), type: 'profile',
+    return { title: u.pen_name, desc: snippet(L(u, 'bio') || `${u.pen_name} – ${poems.length} poems on POETIO`), type: 'profile', image: photoUrl(u),
       html: `<h1>${he(u.pen_name)}</h1>${u.years ? `<p>${he(u.years)}</p>` : ''}<p>${he(L(u, 'bio'))}</p>${linkList(poems.map(p => ['/poem/' + p.slug, p.title]))}` };
   }
   if (name === 'book' && a) {
@@ -1499,13 +1534,25 @@ function sendPage(req, res, url) {
     `<meta property="og:title" content="${he(page.title)}">`, `<meta property="og:description" content="${he(page.desc)}">`,
     `<meta property="og:url" content="${he(canonical)}">`, `<meta property="og:locale" content="${ro ? 'ro_RO' : 'en_US'}">`,
     `<meta name="twitter:card" content="summary">`,
-  ].join('\n');
+    page.image ? `<meta property="og:image" content="${he(SITE_URL + page.image)}">` : '',
+  ].filter(Boolean).join('\n');
   const html = getShell()
     .replace(/<html lang="[^"]*">/, `<html lang="${ro ? 'ro' : 'en'}">`)
     .replace(/<title>[\s\S]*?<\/title>\s*<meta name="description"[^>]*>/, head)
     .replace(/(<main [^>]*id="app"[^>]*>)/, `$1<div class="ssr">${page.html || ''}</div>`);
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Vary': 'Accept-Language' });
   res.end(html);
+}
+
+function serveAvatar(req, res, name) {
+  const u = AVATAR_RE.test(name) && q1('SELECT 1 FROM users WHERE photo=? AND banned=0', name);
+  let data = null;
+  if (u) { try { data = fs.readFileSync(path.join(AVATAR_DIR, name)); } catch { /* missing file */ } }
+  if (!data) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end('Not found'); }
+  const type = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[name.split('.').pop()];
+  // the name changes with every upload, so the picture can be cached for good
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Cache-Control': 'public, max-age=31536000, immutable' });
+  res.end(req.method === 'HEAD' ? undefined : data);
 }
 
 function sendSitemap(res) {
@@ -1530,12 +1577,12 @@ function send(res, status, obj) {
   });
   res.end(data);
 }
-function readBody(req) {
+function readBody(req, max = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size <= MAX_BODY) chunks.push(c); });   // keep reading (and dropping) so we can answer 413
+    req.on('data', c => { size += c.length; if (size <= max) chunks.push(c); });   // keep reading (and dropping) so we can answer 413
     req.on('end', () => {
-      if (size > MAX_BODY) return reject(new HttpError(413, 'Request too large.'));
+      if (size > max) return reject(new HttpError(413, 'Request too large.'));
       if (!chunks.length) return resolve({});
       try { const v = JSON.parse(Buffer.concat(chunks).toString('utf8')); resolve(v && typeof v === 'object' && !Array.isArray(v) ? v : {}); }
       catch { reject(bad('Invalid JSON.')); }
@@ -1550,6 +1597,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if ((req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
       if (url.pathname === '/sitemap.xml') return sendSitemap(res);
+      if (url.pathname.startsWith('/media/avatars/')) return serveAvatar(req, res, url.pathname.slice(15));
       return sendPage(req, res, url);
     }
     const r = routes.find(r => r.method === req.method && r.re.test(url.pathname));
@@ -1564,7 +1612,7 @@ const server = http.createServer(async (req, res) => {
     const user = currentUser(req);
     const ctx = {
       req, res, user, uid: user ? user.id : -1, params, query: url.searchParams,
-      body: req.method === 'GET' ? {} : await readBody(req),
+      body: req.method === 'GET' ? {} : await readBody(req, r.maxBody),
       ip: req.headers['x-real-ip'] || req.socket.remoteAddress,
     };
     send(res, 200, await r.fn(ctx));

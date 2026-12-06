@@ -14,7 +14,7 @@ en: () => `
 <p>POETIO (contabo.space) is a poetry community. This page explains what personal data we keep, why, for how long, and what you can do about it. We have no advertising, no analytics and no tracking cookies, and we never sell data.</p>
 ${sec("Who is responsible", `<p>The site is run by the POETIO team, which is the data controller. You can reach us at any time through the ${contactLink()}.</p>`)}
 ${sec("What we keep", ul([
- "<b>Account:</b> username, pen name, password (stored only as a salted scrypt hash, never in clear), and the country and short bio if you choose to give them.",
+ "<b>Account:</b> username, pen name, password (stored only as a salted scrypt hash, never in clear), and the country, short bio and profile photo if you choose to give them.",
  "<b>What you publish:</b> poems, comments, forum topics and replies, books, likes, follows, contest and challenge entries, reports you file and Premium requests.",
  "<b>Notifications</b> about activity on your content (who commented, liked, followed you or replied to you), kept for at most 180 days.",
  "<b>Messages</b> you send through the contact form (name, the e-mail address if you give one, the message).",
@@ -40,7 +40,7 @@ ro: () => `
 <p>POETIO (contabo.space) este o comunitate de poezie. Pagina aceasta explică ce date personale păstrăm, de ce, cât timp și ce poți face în legătură cu ele. Nu avem reclame, analytics sau cookie-uri de urmărire și nu vindem niciodată date.</p>
 ${sec("Cine răspunde", `<p>Site-ul este administrat de echipa POETIO, care este operatorul datelor. Ne poți scrie oricând prin ${contactLink()}.</p>`)}
 ${sec("Ce păstrăm", ul([
- "<b>Contul:</b> numele de utilizator, pseudonimul, parola (păstrată doar ca hash scrypt cu sare, niciodată în clar) și, dacă alegi să le completezi, țara și scurta biografie.",
+ "<b>Contul:</b> numele de utilizator, pseudonimul, parola (păstrată doar ca hash scrypt cu sare, niciodată în clar) și, dacă alegi să le completezi, țara, scurta biografie și fotografia de profil.",
  "<b>Ce publici:</b> poezii, comentarii, subiecte și răspunsuri pe forum, cărți, aprecieri, urmăriri, înscrieri la concursuri și provocări, raportările pe care le faci și cererile de Premium.",
  "<b>Notificări</b> despre activitatea legată de conținutul tău (cine a comentat, a apreciat, te-a urmărit sau ți-a răspuns), păstrate cel mult 180 de zile.",
  "<b>Mesajele</b> trimise prin formularul de contact (nume, adresa de e-mail dacă o dai, mesajul).",
