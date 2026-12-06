@@ -679,3 +679,36 @@ table.data.choose-table th{background:var(--nav-d,#0d3b66);color:#fff;text-trans
 .login-note{margin:0 0 12px;color:#333}
 .login-forgot{margin:0}
 @media (max-width:640px){ .login-box{padding:14px 4px 20px} .login-title{font-size:1.7rem} }
+
+/* registration page (reference layout: two-column table, grey rows) */
+.reg-box{background:#fff;padding:14px 4px 26px 0;max-width:760px}
+.reg-title{color:#2b3a67;font-size:2rem;line-height:1.2;font-weight:700;margin:8px 0 14px}
+.reg-hr{border:0;border-top:1px solid #ccc;margin:0 0 14px}
+.reg-warn{color:#008000;margin:0 0 10px}
+.reg-intro{margin:0 0 14px;color:#444}
+.reg-table{width:100%;border-collapse:collapse;border:1px solid #555;font-size:.92rem}
+.reg-table th,.reg-table td{background:#f0f0f0;padding:10px 7px;vertical-align:top;text-align:left;border-bottom:1px solid #fff}
+.reg-table th{width:165px;font-weight:400;color:#444;border-right:1px solid #ddd}
+.reg-table th label{font-weight:400;margin:0}
+.reg-table td input{width:200px;max-width:100%;padding:7px 8px;border:1px solid #aaa;border-radius:2px;margin:0;display:block}
+.reg-table td input.reg-sum{width:120px}
+.reg-hint{display:block;color:#555;font-size:.85rem;margin-top:6px}
+.reg-note{display:block;margin-bottom:6px;color:#333}
+.reg-sep td{background:#fff;padding:8px 7px;border:0}
+.reg-sep hr{border:0;border-top:1px solid #bbb;margin:0}
+.reg-end td{height:26px}
+.reg-terms{font-weight:700}
+.reg-accept{display:flex;gap:5px;align-items:flex-start;font-weight:400;margin:4px 0 0;color:#444}
+.reg-accept input{width:auto!important;display:inline!important;margin-top:3px!important}
+.reg-submit{text-align:right;margin-top:18px}
+.reg-btn{background:#008000;border-radius:8px;font-weight:700;padding:.55em 1.1em;font-size:1rem}
+.reg-btn:hover{background:#006400}
+.reg-login{margin-top:14px}
+.rec-q{margin:6px 0 4px}
+.warn-line{color:#a15c00;font-weight:600}
+@media (max-width:640px){
+  .reg-title{font-size:1.5rem}
+  .reg-table th,.reg-table td{display:block;width:auto;border-right:0}
+  .reg-table th{padding-bottom:0;border-bottom:0}
+  .reg-table td input{width:100%}
+}

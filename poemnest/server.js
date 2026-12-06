@@ -331,6 +331,9 @@ const unreadCount = id => q1(`SELECT COUNT(*) n FROM notifications n LEFT JOIN u
 setInterval(() => run("DELETE FROM notifications WHERE created_at < datetime('now','-180 days')"), 3600e3).unref();
 /* profile photos: data/media/avatars/<slug>-<16 hex>.<ext>, served by the app (see serveAvatar) */
 addCol('users', 'photo', 'TEXT');
+addCol('users', 'email', 'TEXT');          // optional, never public; only to help the member recover the account
+addCol('users', 'sec_q', 'TEXT');          // security question written by the member
+addCol('users', 'sec_a_hash', 'TEXT');     // its answer, normalised (lower case, single spaces) and scrypt-hashed
 // submission form (2026-12-06): extra categories, keywords, notes from the poet, "show first on my page"
 addCol('poems', 'cats', 'TEXT');        // all chosen categories as |Love|Nature| (category = the first one)
 addCol('poems', 'keywords', 'TEXT');    // comma-separated, at most 7
@@ -600,7 +603,35 @@ const route = (method, pattern, fn, opts = {}) => routes.push({ method, re: new 
 route('GET', '/api/health', () => ({ ok: true }));
 
 /* ---------- auth ---------- */
-route('GET', '/api/me', ({ user }) => ({ user: publicUser(user), unread: user ? unreadCount(user.id) : 0 }));
+route('GET', '/api/me', ({ user }) => ({ user: publicUser(user), unread: user ? unreadCount(user.id) : 0,
+  recovery: user ? { email: user.email || '', question: user.sec_q || '' } : null }));
+
+/* account recovery helpers */
+const secAnswer = v => String(v == null ? '' : v).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+function recoveryFields(b, required) {
+  const email = text(b.email, 'E-mail', { max: 120 });
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad('{field} must be a valid address.', { field: 'E-mail' });
+  const question = text(b.question, 'Security question', { required, min: 5, max: 120 });
+  const answer = secAnswer(b.answer);
+  if (required && !answer) throw bad('{field} is required.', { field: 'Security question answer' });
+  if (answer && (answer.length < 2 || answer.length > 80)) throw bad('The answer must be 2–80 characters.');
+  return { email, question, answer };
+}
+
+/* the "What does 2+7 equal?" question of the sign-up form: the answer travels only inside an HMAC, checked here */
+const CHALLENGE_KEY = crypto.randomBytes(32);
+const challengeMac = (exp, nonce, sum) => crypto.createHmac('sha256', CHALLENGE_KEY).update(`${exp}.${nonce}.${sum}`).digest('base64url');
+route('GET', '/api/register/challenge', () => {
+  const a = 1 + crypto.randomInt(9), b = 1 + crypto.randomInt(9), exp = Date.now() + 3 * 3600e3, nonce = crypto.randomBytes(9).toString('base64url');
+  return { question: `${a}+${b}`, token: `${exp}.${nonce}.${challengeMac(exp, nonce, a + b)}` };
+});
+function checkChallenge(token, answer) {
+  const [exp, nonce, mac] = String(token || '').split('.');
+  const sum = parseInt(String(answer || '').trim(), 10);
+  if (!mac || !(Number(exp) > Date.now()) || !Number.isInteger(sum)) throw bad('Please answer the math question.');
+  const want = Buffer.from(challengeMac(exp, nonce, sum)), got = Buffer.from(mac);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) throw bad('The answer to the math question is wrong.');
+}
 
 route('POST', '/api/register', async ({ req, res, body, ip }) => {
   limit('reg:' + ip, 5, 3600e3);
@@ -608,15 +639,20 @@ route('POST', '/api/register', async ({ req, res, body, ip }) => {
   if (!(Number(body.elapsed) >= 3000)) throw bad('Please take a moment to fill in the form, then try again.');
   const username = text(body.username, 'Username', { required: true, max: 24 });
   if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) throw bad('Username must be 3–24 letters, numbers or underscores.');
-  const name = penName(body.name);
+  const name = String(body.name || '').trim() ? penName(body.name) : username;
   const password = String(body.password || '');
   if (password.length < 8 || password.length > 200) throw bad('Password must be 8–200 characters.');
+  if (body.password2 != null && String(body.password2) !== password) throw bad('The two passwords are not the same.');
   const country = text(body.country, 'Country', { max: 40 });
   const bio = text(body.bio, 'Bio', { max: 300 });
+  const rec = recoveryFields(body, true);
+  if (body.email2 != null && text(body.email2, 'E-mail', { max: 120 }) !== rec.email) throw bad('The two e-mail addresses are not the same.');
+  checkChallenge(body.challenge, body.challengeAnswer);
   if (!bool(body.accept)) throw bad('Please confirm that you are at least 16 and accept the Terms and the Privacy Policy.');
   if (q1('SELECT 1 FROM users WHERE username=? OR slug=?', username, username.toLowerCase())) throw new HttpError(409, 'That username is taken.');
-  const hash = await hashPassword(password);
-  const r = run('INSERT INTO users(slug, username, pen_name, password_hash, country, bio) VALUES (?,?,?,?,?,?)', username.toLowerCase(), username, name, hash, country, bio);
+  const hash = await hashPassword(password), aHash = await hashPassword(rec.answer);
+  const r = run('INSERT INTO users(slug, username, pen_name, password_hash, country, bio, email, sec_q, sec_a_hash) VALUES (?,?,?,?,?,?,?,?,?)',
+    username.toLowerCase(), username, name, hash, country, bio, rec.email || null, rec.question, aHash);
   startSession(req, res, Number(r.lastInsertRowid));
   return { user: publicUser(q1('SELECT * FROM users WHERE id=?', r.lastInsertRowid)) };
 });
@@ -640,6 +676,34 @@ route('POST', '/api/login', async ({ req, res, body, ip }) => {
   return { user: publicUser(u) };
 });
 
+/* forgotten password: the member answers their security question and chooses a new password */
+route('POST', '/api/recover/question', ({ body, ip }) => {
+  limit('recq:' + ip, 30, 900e3);
+  const u = q1('SELECT * FROM users WHERE username=?', String(body.username || '').trim());
+  if (!u || u.banned) throw new HttpError(404, 'No account with that user name.');
+  if (!u.sec_q || !u.sec_a_hash) throw new HttpError(409, 'This account has no security question. Please write to us through the contact form.');
+  return { question: u.sec_q };
+});
+route('POST', '/api/recover', async ({ req, res, body, ip }) => {
+  limit('rec:' + ip, 20, 900e3);
+  const u = q1('SELECT * FROM users WHERE username=?', String(body.username || '').trim());
+  if (!u || u.banned || !u.sec_a_hash) throw new HttpError(404, 'No account with that user name.');
+  const failKey = 'loginfail:' + u.id;   // wrong answers and wrong passwords share the 7-attempt lock
+  const fails = (hits.get(failKey) || []).filter(t => Date.now() - t < LOGIN_LOCK_MS);
+  if (fails.length >= LOGIN_FAILS) throw new HttpError(429, 'This account is locked for 15 minutes after {n} failed sign-in attempts.', { n: LOGIN_FAILS });
+  const pw = String(body.password || '');
+  if (pw.length < 8 || pw.length > 200) throw bad('Password must be 8–200 characters.');
+  if (!(await checkPassword(secAnswer(body.answer), u.sec_a_hash))) {
+    fails.push(Date.now()); hits.set(failKey, fails);
+    throw new HttpError(403, 'The answer is wrong.');
+  }
+  hits.delete(failKey);
+  run('UPDATE users SET password_hash=? WHERE id=?', await hashPassword(pw), u.id);
+  run('DELETE FROM sessions WHERE user_id=?', u.id);
+  startSession(req, res, u.id, true);
+  return { user: publicUser(q1('SELECT * FROM users WHERE id=?', u.id)) };
+});
+
 route('POST', '/api/logout', ({ req, res }) => {
   const t = cookies(req).pn_sid; if (t) run('DELETE FROM sessions WHERE token_hash=?', sha256(t));
   res.setHeader('Set-Cookie', sessionCookie(req, '', 0));
@@ -651,6 +715,18 @@ route('PUT', '/api/me', (ctx) => {
   const name = penName(b.name);
   run('UPDATE users SET pen_name=?, country=?, bio=? WHERE id=?', name, text(b.country, 'Country', { max: 40 }), text(b.bio, 'Bio', { max: 300 }), u.id);
   return { user: publicUser(q1('SELECT * FROM users WHERE id=?', u.id)) };
+});
+
+route('PUT', '/api/me/recovery', async (ctx) => {
+  const u = needUser(ctx);
+  limit('pw:' + u.id, 10, 900e3);
+  if (!(await checkPassword(String(ctx.body.current || ''), u.password_hash))) throw new HttpError(403, 'Current password is wrong.');
+  const rec = recoveryFields(ctx.body, !u.sec_a_hash);
+  if (rec.question && !rec.answer && rec.question !== u.sec_q) throw bad('{field} is required.', { field: 'Security question answer' });
+  if (rec.question && rec.answer) run('UPDATE users SET sec_q=?, sec_a_hash=? WHERE id=?', rec.question, await hashPassword(rec.answer), u.id);
+  run('UPDATE users SET email=? WHERE id=?', rec.email || null, u.id);
+  const v = q1('SELECT email, sec_q FROM users WHERE id=?', u.id);
+  return { recovery: { email: v.email || '', question: v.sec_q || '' } };
 });
 
 route('PUT', '/api/me/password', async (ctx) => {
@@ -695,7 +771,7 @@ route('GET', '/api/me/export', (ctx) => {
   ctx.res.setHeader('Content-Disposition', `attachment; filename="poetio-${u.slug}-${today()}.json"`);
   return {
     exported_at: new Date().toISOString(), site: 'POETIO (contabo.space)',
-    profile: { ...profile, password: password_hash ? '(stored only as a scrypt hash)' : null },
+    profile: { ...profile, sec_a_hash: undefined, security_answer: profile.sec_a_hash ? '(stored only as a scrypt hash)' : null, password: password_hash ? '(stored only as a scrypt hash)' : null },
     poems: qa('SELECT slug, title, body, category, form, lang, views, created_at, updated_at FROM poems WHERE user_id=?', id),
     comments: qa('SELECT p.slug AS poem, c.body, c.created_at FROM comments c JOIN poems p ON p.id=c.poem_id WHERE c.user_id=?', id),
     blog_comments: qa('SELECT p.slug AS post, c.body, c.created_at FROM post_comments c JOIN posts p ON p.id=c.post_id WHERE c.user_id=?', id),
@@ -1611,8 +1687,8 @@ function getShell() {
 }
 const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
-  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured', 'potd']);
-const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books', 'notifications', 'my']);
+  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured', 'potd', 'recover']);
+const PRIVATE_PAGES = new Set(['write', 'join', 'recover', 'account', 'search', 'stats', 'admin', 'books', 'notifications', 'my']);
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
     'An international poetry community: publish and read poems, follow poets, enter contests and weekly challenges. In Romanian and English.',

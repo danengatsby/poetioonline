@@ -504,39 +504,97 @@ pages.join = async (params) => {
     <hr class="login-hr">
     <p class="login-join"><a href="#/join?mode=register${nextQ}">${t("Register")}</a> - ${t("Join POETIO Today!")}</p>
     <p class="login-note">${t("For your security, an account is locked for 15 minutes after 7 failed login attempts.")}</p>
-    <p class="login-forgot"><a href="#/contact">${t("I forgot my login information")}</a></p>
+    <p class="login-forgot"><a href="#/recover">${t("I forgot my login information")}</a></p>
   </div></div>${await P.sidebar()}</div>`;
-  const tab=(k,l)=>`<a href="#/join?mode=${k}${nextQ}" class="${mode===k?"active":""}">${l}</a>`;
-  return `<div class="narrow"><div class="card">
-    <div class="tabs">${tab("login",t("Login"))}${tab("register",t("Join Free"))}</div>
-    <h1>${t("Join POETIO")}</h1>
-    <p class="muted">${t("Share your poems, comment, follow poets and enter contests.")}</p>
-    <form id="auth-form">
-      <label for="a-user">${t("Username")} <span class="muted small">(${t("3–24 letters, numbers or _ — used to sign in and in your profile link")})</span></label><input id="a-user" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}">
-      <label for="a-name">${t("Pen name")} <span class="muted small">(${t("shown on your poems")})</span></label><input id="a-name" required minlength="2" maxlength="40">
-      <label for="a-pass">${t("Password")} <span class="muted small">(${t("at least 8 characters")})</span></label><input id="a-pass" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
-      <label for="a-country">${t("Country (optional)")}</label><select id="a-country">${P.countryOptions("")}</select>
-      <label for="a-bio">${t("Short bio (optional)")}</label><textarea id="a-bio" class="short" maxlength="300"></textarea>
-      <div class="hp" aria-hidden="true"><label for="a-web">Website</label><input id="a-web" tabindex="-1" autocomplete="off"></div>
-      <label class="inline check"><input type="checkbox" id="a-accept" required> <span>${t("I am at least 16 and I accept {terms} and {privacy}.",{terms:P.html(`<a href="#/terms" target="_blank">${t("the Terms of Use")}</a>`),privacy:P.html(`<a href="#/privacy" target="_blank">${t("the Privacy Policy")}</a>`)})}</span></label>
-      <p style="margin-top:16px"><button>${t("Create Account")}</button></p>
+  // registration, laid out like the reference: a two-column table of fields, the sidebar on the right
+  const ch=await api("GET","/register/challenge").catch(()=>({question:"",token:""}));
+  const row=(lab,id,input,note="")=>`<tr><th scope="row"><label for="${id}">${lab}</label></th><td>${note}${input}</td></tr>`;
+  const sep=`<tr class="reg-sep"><td colspan="2"><hr></td></tr>`;
+  return `<div class="grid"><div><div class="reg-box">
+    <h1 class="reg-title">${t("Registration - Sign Up for Your Free POETIO Account!")}</h1>
+    <hr class="reg-hr">
+    <p class="reg-warn">${t("Warning!!! User Names CANNOT be changed once created. Please choose wisely!")}</p>
+    <p class="reg-intro">${t("Your pen name, country, short bio and photo can be added after registering, on your profile page.")}</p>
+    <form id="auth-form" data-challenge="${esc(ch.token)}">
+    <table class="reg-table"><tbody>
+      ${sep}
+      ${row(t("User Name:"),"a-user",`<input id="a-user" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}"><span class="reg-hint">${t("Use only letters, numbers and _. No spaces.")}</span>`)}
+      ${sep}
+      ${row(t("Password:"),"a-pass",`<input id="a-pass" type="password" autocomplete="new-password" required minlength="8" maxlength="200"><span class="reg-hint">${t("At least 8 characters.")}</span>`)}
+      ${row(t("Confirm Password:"),"a-pass2",`<input id="a-pass2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">`)}
+      ${sep}
+      ${row(t("E-mail:"),"a-email",`<input id="a-email" type="email" autocomplete="email" maxlength="120">`,`<b class="reg-note">${t("Optional. Used only to help you recover your account; never shown publicly.")}</b>`)}
+      ${row(t("Confirm E-mail:"),"a-email2",`<input id="a-email2" type="email" autocomplete="off" maxlength="120">`)}
+      ${sep}
+      ${row(t("Create Security Question:"),"a-q",`<input id="a-q" required minlength="5" maxlength="120" placeholder="${esc(t("e.g. My first pet's name?"))}"><span class="reg-hint">${t("If you forget your password, you can set a new one by answering it.")}</span>`)}
+      ${row(t("Security Question Answer:"),"a-ans",`<input id="a-ans" required minlength="2" maxlength="80" autocomplete="off">`)}
+      ${sep}
+      ${row(t("What does {sum} equal?",{sum:ch.question||"?"}),"a-sum",`<input id="a-sum" class="reg-sum" required inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off">`)}
+      ${sep}
+      <tr><th scope="row"></th><td><a class="reg-terms" href="#/terms" target="_blank">${t("Terms of Use")}</a> · <a class="reg-terms" href="#/privacy" target="_blank">${t("Privacy Policy")}</a>
+        <label class="reg-accept"><input type="checkbox" id="a-accept" required> <span>${t("I am at least 16, I've read the Terms of Use and the Privacy Policy above and agree to them.")}</span></label></td></tr>
+      <tr class="reg-sep reg-end"><td colspan="2"></td></tr>
+    </tbody></table>
+    <div class="hp" aria-hidden="true"><label for="a-web">Website</label><input id="a-web" tabindex="-1" autocomplete="off"></div>
+    <div class="reg-submit"><button class="reg-btn">${t("Register")}</button></div>
     </form>
-  </div></div>`;
+    <p class="reg-login">${t("Already a member?")} <a href="#/join${next?"?next="+enc(next):""}">${t("Login")}</a></p>
+  </div></div>${await P.sidebar()}</div>`;
 };
 pages.join.after = (params) => {
   const f=$("#auth-form"); if(!f) return;
-  const register=params.get("mode")==="register", next=params.get("next")||"/poet/me";
+  const register=params.get("mode")==="register", next=params.get("next")||(register?"/account":"/poet/me");
   const shownAt=Date.now();   // anti-spam: the server refuses sign-ups filled in under 3 seconds
+  if(register){   // the browser checks that both copies match before sending
+    const same=(a,b,msg)=>{ const x=$(a), y=$(b); const chk=()=>y.setCustomValidity(x.value===y.value?"":t(msg)); x.addEventListener("input",chk); y.addEventListener("input",chk); };
+    same("#a-pass","#a-pass2","The two passwords are not the same.");
+    same("#a-email","#a-email2","The two e-mail addresses are not the same.");
+  }
   f.onsubmit=async e=>{
     e.preventDefault(); const btn=$("button",f); P.busy(btn,true);
     try{
       const r = register
-        ? await api("POST","/register",{username:$("#a-user").value.trim(),name:$("#a-name").value,password:$("#a-pass").value,country:$("#a-country").value,bio:$("#a-bio").value,accept:$("#a-accept").checked,website:$("#a-web").value,elapsed:Date.now()-shownAt})
+        ? await api("POST","/register",{username:$("#a-user").value.trim(),password:$("#a-pass").value,password2:$("#a-pass2").value,email:$("#a-email").value.trim(),email2:$("#a-email2").value.trim(),question:$("#a-q").value,answer:$("#a-ans").value,challenge:f.dataset.challenge,challengeAnswer:$("#a-sum").value,accept:$("#a-accept").checked,website:$("#a-web").value,elapsed:Date.now()-shownAt})
         : await api("POST","/login",{username:$("#a-user").value.trim(),password:$("#a-pass").value,remember:$("#a-remember").checked});
       P.ME=r.user; P.unread=0; P.renderUser(); P.invalidate(); P.refreshUnread(true); P.toast(P.tText(register?"Welcome, {name}!":"Welcome back, {name}!",{name:P.ME.name}));
       location.hash="#"+(next.startsWith("/")?next:"/poet/me");
     }catch(err){ P.toast(err.message); P.busy(btn,false); }
   };
+};
+/* ---------- forgotten password: answer the security question, choose a new password ---------- */
+pages.recover = async () => {
+  if(P.ME){ location.hash="#/account"; return null; }
+  return `<div class="grid"><div><div class="login-box">
+    <h1 class="login-title">${t("Forgot your login information?")}</h1>
+    <form id="rec1" class="login-form">
+      <label for="r-user">${t("User Name:")}</label><input id="r-user" autocomplete="username" required maxlength="24">
+      <button class="login-btn">${t("Continue")}</button>
+    </form>
+    <form id="rec2" class="login-form" hidden>
+      <p class="rec-q"><b>${t("Your security question:")}</b> <span id="r-q"></span></p>
+      <label for="r-ans">${t("Security Question Answer:")}</label><input id="r-ans" required maxlength="80" autocomplete="off">
+      <label for="r-pass">${t("New password:")}</label><input id="r-pass" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="r-pass2">${t("Confirm Password:")}</label><input id="r-pass2" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <button class="login-btn">${t("Set New Password")}</button>
+    </form>
+    <hr class="login-hr">
+    <p class="login-note">${t("For your security, an account is locked for 15 minutes after 7 failed login attempts.")}</p>
+    <p class="login-note">${t("Forgot your user name, or your account has no security question? Write to us through the {contact}.",{contact:P.html(`<a href="#/contact">${t("contact form")}</a>`)})}</p>
+    <p class="login-forgot"><a href="#/join">${t("Back to Login")}</a></p>
+  </div></div>${await P.sidebar()}</div>`;
+};
+pages.recover.after = () => {
+  const f1=$("#rec1"), f2=$("#rec2"); if(!f1) return;
+  f1.onsubmit=async e=>{ e.preventDefault(); const b=$("button",f1); P.busy(b,true);
+    try{ const r=await api("POST","/recover/question",{username:$("#r-user").value.trim()});
+      $("#r-q").textContent=r.question; $("#r-user").readOnly=true; b.hidden=true; f2.hidden=false; $("#r-ans").focus(); }
+    catch(err){ P.toast(err.message); P.busy(b,false); } };
+  const p1=$("#r-pass"), p2=$("#r-pass2"), chk=()=>p2.setCustomValidity(p1.value===p2.value?"":t("The two passwords are not the same."));
+  p1.addEventListener("input",chk); p2.addEventListener("input",chk);
+  f2.onsubmit=async e=>{ e.preventDefault(); const b=$("button",f2); P.busy(b,true);
+    try{ const r=await api("POST","/recover",{username:$("#r-user").value.trim(),answer:$("#r-ans").value,password:p1.value});
+      P.ME=r.user; P.unread=0; P.renderUser(); P.invalidate(); P.refreshUnread(true); P.toast(t("Your new password is set. You are signed in.")); location.hash="#/account"; }
+    catch(err){ P.toast(err.message); P.busy(b,false); } };
 };
 /* Resizes a chosen picture in the browser (longest side 1200 px, JPEG) so the upload stays under the server's 600 KB limit. */
 async function shrinkPhoto(file){
@@ -670,9 +728,9 @@ pages.my.after = () => {
   document.querySelectorAll(".snip-copy").forEach(b=>b.onclick=()=>{ const ta=$("#"+b.dataset.for); ta.select(); copy(ta.value); });
   document.querySelectorAll(".snip textarea").forEach(ta=>ta.onfocus=()=>ta.select());
 };
-pages.account = () => {
+pages.account = async () => {
   if(!P.ME) return P.needLogin("/account");
-  const me=P.ME;
+  const me=P.ME, rec=(await api("GET","/me")).recovery||{email:"",question:""};
   return `<div class="narrow stack">
   <div class="card"><h1>${t("Your Profile")}</h1><p class="muted small">${t("Signed in as {user}",{user:me.username})} ${P.premiumBadge(me.premium)}${P.roleBadge(me.role)} · <a href="#/poet/me">${t("View my page")}</a></p>
     <form id="prof-form">
@@ -688,6 +746,16 @@ pages.account = () => {
       <p class="mt-sm"><button type="button" id="ph-up">${t("Upload photo")}</button> ${me.photo?`<button type="button" class="btn-ghost" id="ph-del">${t("Remove photo")}</button>`:""}</p>
     </div></div></div>
   <div class="card"><h2>${t("Premium")}</h2>${me.premium?`<p>★ ${t("Your account is Premium.")} <a href="#/stats">${t("See your statistics")}</a></p>`:`<p class="muted">${t("Unlimited books, statistics and advanced tools.")} <a href="#/premium">${t("Learn more")}</a></p>`}</div>
+  <div class="card" id="recovery"><h2>${t("Account recovery")}</h2>
+    <p class="small muted">${t("If you forget your password, you can set a new one by answering your security question. Your e-mail address is optional and never shown publicly.")}</p>
+    ${rec.question?"":`<p class="warn-line">${t("Your account has no security question yet: add one so you can recover it.")}</p>`}
+    <form id="rec-form">
+      <label for="rc-email">${t("E-mail (optional)")}</label><input id="rc-email" type="email" maxlength="120" value="${esc(rec.email)}">
+      <label for="rc-q">${t("Security question")}</label><input id="rc-q" ${rec.question?"":"required "}minlength="5" maxlength="120" value="${esc(rec.question)}">
+      <label for="rc-a">${t("Answer")} ${rec.question?`<span class="muted small">(${t("leave empty to keep the current answer")})</span>`:""}</label><input id="rc-a" ${rec.question?"":"required "}minlength="2" maxlength="80" autocomplete="off">
+      <label for="rc-pw">${t("Current password")}</label><input id="rc-pw" type="password" autocomplete="current-password" required>
+      <p style="margin-top:16px"><button>${t("Save")}</button></p>
+    </form></div>
   <div class="card"><h2>${t("Change password")}</h2>
     <form id="pw-form">
       <label for="pw-cur">${t("Current password")}</label><input id="pw-cur" type="password" autocomplete="current-password" required>
@@ -710,6 +778,10 @@ pages.account.after = () => {
     try{ const data=await shrinkPhoto(f); const r=await api("PUT","/me/photo",{data}); P.ME=r.user; P.renderUser(); P.invalidate(); P.toast(t("Photo saved")); P.route({keepScroll:true}); }
     catch(err){ P.toast(err.message); P.busy(up,false); } };
   if(del) del.onclick=()=>P.confirmDo(t("Remove your profile photo?"), async()=>{ const r=await api("DELETE","/me/photo"); P.ME=r.user; P.invalidate(); P.toast(t("Photo removed")); P.route({keepScroll:true}); });
+  const rf=$("#rec-form");
+  rf.onsubmit=async e=>{ e.preventDefault(); const b=$("button",rf); P.busy(b,true);
+    try{ await api("PUT","/me/recovery",{email:$("#rc-email").value.trim(),question:$("#rc-q").value,answer:$("#rc-a").value,current:$("#rc-pw").value}); P.toast(t("Saved")); P.route({keepScroll:true}); }
+    catch(err){ P.toast(err.message); P.busy(b,false); } };
   const pw=$("#pw-form");
   pw.onsubmit=async e=>{ e.preventDefault(); const b=$("button",pw); P.busy(b,true);
     try{ await api("PUT","/me/password",{current:$("#pw-cur").value,password:$("#pw-new").value}); pw.reset(); P.toast(t("Password changed")); }
