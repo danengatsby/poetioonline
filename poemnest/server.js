@@ -1520,7 +1520,8 @@ route('GET', '/api/me/home', (ctx) => {
 route('GET', '/api/premium', (ctx) => {
   const u = ctx.user;
   const req = u ? q1('SELECT id, status, substr(created_at,1,10) AS date FROM premium_requests WHERE user_id=? ORDER BY id DESC LIMIT 1', u.id) : null;
-  return { premium: !!(u && u.premium), request: req || null, freeBookLimit: FREE_BOOK_LIMIT };
+  const members = qa('SELECT slug AS id, pen_name AS name FROM users WHERE premium=1 AND banned=0 AND hide_dir=0 ORDER BY pen_name COLLATE NOCASE LIMIT 1000');
+  return { premium: !!(u && u.premium), request: req || null, freeBookLimit: FREE_BOOK_LIMIT, poemsPerDay: POEMS_PER_DAY, members };
 });
 route('POST', '/api/premium/request', (ctx) => {
   const u = needUser(ctx);

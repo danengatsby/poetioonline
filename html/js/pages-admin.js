@@ -3,27 +3,51 @@
 "use strict";
 const {pages, api, t, tn, L, esc, enc, $, $$} = P;
 
-/* ---------- Premium ---------- */
-const PERKS = [
-  ["📚","Unlimited books","Free accounts can publish one book; Premium members publish as many as they want."],
-  ["📊","Statistics","Views, likes and comments for every poem, and how your audience grows."],
-  ["📐","Poem analysis","Syllables per line, rhyme scheme and likely form for any poem."],
-  ["★","Premium badge","A star next to your name on poems, comments and the forum."],
-];
+/* ---------- Premium (reference layout: about, request box, info table, perks table with ✓/✗, Premium Members in the sidebar) ---------- */
 pages.premium = async () => {
-  const r = await api("GET","/premium");
+  const [r, side] = await Promise.all([api("GET","/premium"), P.sidebar()]);
   let action;
-  if(!P.ME) action=`<a class="btn" href="${P.loginLink("/premium")}">${t("Sign in to request Premium")}</a>`;
+  if(!P.ME) action=`<p><a class="reg-btn btn" href="${P.loginLink("/premium")}">${t("Sign in to request Premium")}</a></p>`;
   else if(r.premium) action=`<p class="ok"><b>★ ${t("Your account is Premium.")}</b></p><p><a class="btn" href="#/stats">${t("See your statistics")}</a> <a class="btn btn-ghost" href="#/tools/analysis">${t("Poem analysis")}</a></p>`;
   else if(r.request&&r.request.status==="pending") action=`<p class="notice">${t("Your request from {date} is being reviewed by the team.",{date:P.fmtDate(r.request.date)})}</p>`;
   else action=`${r.request&&r.request.status==="denied"?`<p class="notice">${t("Your previous request was not approved. You can send a new one.")}</p>`:""}
-    <form id="prem-form"><label for="prem-msg">${t("Tell us a few words about yourself and your writing (optional)")}</label><textarea id="prem-msg" class="short" maxlength="1000"></textarea><p><button>★ ${t("Request Premium")}</button></p></form>`;
-  return `<div class="narrow-wide"><h1>★ POETIO Premium</h1>
-  <p class="lead">${t("More room for your poems, and the tools to grow as a poet.")}</p>
-  <div class="cards">${PERKS.map(([ic,h,d])=>`<div class="card"><span class="tool-icon">${ic}</span><h3>${t(h)}</h3><p class="small muted">${t(d)}</p></div>`).join("")}</div>
-  <div class="card mt"><table class="compare"><tr><th></th><th>${t("Free")}</th><th>★ Premium</th></tr>
-    ${[["Publish poems, comment, follow","✓","✓"],["Contests and weekly challenges","✓","✓"],["Forum, blog and community","✓","✓"],["Tools and games","✓","✓"],["Books in the library",String(r.freeBookLimit),t("Unlimited")],["Statistics","—","✓"],["Poem analysis","—","✓"],["Premium badge","—","✓"]].map(([k,a,b])=>`<tr><td>${t(k)}</td><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>
-  <div class="card mt">${action}<p class="small muted">${t("Premium is granted by the POETIO team after reviewing your request.")}</p></div></div>`;
+    <form id="prem-form"><label for="prem-msg">${t("Tell us a few words about yourself and your writing (optional)")}</label><textarea id="prem-msg" class="short" maxlength="1000"></textarea><p><button class="reg-btn">★ ${t("Request Premium")}</button></p></form>`;
+  const Y=`<span class="pk-yes" role="img" aria-label="${esc(t("Yes"))}">✓</span>`, N=`<span class="pk-no" role="img" aria-label="${esc(t("No"))}">✕</span>`;
+  const perks=[
+    [t("Your poems and name are flagged with a ★ everywhere on POETIO."),1,0],
+    [t("Turn on and off commenting on your poems."),1,0],
+    [t("Poem statistics: views, likes and comments for every poem."),1,0],
+    [t("Poem analysis: syllables per line, rhyme scheme and likely form."),1,0],
+    [t("Publish unlimited books in the POETIO library (free members: {n}).",{n:r.freeBookLimit}),1,0],
+    [t("Receive more exposure: your name in the Premium Members lists on the home page and on this page."),1,0],
+    [t("Post a biography and a profile photo."),1,1],
+    [t("Post poems (up to {n} a day) and edit or delete them at any time.",{n:r.poemsPerDay}),1,1],
+    [t("Enter all poetry contests and weekly challenges."),1,1],
+    [t("Save favorite poems and follow poets."),1,1],
+    [t("Send and receive comments, and take part in the forum."),1,1],
+    [t("Use the tools and games: syllable counter, rhyme finder, writing prompts and more."),1,1],
+  ];
+  const box=`<div class="my-prem-side">${t("Get more exposure for your poetry and more features with a {premium}.",{premium:P.html(`<a href="#/premium#prem-request">${t("Premium Membership")}</a>`)})}</div>`;
+  const list=`<div class="prem-members"><h2>${t("Premium Members")}</h2>${r.members.length?`<ul>${r.members.map(m=>`<li><a href="#/poet/${esc(m.id)}">${esc(m.name)}</a></li>`).join("")}</ul>`:`<p class="muted">${t("No Premium members yet.")}</p>`}</div>`;
+  return `<div class="grid"><div class="prem-page">
+    <h1 class="reg-title">${t("About POETIO Premium Membership (PM)")}</h1>
+    <p>${t("Premium Membership on POETIO is free. Members can ask for it, and the POETIO team grants it after reviewing the request. With Premium you receive extra tools and more exposure on POETIO.")}</p>
+    <div id="prem-request" class="prem-pay">
+      <h2>${t("POETIO Premium Membership Request")}</h2>
+      <p class="prem-price">${t("Free — no payment, no expiry")}</p>
+      ${action}
+      <p class="small muted">${t("Premium is granted by the POETIO team after reviewing your request.")}</p>
+    </div>
+    <h2 class="acct-h">${t("Premium Membership Info")}</h2>
+    <table class="prem-table"><thead><tr><th>${t("Level")}</th><th>${t("Price")}</th><th>${t("Description")}</th></tr></thead><tbody>
+      <tr><td>${t("Free Member")}</td><td>${t("Free")}</td><td>${t("Everything you need to publish and share your poetry.")}</td></tr>
+      <tr class="prem-hl"><td>${t("Premium Member (PM)")}</td><td>${t("Free, on request")}</td><td>${t("Granted by the POETIO team after reviewing your request. It does not expire.")}</td></tr>
+    </tbody></table>
+    <h2 class="acct-h">${t("Premium Membership Perks")}</h2>
+    <table class="prem-table prem-perks"><thead><tr><th>${t("Features")}</th><th class="pk-col">${t("Premium")}</th><th class="pk-col">${t("Free")}</th></tr></thead><tbody>
+      ${perks.map(([f,p,fr])=>`<tr><td>${esc(f)}</td><td class="pk-col pk-prem">${p?Y:N}</td><td class="pk-col">${fr?Y:N}</td></tr>`).join("")}
+    </tbody></table>
+  </div>${side.replace('<aside class="side">','<aside class="side">'+box+list)}</div>`;
 };
 pages.premium.after = () => {
   const f=$("#prem-form");
