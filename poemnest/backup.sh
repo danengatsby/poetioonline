@@ -17,6 +17,6 @@ WORK=$(mktemp -d /tmp/poemnest-backup.XXXXXX); trap 'rm -rf "$WORK"' EXIT; mkdir
   if (ok !== "ok") { console.error("integrity_check: " + ok); process.exit(2); }
   console.log(`snapshot ok: ${n.u} users, ${n.p} poems`);' "$APP/data/poemnest.db" "$WORK/data/poemnest.db"
 MEDIA=(); [ -d "$APP/data/media" ] && MEDIA=(-C "$APP" data/media)   # profile photos
-tar -czf "$DEST/$NAME" -C "$WORK" data "${MEDIA[@]}" -C /var/www poemnest/server.js poemnest/admin.js poemnest/backup.sh poemnest/package.json poemnest/seed-data.json poemnest/seed-community.json poemnest/poemnest.service html
+tar -czf "$DEST/$NAME" -C "$WORK" data "${MEDIA[@]}" -C /var/www poemnest/server.js poemnest/admin.js poemnest/backup.sh poemnest/package.json poemnest/seed-data.json poemnest/seed-community.json poemnest/seed-classics.json poemnest/poemnest.service html
 ls -1t "$DEST"/poemnest-*.tar.gz | tail -n +$((KEEP+1)) | xargs -r rm -f
 echo "$(date -u +%FT%TZ) $DEST/$NAME $(stat -c %s "$DEST/$NAME") bytes"

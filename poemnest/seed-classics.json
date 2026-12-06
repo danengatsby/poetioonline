@@ -1,0 +1,684 @@
+{
+ "poets": [
+  {
+   "id": "vasile-alecsandri",
+   "name": "Vasile Alecsandri",
+   "years": "1821 – 1890",
+   "country": "Romania",
+   "bio": "Poet, playwright and collector of Romanian folk poetry. His \"Pasteluri\" (pastels) paint the seasons of the Moldavian countryside.",
+   "bio_ro": "Poet, dramaturg și culegător de poezie populară. „Pastelurile” sale zugrăvesc anotimpurile satului moldovenesc."
+  },
+  {
+   "id": "george-cosbuc",
+   "name": "George Coșbuc",
+   "years": "1866 – 1918",
+   "country": "Romania",
+   "bio": "Transylvanian poet and translator, known as \"the poet of the peasants\". He wrote ballads and idylls of village life and translated Dante and Virgil.",
+   "bio_ro": "Poet și traducător transilvănean, numit „poetul țărănimii”. A scris balade și idile din viața satului și i-a tradus pe Dante și Vergiliu."
+  },
+  {
+   "id": "alexandru-macedonski",
+   "name": "Alexandru Macedonski",
+   "years": "1854 – 1920",
+   "country": "Romania",
+   "bio": "Poet and literary leader who brought Symbolism to Romania. His late \"Poema rondelurilor\" is a cycle of rondels.",
+   "bio_ro": "Poet și animator literar care a adus simbolismul în România. Ciclul târziu „Poema rondelurilor” e alcătuit din rondeluri."
+  },
+  {
+   "id": "octavian-goga",
+   "name": "Octavian Goga",
+   "years": "1881 – 1938",
+   "country": "Romania",
+   "bio": "Transylvanian poet whose first book, \"Poezii\" (1905), gave a voice to the hopes and hardships of the Romanian villages of Transylvania.",
+   "bio_ro": "Poet transilvănean al cărui volum de debut, „Poezii” (1905), a dat glas speranțelor și durerilor satului românesc din Transilvania."
+  },
+  {
+   "id": "george-topirceanu",
+   "name": "George Topîrceanu",
+   "years": "1886 – 1937",
+   "country": "Romania",
+   "bio": "Poet and humorist from the Iași literary circle of \"Viața Românească\", loved for his cheerful ballads and his autumn and spring rhapsodies.",
+   "bio_ro": "Poet și umorist din cercul revistei ieșene „Viața Românească”, îndrăgit pentru baladele vesele și pentru rapsodiile de toamnă și de primăvară."
+  },
+  {
+   "id": "ion-minulescu",
+   "name": "Ion Minulescu",
+   "years": "1881 – 1944",
+   "country": "Romania",
+   "bio": "Symbolist poet known for his musical \"romances\", exotic imagery and ironic, theatrical voice.",
+   "bio_ro": "Poet simbolist cunoscut pentru „romanțele” sale muzicale, imaginile exotice și tonul ironic, teatral."
+  },
+  {
+   "id": "alexei-mateevici",
+   "name": "Alexei Mateevici",
+   "years": "1888 – 1917",
+   "country": "Moldova",
+   "bio": "Poet and priest from Bessarabia. His poem \"Limba noastră\" (Our Language) is the national anthem of the Republic of Moldova.",
+   "bio_ro": "Poet și preot basarabean. Poezia sa „Limba noastră” este imnul de stat al Republicii Moldova."
+  },
+  {
+   "id": "percy-bysshe-shelley",
+   "name": "Percy Bysshe Shelley",
+   "years": "1792 – 1822",
+   "country": "England",
+   "bio": "English Romantic poet, radical thinker and author of lyrics, odes and verse dramas.",
+   "bio_ro": "Poet romantic englez, gânditor radical, autor de lirică, ode și drame în versuri."
+  },
+  {
+   "id": "lord-byron",
+   "name": "Lord Byron",
+   "years": "1788 – 1824",
+   "country": "England",
+   "bio": "George Gordon, Lord Byron: English Romantic poet, author of \"Childe Harold's Pilgrimage\" and \"Don Juan\".",
+   "bio_ro": "George Gordon, Lord Byron: poet romantic englez, autorul poemelor „Pelerinajul lui Childe Harold” și „Don Juan”."
+  },
+  {
+   "id": "robert-burns",
+   "name": "Robert Burns",
+   "years": "1759 – 1796",
+   "country": "Scotland",
+   "bio": "The national poet of Scotland. He wrote in Scots and English and collected and reworked many traditional songs.",
+   "bio_ro": "Poetul național al Scoției. A scris în scoțiană și engleză și a cules și prelucrat multe cântece tradiționale."
+  },
+  {
+   "id": "edgar-allan-poe",
+   "name": "Edgar Allan Poe",
+   "years": "1809 – 1849",
+   "country": "United States",
+   "bio": "American poet, critic and short-story writer, a master of the macabre and of musical verse.",
+   "bio_ro": "Poet, critic și prozator american, maestru al macabrului și al versului muzical."
+  },
+  {
+   "id": "walt-whitman",
+   "name": "Walt Whitman",
+   "years": "1819 – 1892",
+   "country": "United States",
+   "bio": "American poet whose \"Leaves of Grass\" opened the way for free verse.",
+   "bio_ro": "Poet american al cărui volum „Fire de iarbă” a deschis drumul versului liber."
+  },
+  {
+   "id": "alfred-tennyson",
+   "name": "Alfred, Lord Tennyson",
+   "years": "1809 – 1892",
+   "country": "England",
+   "bio": "Poet Laureate of the United Kingdom for most of Queen Victoria's reign.",
+   "bio_ro": "Poet laureat al Regatului Unit în cea mai mare parte a domniei reginei Victoria."
+  },
+  {
+   "id": "elizabeth-barrett-browning",
+   "name": "Elizabeth Barrett Browning",
+   "years": "1806 – 1861",
+   "country": "England",
+   "bio": "English poet of the Victorian era, best known for \"Sonnets from the Portuguese\".",
+   "bio_ro": "Poetă engleză din epoca victoriană, cunoscută mai ales pentru „Sonete din portugheză”."
+  },
+  {
+   "id": "gerard-manley-hopkins",
+   "name": "Gerard Manley Hopkins",
+   "years": "1844 – 1889",
+   "country": "England",
+   "bio": "English poet and Jesuit priest, inventor of \"sprung rhythm\". His poems were published only after his death.",
+   "bio_ro": "Poet englez și preot iezuit, inventatorul „ritmului sărit”. Poeziile sale au fost publicate abia după moartea lui."
+  },
+  {
+   "id": "rudyard-kipling",
+   "name": "Rudyard Kipling",
+   "years": "1865 – 1936",
+   "country": "England",
+   "bio": "English writer and poet, born in India; Nobel Prize in Literature, 1907.",
+   "bio_ro": "Scriitor și poet englez născut în India; Premiul Nobel pentru Literatură, 1907."
+  },
+  {
+   "id": "john-mccrae",
+   "name": "John McCrae",
+   "years": "1872 – 1918",
+   "country": "Canada",
+   "bio": "Canadian poet and army doctor, author of \"In Flanders Fields\", written during the First World War.",
+   "bio_ro": "Poet și medic militar canadian, autorul poeziei „In Flanders Fields”, scrisă în Primul Război Mondial."
+  },
+  {
+   "id": "wilfred-owen",
+   "name": "Wilfred Owen",
+   "years": "1893 – 1918",
+   "country": "England",
+   "bio": "English soldier-poet of the First World War, killed a week before the Armistice.",
+   "bio_ro": "Poet-soldat englez din Primul Război Mondial, ucis cu o săptămână înainte de armistițiu."
+  },
+  {
+   "id": "paul-verlaine",
+   "name": "Paul Verlaine",
+   "years": "1844 – 1896",
+   "country": "France",
+   "bio": "French poet of the Symbolist era, celebrated for the music of his verse.",
+   "bio_ro": "Poet francez din epoca simbolismului, celebru pentru muzicalitatea versului."
+  },
+  {
+   "id": "arthur-rimbaud",
+   "name": "Arthur Rimbaud",
+   "years": "1854 – 1891",
+   "country": "France",
+   "bio": "French poet who wrote all his work before the age of twenty-one and then gave up literature.",
+   "bio_ro": "Poet francez care și-a scris întreaga operă înainte de 21 de ani, apoi a renunțat la literatură."
+  },
+  {
+   "id": "victor-hugo",
+   "name": "Victor Hugo",
+   "years": "1802 – 1885",
+   "country": "France",
+   "bio": "French poet, novelist and playwright, the leading figure of French Romanticism.",
+   "bio_ro": "Poet, romancier și dramaturg francez, figura centrală a romantismului francez."
+  },
+  {
+   "id": "charles-baudelaire",
+   "name": "Charles Baudelaire",
+   "years": "1821 – 1867",
+   "country": "France",
+   "bio": "French poet and critic, author of \"Les Fleurs du mal\".",
+   "bio_ro": "Poet și critic francez, autorul volumului „Florile răului”."
+  },
+  {
+   "id": "johann-wolfgang-von-goethe",
+   "name": "Johann Wolfgang von Goethe",
+   "years": "1749 – 1832",
+   "country": "Germany",
+   "bio": "German poet, playwright, novelist and scientist, author of \"Faust\".",
+   "bio_ro": "Poet, dramaturg, romancier și om de știință german, autorul lui „Faust”."
+  },
+  {
+   "id": "heinrich-heine",
+   "name": "Heinrich Heine",
+   "years": "1797 – 1856",
+   "country": "Germany",
+   "bio": "German poet whose lyrics, many set to music, mix romance with irony.",
+   "bio_ro": "Poet german ale cărui poezii, multe puse pe muzică, împletesc romantismul cu ironia."
+  },
+  {
+   "id": "rainer-maria-rilke",
+   "name": "Rainer Maria Rilke",
+   "years": "1875 – 1926",
+   "country": "Austria",
+   "bio": "Austrian poet born in Prague, author of \"Neue Gedichte\" and the \"Duino Elegies\".",
+   "bio_ro": "Poet austriac născut la Praga, autorul volumului „Poezii noi” și al „Elegiilor duineze”."
+  },
+  {
+   "id": "gustavo-adolfo-becquer",
+   "name": "Gustavo Adolfo Bécquer",
+   "years": "1836 – 1870",
+   "country": "Spain",
+   "bio": "Spanish poet of late Romanticism; his \"Rimas\" were published after his death.",
+   "bio_ro": "Poet spaniol al romantismului târziu; „Rimele” sale au fost publicate după moartea lui."
+  },
+  {
+   "id": "giacomo-leopardi",
+   "name": "Giacomo Leopardi",
+   "years": "1798 – 1837",
+   "country": "Italy",
+   "bio": "Italian poet and philosopher, author of the \"Canti\".",
+   "bio_ro": "Poet și filosof italian, autorul volumului „Canti”."
+  }
+ ],
+ "poems": [
+  {
+   "src": "eminescu-lacul",
+   "poet": "mihai-eminescu",
+   "title": "Lacul",
+   "lang": "ro",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "1876-01-01",
+   "body": "Lacul codrilor albastru\nNuferi galbeni îl încarcă;\nTresărind în cercuri albe\nEl cutremură o barcă.\n\nȘi eu trec de-a lung de maluri,\nParc-ascult și parc-aștept\nEa din trestii să răsară\nȘi să-mi cadă lin pe piept;\n\nSă sărim în luntrea mică,\nÎngânați de glas de ape,\nȘi să scap din mână cârma,\nȘi lopețile să-mi scape;\n\nSă plutim cuprinși de farmec\nSub lumina blândei lune -\nVântu-n trestii lin foșnească,\nUndoioasa apă sune!\n\nDar nu vine... Singuratic\nÎn zadar suspin și sufăr\nLângă lacul cel albastru\nÎncărcat cu flori de nufăr.",
+   "source": "https://ro.wikisource.org/wiki/Lacul_(Eminescu)"
+  },
+  {
+   "src": "eminescu-dorinta",
+   "poet": "mihai-eminescu",
+   "title": "Dorința",
+   "lang": "ro",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "1876-01-01",
+   "body": "Vino-n codru la izvorul,\nCare tremură pe prund,\nUnde prispa cea de brazde\nCrengi plecate o ascund.\n\nȘi în brațele-mi întinse\nSă alergi, pe piept să-mi cazi,\nSă-ți desprind din creștet vălul,\nSă-l ridic de pe obraz...\n\nPe genunchii mei ședea-vei,\nVom fi singuri-singurei,\nIar în păr, înfiorate,\nOr să-ți cadă flori de tei.\n\nFruntea albă-n părul galben\nPe-al meu braț încet s-o culci,\nLăsând pradă gurii mele\nAle tale buze dulci...\n\nVom visa un vis ferice,\nÎngâna-ne-vor c-un cânt\nSinguratice izvoare,\nBlânda batere de vânt;\n\nAdormind de armonia\nCodrului bătut de gânduri,\nFlori de tei deasupra noastră\nOr să cadă rânduri-rânduri.",
+   "source": "https://ro.wikisource.org/wiki/Dorin%C8%9Ba_(Eminescu)"
+  },
+  {
+   "src": "eminescu-ce-te-legeni",
+   "poet": "mihai-eminescu",
+   "title": "Ce te legeni...",
+   "lang": "ro",
+   "category": "Seasons",
+   "form": "Rhyme",
+   "date": "1883-01-01",
+   "body": "– „Ce te legeni, codrule,\nFără ploaie, fără vânt,\nCu crengile la pământ?”\n– „De ce nu m-aș legăna,\nDacă trece vremea mea!\nZiua scade, noaptea crește\nȘi frunzișul mi-l rărește.\nBate vântul frunza-n dungă –\nCântăreții mi-i alungă;\nBate vântul dintr-o parte –\nIarna-i ici, vara-i departe.\nȘi de ce să nu mă plec,\nDacă păsările trec!\nPeste vârf de rămurele\nTrec în stoluri rândunele,\nDucând gândurile mele\nȘi norocul meu cu ele.\nȘi se duc pe rând pe rând,\nZarea lumii-ntunecând,\nȘi se duc ca clipele,\nScuturând aripele,\nȘi mă lasă pustiit,\nVeștejit și amorțit\nȘi cu doru-mi singurel,\nDe mă-ngân numai cu el!”",
+   "source": "https://ro.wikisource.org/wiki/Ce_te_legeni..."
+  },
+  {
+   "src": "eminescu-revedere",
+   "poet": "mihai-eminescu",
+   "title": "Revedere",
+   "lang": "ro",
+   "category": "Nature",
+   "form": "Rhyme",
+   "date": "1879-01-01",
+   "body": "– Codrule, codruțule,\nCe mai faci, drăguțule,\nCă de când nu ne-am văzut\nMultă vreme au trecut\nȘi de când m-am depărtat,\nMultă lume am îmblat.\n– Ia, eu fac ce fac de mult,\nIarna viscolu-l ascult,\nCrengile-mi rupându-le,\nApele-astupându-le,\nTroienind cărările\nȘi gonind cântările;\nȘi mai fac ce fac demult,\nVara doina mi-o ascult\nPe cărarea spre izvor\nCe le-am dat-o tuturor,\nÎmplându-și cofeile,\nMi-o cântă femeile.\n– Codrule cu râuri line,\nVreme trece, vreme vine,\nTu din tânăr precum ești\nTot mereu întinerești.\n– Ce mi-i vremea, când de veacuri\nStele-mi scânteie pe lacuri,\nCă de-i vremea rea sau bună,\nVântu-mi bate, frunza-mi sună;\nȘi de-i vremea bună, rea,\nMie-mi curge Dunărea,\nNumai omu-i schimbător,\nPe pământ rătăcitor,\nIar noi locului ne ținem,\nCum am fost așa rămânem:\nMarea și cu râurile,\nLumea cu pustiurile,\nLuna și cu soarele,\nCodrul cu izvoarele.",
+   "source": "https://ro.wikisource.org/wiki/Revedere_(Eminescu)"
+  },
+  {
+   "src": "eminescu-sara-pe-deal",
+   "poet": "mihai-eminescu",
+   "title": "Sara pe deal",
+   "lang": "ro",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "1885-01-01",
+   "body": "Sara pe deal buciumul sună cu jale,\nTurmele-l urc, stele le scapără-n cale,\nApele plâng, clar izvorând în fântâne;\nSub un salcâm dragă, m-aștepți tu pe mine.\n\nLuna pe cer trece-așa sfântă și clară,\nOchii tăi mari caută-n frunza cea rară,\nStelele nasc umezi pe bolta senină,\nPieptul de dor, fruntea de gânduri ți-e plină.\n\nNourii curg, raze-a lor șiruri despică,\nStreșine vechi casele-n lună ridică,\nScârțâie-n vânt cumpăna de la fântână,\nValea-i în fum, fluiere murmură-n stână.\n\nȘi osteniți oameni cu coasa-n spinare\nVin de la câmp; toaca răsună mai tare,\nClopotul vechi împle cu glasul lui sara,\nSufletul meu arde-n iubire ca para.\n\nAh! în curând satul în vale-amuțește;\nAh! în curând pasu-mi spre tine grăbește:\nLângă salcâm sta-vom noi noaptea întreagă,\nOre întregi spune-ți-voi cât îmi ești dragă.\n\nNe-om răzima capetele-unul de altul,\nȘi surâzând vom adormi sub înaltul,\nVechiul salcâm. — Astfel de noapte bogată,\nCine pe ea n-ar da viața lui toată?",
+   "source": "https://ro.wikisource.org/wiki/Sara_pe_deal"
+  },
+  {
+   "src": "eminescu-mai-am-un-singur-dor",
+   "poet": "mihai-eminescu",
+   "title": "Mai am un singur dor",
+   "lang": "ro",
+   "category": "Death",
+   "form": "Rhyme",
+   "date": "1883-01-01",
+   "body": "Mai am un singur dor\nÎn liniștea serii\nSă mă lăsați să mor\nLa marginea mării;\nSă-mi fie somnul lin\nȘi codrul aproape,\nPe-ntinsele ape\nSă am un cer senin.\nNu-mi trebuie flamuri,\nNu voi sicriu bogat,\nCi-mi împletiți un pat\nDin tinere ramuri.\n\nȘi nime-n urma mea\nNu-mi plângă la creștet,\nDoar toamna glas să dea\nFrunzișului veșted.\nPe când cu zgomot cad\nIsvoarele-ntr-una,\nAlunece luna\nPrin vârfuri lungi de brad.\nPătrunză talanga\nAl serii rece vânt,\nDeasupră-mi teiul sfânt,\nSă-și scuture creanga.\n\nCum n-oi mai fi pribeag\nDe-atunci înainte,\nM-or troieni cu drag\nAduceri aminte.\nLuceferi, ce răsar\nDin umbră de cetini,\nFiindu-mi prietini,\nO să-mi zâmbească iar.\nVa geme de patemi\nAl mării aspru cânt...\nCi eu voi fi pământ\nÎn singurătate-mi.",
+   "source": "https://ro.wikisource.org/wiki/Mai_am_un_singur_dor"
+  },
+  {
+   "src": "alecsandri-iarna",
+   "poet": "vasile-alecsandri",
+   "title": "Iarna",
+   "lang": "ro",
+   "category": "Seasons",
+   "form": "Rhyme",
+   "date": "1868-01-01",
+   "body": "Din văzduh cumplita iarnă cerne norii de zăpadă,\nLungi troiene călătoare adunate-n cer grămadă;\nFulgii zbor, plutesc în aer ca un roi de fluturi albi,\nRăspândind fiori de gheață pe ai țării umeri dalbi.\n\nZiua ninge, noaptea ninge, dimineața ninge iară!\nCu o zale argintie se îmbracă mândra țară;\nSoarele rotund și palid se prevede printre nori\nCa un vis de tinerețe printre anii trecători.\n\nTot e alb pe câmp, pe dealuri, împrejur, în depărtare,\nCa fantasme albe plopii înșirați se perd în zare,\nȘi pe-ntinderea pustie, fără urme, fără drum,\nSe văd satele perdute sub clăbucii albi de fum.\n\nDar ninsoarea încetează, norii fug, doritul soare\nStrălucește și dezmiardă oceanul de ninsoare.\nIată-o sanie ușoară care trece peste văi…\nÎn văzduh voios răsună clinchete de zurgălăi.",
+   "source": "https://ro.wikisource.org/wiki/Iarna_(Alecsandri)"
+  },
+  {
+   "src": "alecsandri-sfarsit-de-toamna",
+   "poet": "vasile-alecsandri",
+   "title": "Sfârșit de toamnă",
+   "lang": "ro",
+   "category": "Seasons",
+   "form": "Rhyme",
+   "date": "1868-01-01",
+   "body": "Oaspeții caselor noastre, cocostârci și rândunele,\nPărăsit-au a lor cuiburi ș-au fugit de zile rele;\nCârdurile de cocoare, înșirându-se-n lung zbor,\nPribegit-au urmărite de al nostru jalnic dor.\n\nVesela verde câmpie acu-i tristă, veștejită,\nLunca, bătută de brumă, acum pare ruginită;\nFrunzele-i cad, zbor în aer, și de crengi se dezlipesc,\nCa frumoasele iluzii dintr-un suflet omenesc.\n\nDin tuspatru părți a lumei se ridică-nalt pe ceruri,\nCa balauri din poveste, nouri negri, plini de geruri.\nSoarele iubit s-ascunde, iar pe sub grozavii nori\nTrece-un cârd de corbi iernatici prin văzduh croncănitori.\n\nZiua scade; iarna vine, vine pe crivăț călare!\nVântul șuieră prin hornuri, răspândind înfiorare.\nBoii rag, caii rânchează, cânii latră la un loc,\nOmul, trist, cade pe gânduri și s-apropie de foc.",
+   "source": "https://ro.wikisource.org/wiki/Sf%C3%A2r%C8%99it_de_toamn%C4%83"
+  },
+  {
+   "src": "cosbuc-rugamintea-din-urma",
+   "poet": "george-cosbuc",
+   "title": "Rugămintea din urmă",
+   "lang": "ro",
+   "category": "Loss",
+   "form": "Ballad",
+   "date": "1893-01-01",
+   "body": "Ești schilav tot! Un cerșetor\nTe-ntorci acum acasă,\nȘi ce fecior frumos erai!\nDar oricum ești, ce-ți pasă!\nTu vei vedea iar satul tău\nȘi casa voastră-n vale,\nȘi biata mamă-ți va ieși\nPlângând în cale.\n\nȘi eu rămân să mor pe-aici\nCu liftele păgâne!\nAh, parcă simt că n-am s-ajung\nSă văd ziua de mâine.\nCu douăzeci deodată-n car\nLa groapă mă vor duce,\nȘi, bun e Domnul, de-om avea\nLa cap o cruce.\n\nNoi de copii ne știm, și-am fost\nCa frații, ba mai bine.\nEu de-am avut un singur ban\nL-am împărțit cu tine;\nȘi tu cu gura foc prindeai\nSă-mi dai ajutorare;\nSă-ți răsplătească Dumnezeu,\nCă-i bun și mare!\n\nȘi-auzi acum! De-or întreba\nÎn sat de-a mea venire\nTu-n loc de adevăr să spui\nCă n-ai de mine știre,\nCă n-am fost la un regiment\nDar spune-le ce-ți place.\nCă pentru ei ori viu, ori mort,\nTotuna face.\n\nIar mamei Doamne, cum aș vrea\nCredința s-o înșele!\nSă-i spui că m-ai lăsat rănit\nLa Turnu-Măgurele,\nDar voi sosi cât de-n curând.\nAscultă-mi rugămintea,\nCă mama, dac-ar ști că-s mort,\nȘi-ar pierde mintea.\n\nTu s-o amâi cu zi de zi\nȘi spune-i câte toate,\nEa e bătrână, n-are mult\nSă mai trăiască, poate;\nȘi pentru ce să-i amărăști\nȘi zilele puține?\nCă n-are-n lume bun și drag\nDecât pe mine.\n\nIar Linii, de s-ar întâmpla\nSă vă-ntâlniți vrodată,\nSă-i spui că-s sănătos și-aș vrea\nS-o aflu măritată.\nTu uită-i-te-n ochi să vezi\nDe-o doare ori n-o doare;\nIar dacă vei vedea-o stând\nNepăsătoare,\n\nSă-i spui că m-ai lăsat rănit\nPe umedele paie,\nCă doctorul în carnea mea\nAdâncă brazdă taie,\nCă de dureri eu mă izbesc\nȘi urlu ziua-ntreagă,\nȘi c-am murit gândind la ea,\nCă mi-a fost dragă.\n\nȘi dacă ochii ei atunci\nMai tulburi se vor face,\nN-o mângâia! E de prisos,\nTe rog s-o lași în pace.\nO frunză veștedă nu-ți dă\nCuvânt să zici că-i toamnă\nȘi-o lacrimă în ochii ei\nNimic nu-nseamnă!\n\nȘi-acum dă-mi mâna! A sunat\nCornistul de plecare,\nDu Oltului din partea mea\nO caldă salutare,\nȘi-ajuns în țară, eu te rog,\nFă-mi cel din urmă bine:\nPământul țării să-l săruți\nȘi pentru mine!",
+   "source": "https://ro.wikisource.org/wiki/Rug%C4%83mintea_din_urm%C4%83"
+  },
+  {
+   "src": "cosbuc-mama",
+   "poet": "george-cosbuc",
+   "title": "Mama",
+   "lang": "ro",
+   "category": "Family",
+   "form": "Rhyme",
+   "date": "1896-01-01",
+   "body": "În vaduri ape repezi curg\nȘi vuiet dau în cale,\nIar plopi în umedul amurg\nDoinesc eterna jale.\nPe malul apei se-mpletesc\nCărări ce duc la moară\nAcolo, mamă, te zăresc\nPe tine-ntr-o căscioară.\n\nTu torci. Pe vatra veche ard,\nPocnind din vreme-n vreme,\nTrei vreascuri rupte dintr-un gard.\nIar flacăra lor geme:\nClipește-abia din când în când\nCu stingerea-n bătaie,\nLumini cu umbre-amestecând\nPrin colțuri de odaie.\n\nCu tine două fete stau\nȘi torc în rând cu tine;\nSunt încă mici și tată n-au\nȘi George nu mai vine.\nUn basm cu pajuri și cu zmei\nÎncepe-acum o fată,\nTu taci ș-asculți povestea ei\nȘi stai îngândurată.\n\nȘi firul tău se rupe des,\nCăci gânduri te frământă.\nSpui șoapte fără de-nțeles,\nȘi ochii tăi stau țântă.\nScapi fusul jos; nimic nu zici\nCând fusul se desfiră...\nTe uiți la el și nu-l ridici,\nȘi fetele se miră.\n\n...O, nu! Nu-i drept să te-ndoiești!\nLa geam tu sari deodată,\nPrin noapte-afară lung privești\nCe vezi? întreab-o fată.\nNimic... Mi s-a părut așa!\nȘi jalea te răpune,\nȘi fiecare vorbă-a ta\nE plâns de-ngropăciune.\n\nÎntr-un târziu, neridicând\nDe jos a ta privire:\nEu simt că voi muri-n curând,\nCă nu-mi mai sunt în fire...\nMai știu și eu la ce gândeam?\nAveți și voi un frate...\nMi s-a părut c-aud la geam\nCu degetul cum bate.\nDar n-a fost el!... Să-l văd venind,\nAș mai trăi o viață.\nE dus, și voi muri dorind\nSă-l văd o dată-n față.\nAșa vrea poate Dumnezeu,\nAșa mi-e datul sorții,\nSă n-am eu pe băiatul meu\nLa cap, în ceasul morții!\n\nAfară-i vânt și e-nnorat,\nȘi noaptea e târzie;\nCopilele ți s-au culcat\nTu, inimă pustie,\nStai tot la vatră-ncet plângând:\nE dus și nu mai vine!\nȘ-adormi târziu cu mine-n gând\nCa să visezi de mine!",
+   "source": "https://ro.wikisource.org/wiki/Mama_(Co%C8%99buc)"
+  },
+  {
+   "src": "macedonski-rondelul-rozelor-ce-mor",
+   "poet": "alexandru-macedonski",
+   "title": "Rondelul rozelor ce mor",
+   "lang": "ro",
+   "category": "Loss",
+   "form": "Rhyme",
+   "date": "1927-01-01",
+   "body": "E vremea rozelor ce mor,\nMor în grădini și mor și-n mine —\nȘ-au fost atât de viață pline,\nȘi azi se sting așa ușor.\n\nÎn tot, se simte un fior.\nO jale e în orișicine.\nE vremea rozelor ce mor —\nMor în grădini, și mor și-n mine.\n\nPe sub amurgu-ntristător,\nCurg vălmășaguri de suspine,\nȘi-n marea noapte care vine\nDuioase-și pleacă fruntea lor... —\n\nE vremea rozelor ce mor.",
+   "source": "https://ro.wikisource.org/wiki/Rondelul_rozelor_ce_mor"
+  },
+  {
+   "src": "goga-noi",
+   "poet": "octavian-goga",
+   "title": "Noi",
+   "lang": "ro",
+   "category": "Life",
+   "form": "Rhyme",
+   "date": "1905-01-01",
+   "body": "La noi sunt codri verzi de brad\nȘi câmpuri de mătasă;\nLa noi atâția fluturi sunt,\nȘi-atâta jale-n casă.\nPrivighetori din alte țări\nVin doina să ne-asculte;\nLa noi sunt cântece și flori\nȘi lacrimi multe, multe...\n\nPe boltă, sus, e mai aprins,\nLa noi, bătrânul soare,\nDe când pe plaiurile noastre\nNu pentru noi răsare...\nLa noi de jale povestesc\nA codrilor desișuri,\nȘi jale duce Murășul,\nȘi duc tustrele Crișuri.\n\nLa noi nevestele plângând\nSporesc pe fus fuiorul,\nȘi-mbrățișându-și jalea plâng\nȘi tata, și feciorul.\nSub cerul nostru-nduioșat\nE mai domoală hora,\nCăci cântecele noastre plâng\nÎn ochii tuturora.\n\nȘi fluturii sunt mai sfioși\nCând zboară-n zări albastre,\nDoar roua de pe trandafiri\nE lacrimi de-ale noastre.\nIar codrii ce-nfrățiți cu noi\nÎși înfioară sânul\nSpun că din lacrimi e-mpletit\nȘi Oltul, biet, bătrânul...\n\nAvem un vis neîmplinit,\nCopil al suferinții,\nDe jalea lui ne-am răposat\nȘi moșii, și părinții...\nDin vremi uitate, de demult,\nGemând de grele patimi,\nDeșertăciunea unui vis\nNoi o stropim cu lacrimi...",
+   "source": "https://ro.wikisource.org/wiki/Noi"
+  },
+  {
+   "src": "goga-plugarii",
+   "poet": "octavian-goga",
+   "title": "Plugarii",
+   "lang": "ro",
+   "category": "Life",
+   "form": "Rhyme",
+   "date": "1905-01-01",
+   "body": "La voi aleargă totdeauna\nTruditu-mi suflet să se-nchine;\nVoi singuri străjuiți altarul\nNădejdii noastre de mai bine.\nAl vostru-i plânsul strunei mele,\nCreștini ce n-aveți sărbătoare,\nVoi, cei mai buni copii ai firii,\nUrziți din lacrimi și sudoare.\n\nCu mila-i nesfârșită, cerul\nClipirii voastre-nduioșate\nI-a dat cea mai curată rază\nDin sfânta lui seninătate.\nEl v-a dat suflet să tresară\nȘi inimă să se-nfioare,\nDe glasul frunzelor din codru,\nDe șopot tainic de izvoare.\n\nÎn coapsa grăitoarei miriști\nDevreme plugul vostru ară;\nE primăvară pe câmpie,\nȘi-n ochiul vostru-i primăvară.\nBlând tainele vi le desface\nDin sânu-i milostiva glie,\nCăci toată floarea vă cunoaște\nȘi toată frunza ei vă știe.\n\nPurtați cu brațele-amândouă\nA muncii rodnică povară,\nSub strălucirea-nlăcrimată\nA dimineților de vară.\nȘi nimeni truda nu v-alină,\nDoar bunul cerului părinte,\nDe sus, pe frunte vă așază\nCununa razelor lui sfinte.\n\nA voastră-i jalea cea mai mare,\nA voastră-i truda cea mai sfântă,\nStăpânul vitreg vă lovește,\nCând cerul bine-vă-cuvântă.\nDar dacă-n schimbul pâinii voastre,\nPiticul vă plătește fiere,\nÎndurător v-ascultă Domnul\nȘi vă trimite mângâiere.\n\nCând doarme plugul pe rotile,\nÎn pacea serilor de toamnă,\nLa voi coboară Cosânzeana,\nA visurilor noastre doamnă.\nVin crai cu argintate coifuri\nȘi-n aur zânele bălaie:\nAtâta strălucire-ncape\nÎn bietul bordeiaș de paie.\n\nFrați buni ai frunzelor din codru,\nCopii ai mândrei bolți albastre,\nSfințiți cu roua suferinții\nȚărâna plaiurilor noastre!\nDin casa voastră, unde-n umbră\nPlâng doinele și râde hora,\nVa străluci odată vremii\nNorocul nostru,-al tuturora.\n\nA mea e lacrima ce-n tremur\nPrin sita genelor se frânge,\nAl meu e cântul ce-n pustie\nNeputincioasa jale-și plânge.\nCi-n pacea obidirii voastre,\nCa-ntr-un întins adânc de mare.\nTrăiește-nfricoșatul vifor\nAl vremilor răzbunătoare.",
+   "source": "https://ro.wikisource.org/wiki/Plugarii"
+  },
+  {
+   "src": "topirceanu-balada-unui-greier-mic",
+   "poet": "george-topirceanu",
+   "title": "Balada unui greier mic",
+   "lang": "ro",
+   "category": "Humor",
+   "form": "Ballad",
+   "date": "1916-01-01",
+   "body": "Peste dealuri zgribulite,\nPeste țarini zdrențuite,\nA venit așa, deodată,\nToamna cea întunecată.\n\nLungă, slabă și zăludă,\nBotezând natura udă\nC-un mănunchi de ciumafai, -\nCând se scutură de ciudă,\nÎmprejurul ei departe\nRisipește-n evantai\nPloi mărunte,\nFrunze moarte,\nStropi de tină,\nGuturai...\n\nȘi cum vine de la munte,\nBlestemând\nȘi lăcrimând,\nToți ciulinii de pe vale\nSe pitesc prin văgăuni,\nIar măceșii de pe câmpuri\nO întâmpină în cale\nCu grăbite plecăciuni...\n\nDoar pe coastă, la urcuș,\nDin căsuța lui de humă\nA ieșit un greieruș,\nNegru, mic, muiat în tuș\nȘi pe-aripi pudrat cu brumă:\n\n– Cri-cri-cri,\nToamnă gri,\nNu credeam c-o să mai vii\nÎnainte de Crăciun,\nCă puteam și eu s-adun\nO grăunță cât de mică,\nCa să nu cer împrumut\nLa vecina mea furnică,\nFiindcă nu-mi dă niciodată,\nȘi-apoi umple lumea toată\nCă m-am dus și i-am cerut...\n\nDar de-acuș,\nZise el cu glas sfârșit\nRidicând un picioruș,\nDar de-acuș s-a isprăvit...\nCri-cri-cri,\nToamnă gri,\nTare-s mic și necăjit!",
+   "source": "https://ro.wikisource.org/wiki/Balada_unui_greier_mic"
+  },
+  {
+   "src": "minulescu-acuarela",
+   "poet": "ion-minulescu",
+   "title": "Acuarelă",
+   "lang": "ro",
+   "category": "City",
+   "form": "Rhyme",
+   "date": "1913-01-01",
+   "body": "În orașu-n care plouă de trei ori pe săptămână\nOrășenii, pe trotuare,\nMerg ținându-se de mână,\nȘi-n orașu-n care plouă de trei ori pe săptămână,\nDe sub vechile umbrele, ce suspină\nȘi se-ndoaie,\nUmede de-atâta ploaie,\nOrășenii pe trotuare\nPar păpuși automate, date jos din galantare.\n\nÎn orașu-n care plouă de trei ori pe săptămână\nNu răsună pe trotuare\nDecât pașii celor care merg ținându-se de mână,\nNumărând\nÎn gând\nCadența picăturilor de ploaie,\nCe coboară din umbrele,\nDin burlane\nȘi din cer\nCu puterea unui ser\nDătător de viață lentă,\nMonotonă,\nInutilă\nȘi absentă...\n\nÎn orașu-n care plouă de trei ori pe săptămână\nUn bătrân și o bătrână ―\nDouă jucării stricate ―\nMerg ținându-se de mână...",
+   "source": "https://ro.wikisource.org/wiki/Acuarel%C4%83_(Minulescu)"
+  },
+  {
+   "src": "mateevici-limba-noastra",
+   "poet": "alexei-mateevici",
+   "title": "Limba noastră",
+   "lang": "ro",
+   "category": "Inspirational",
+   "form": "Rhyme",
+   "date": "1917-01-01",
+   "body": "Limba noastră-i o comoară\nÎn adâncuri înfundată\nUn șirag de piatră rară\nPe moșie revărsată.\nLimba noastră-i foc ce arde\nÎntr-un neam, ce fără veste\nS-a trezit din somn de moarte\nCa viteazul din poveste.\nLimba noastră-i numai cântec,\nDoina dorurilor noastre,\nRoi de fulgere, ce spintec\nNouri negri, zări albastre.\n\nLimba noastră-i graiul pâinii,\nCând de vânt se mișcă vara;\nÎn rostirea ei bătrânii\nCu sudori sfințit-au țara.\nLimba noastră-i frunză verde,\nZbuciumul din codrii veșnici,\nNistrul lin, ce-n valuri pierde\nAi luceferilor sfeșnici.\nNu veți plânge-atunci amarnic,\nCă vi-i limba prea săracă,\nȘi-ți vedea, cât îi de darnic\nGraiul țării noastre dragă.\n\nLimba noastră-i vechi izvoade.\nPovestiri din alte vremuri;\nȘi citindu-le 'nșirate, -\nTe-nfiori adânc și tremuri.\nLimba noastră îi aleasă\nSă ridice slava-n ceruri,\nSă ne spuie-n hram și-acasă\nVeșnicele adevăruri.\nLimba noastră-i limbă sfântă,\nLimba vechilor cazanii,\nCare o plâng și care o cântă\nPe la vatra lor țăranii.\n\nÎnviați-vă dar graiul,\nRuginit de multă vreme,\nȘtergeți slinul, mucegaiul\nAl uitării 'n care geme.\nStrângeți piatra lucitoare\nCe din soare se aprinde -\nȘi-ți avea în revărsare\nUn potop nou de cuvinte.\nRăsări-vă o comoară\nÎn adâncuri înfundată,\nUn șirag de piatră rară\nPe moșie revărsată.",
+   "source": "https://ro.wikisource.org/wiki/Limba_noastr%C4%83"
+  },
+  {
+   "src": "shelley-ozymandias",
+   "poet": "percy-bysshe-shelley",
+   "title": "Ozymandias",
+   "lang": "en",
+   "category": "Time",
+   "form": "Sonnet",
+   "date": "1818-01-01",
+   "body": "I met a traveller from an antique land\nWho said: Two vast and trunkless legs of stone\nStand in the desart. Near them, on the sand,\nHalf sunk, a shattered visage lies, whose frown,\nAnd wrinkled lip, and sneer of cold command,\nTell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them and the heart that fed:\nAnd on the pedestal these words appear:\n“My name is Ozymandias, king of kings:\nLook on my works, ye Mighty, and despair!”\nNothing beside remains. Round the decay\nOf that colossal wreck, boundless and bare\nThe lone and level sands stretch far away.",
+   "source": "https://en.wikisource.org/wiki/Rosalind_and_Helen%2C_A_Modern_Eclogue_(1819)%2FSonnet"
+  },
+  {
+   "src": "byron-she-walks-in-beauty",
+   "poet": "lord-byron",
+   "title": "She Walks in Beauty",
+   "lang": "en",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "1815-01-01",
+   "body": "She walks in Beauty, like the night\nOf cloudless climes and starry skies;\nAnd all that's best of dark and bright\nMeet in her aspect and her eyes:\nThus mellowed to that tender light\nWhich Heaven to gaudy day denies.\n\nOne shade the more, one ray the less,\nHad half impaired the nameless grace\nWhich waves in every raven tress,\nOr softly lightens o'er her face;\nWhere thoughts serenely sweet express,\nHow pure, how dear their dwelling-place.\n\nAnd on that cheek, and o'er that brow,\nSo soft, so calm, yet eloquent,\nThe smiles that win, the tints that glow,\nBut tell of days in goodness spent,\nA mind at peace with all below,\nA heart whose love is innocent!",
+   "source": "https://en.wikisource.org/wiki/The_Works_of_Lord_Byron_(ed._Coleridge%2C_Prothero)%2FPoetry%2FVolume_3%2FHebrew_Melodies%2FShe_walks_in_Beauty"
+  },
+  {
+   "src": "burns-a-red-red-rose",
+   "poet": "robert-burns",
+   "title": "A Red, Red Rose",
+   "lang": "en",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "1794-01-01",
+   "body": "Oh, my love's like a red, red rose,\nThat's newly sprung in June:\nOh, my love's like the melodie,\nThat's sweetly played in tune.\nAs fair art thou my bonnie lass,\nSo deep in love am I:\nAnd I will love thee still, my dear,\nTill a' the seas gang dry.\n\nTill a' the seas gang dry, my dear,\nAnd the rocks melt wi' the sun;\nI will love thee still, my dear,\nWhile the sands o' life shall run.\nAnd fare thee weel, my only love!\nAnd fare thee weel a while!\nAnd I will come again, my love,\nThough it were ten thousand mile.",
+   "source": "https://en.wikisource.org/wiki/Burns'_Popular_Songs%2FA_Red_Red_Rose"
+  },
+  {
+   "src": "poe-annabel-lee",
+   "poet": "edgar-allan-poe",
+   "title": "Annabel Lee",
+   "lang": "en",
+   "category": "Loss",
+   "form": "Ballad",
+   "date": "1849-01-01",
+   "body": "It was many and many a year ago,\nIn a kingdom by the sea,\nThat a maiden there lived whom you may know\nBy the name of Annabel Lee;\nAnd this maiden she lived with no other thought\nThan to love and be loved by me.\n\nI was a child and she was a child,\nIn this kingdom by the sea:\nBut we loved with a love that was more than love—\nI and my Annabel Lee;\nWith a love that the winged seraphs of heaven\nCoveted her and me.\n\nAnd this was the reason that, long ago,\nIn this kingdom by the sea,\nA wind blew out of a cloud, chilling\nMy beautiful Annabel Lee;\nSo that her highborn kinsman came\nAnd bore her away from me,\nTo shut her up in a sepulchre\nIn this kingdom by the sea.\n\nThe angels, not half so happy in heaven,\nWent envying her and me—\nYes!—that was the reason (as all men know,\nIn this kingdom by the sea)\nThat the wind came out of the cloud by night,\nChilling and killing my Annabel Lee.\n\nBut our love it was stronger by far than the love\nOf those who were older than we—\nOf many far wiser than we—\nAnd neither the angels in heaven above,\nNor the demons down under the sea,\nCan ever dissever my soul from the soul\nOf the beautiful Annabel Lee:\n\nFor the moon never beams, without bringing me dreams\nOf the beautiful Annabel Lee;\nAnd the stars never rise, but I feel the bright eyes\nOf the beautiful Annabel Lee;\nAnd so, all the night-tide, I lie down by the side\nOf my darling—my darling—my life and my bride,\nIn the sepulchre there by the sea,\nIn her tomb by the sounding sea.",
+   "source": "https://en.wikisource.org/wiki/The_Works_of_the_Late_Edgar_Allan_Poe_(1859)%2FVolume_2%2FAnnabel_Lee"
+  },
+  {
+   "src": "poe-a-dream-within-a-dream",
+   "poet": "edgar-allan-poe",
+   "title": "A Dream Within a Dream",
+   "lang": "en",
+   "category": "Life",
+   "form": "Rhyme",
+   "date": "1849-01-01",
+   "body": "Take this kiss upon the brow!\nAnd, in parting from you now,\nThus much let me avow—\nYou are not wrong, who deem\nThat my days have been a dream;\nYet if hope has flown away\nIn a night, or in a day,\nIn a vision, or in none,\nIs it therefore the less gone?\nAll that we see or seem\nIs but a dream within a dream.\n\nI stand amid the roar\nOf a surf-tormented shore,\nAnd I hold within my hand\nGrains of the golden sand—\nHow few! yet how they creep\nThrough my fingers to the deep,\nWhile I weep—while I weep!\nO God! can I not grasp\nThem with a tighter clasp?\nO God! can I not save\nOne from the pitiless wave?\nIs all that we see or seem\nBut a dream within a dream?",
+   "source": "https://en.wikisource.org/wiki/The_Works_of_the_Late_Edgar_Allan_Poe_(1859)%2FVolume_2%2FA_Dream_within_a_Dream"
+  },
+  {
+   "src": "whitman-o-captain",
+   "poet": "walt-whitman",
+   "title": "O Captain! My Captain!",
+   "lang": "en",
+   "category": "Death",
+   "form": "Elegy",
+   "date": "1865-01-01",
+   "body": "O Captain! my Captain! our fearful trip is done,\nThe ship has weather'd every rack, the prize we sought is won,\nThe port is near, the bells I hear, the people all exulting,\nWhile follow eyes the steady keel, the vessel grim and daring;\nBut O heart! heart! heart!\nO the bleeding drops of red,\nWhere on the deck my Captain lies,\nFallen cold and dead.\n\nO Captain! my Captain! rise up and hear the bells;\nRise up—for you the flag is flung—for you the bugle trills,\nFor you bouquets and ribbon'd wreaths—for you the shores a-crowding,\nFor you they call, the swaying mass, their eager faces turning;\nHere Captain! dear father!\nThis arm beneath your head!\nIt is some dream that on the deck,\nYou've fallen cold and dead.\n\nMy Captain does not answer, his lips are pale and still,\nMy father does not feel my arm, he has no pulse nor will,\nThe ship is anchor'd safe and sound, its voyage closed and done,\nFrom fearful trip the victor ship comes in with object won;\nExult O shores, and ring O bells!\nBut I with mournful tread,\nWalk the deck my Captain lies,\nFallen cold and dead.",
+   "source": "https://en.wikisource.org/wiki/Leaves_of_Grass_(1882)%2FMemories_of_President_Lincoln%2FO_Captain%2C_My_Captain"
+  },
+  {
+   "src": "tennyson-crossing-the-bar",
+   "poet": "alfred-tennyson",
+   "title": "Crossing the Bar",
+   "lang": "en",
+   "category": "Death",
+   "form": "Rhyme",
+   "date": "1889-01-01",
+   "body": "Sunset and evening star,\nAnd one clear call for me!\nAnd may there be no moaning of the bar,\nWhen I put out to sea,\n\nBut such a tide as moving seems asleep,\nToo full for sound and foam,\nWhen that which drew from out the boundless deep\nTurns again home.\n\nTwilight and evening bell,\nAnd after that the dark!\nAnd may there be no sadness of farewell,\nWhen I embark;\n\nFor tho' from out our bourne of Time and Place\nThe flood may bear me far,\nI hope to see my Pilot face to face\nWhen I have crost the bar.",
+   "source": "https://en.wikisource.org/wiki/Demeter_and_other_poems%2FCrossing_the_Bar"
+  },
+  {
+   "src": "browning-how-do-i-love-thee",
+   "poet": "elizabeth-barrett-browning",
+   "title": "How Do I Love Thee? (Sonnet 43)",
+   "lang": "en",
+   "category": "Love",
+   "form": "Sonnet",
+   "date": "1850-01-01",
+   "body": "How do I love thee? Let me count the ways.\nI love thee to the depth and breadth and height\nMy soul can reach, when feeling out of sight\nFor the ends of Being and Ideal Grace.\nI love thee to the level of everyday's\nMost quiet need, by sun and candlelight.\nI love thee freely, as men strive for Right;\nI love thee purely, as they turn from Praise;\nI love thee with the passion put to use\nIn my old griefs, and with my childhood's faith;\nI love thee with a love I seemed to lose\nWith my lost saints,—I love thee with the breath,\nSmiles, tears, of all my life!—and, if God choose,\nI shall but love thee better after death.",
+   "source": "https://en.wikisource.org/wiki/Prometheus_Bound%2C_and_other_poems%2FSonnets_from_the_Portuguese%2FSonnet_42"
+  },
+  {
+   "src": "hopkins-pied-beauty",
+   "poet": "gerard-manley-hopkins",
+   "title": "Pied Beauty",
+   "lang": "en",
+   "category": "Nature",
+   "form": "Sonnet",
+   "date": "1918-01-01",
+   "body": "Glory be to God for dappled things—\nFor skies of couple-colour as a brinded cow;\nFor rose-moles all in stipple upon trout that swim:\nFresh-firecoal chestnut-falls; finches' wings;\nLandscape plotted and pieced—fold, fallow, and plough;\nAnd áll trádes, their gear and tackle and trim.\n\nAll things counter, original, spare, strange;\nWhatever is fickle, freckled (who knows how?)\nWith swift, slow; sweet, sour; adazzle, dim;\nHe fathers-forth whose beauty is past change:\nPraise him.",
+   "source": "https://en.wikisource.org/wiki/Poems_of_Gerard_Manley_Hopkins%2FPied_Beauty"
+  },
+  {
+   "src": "kipling-if",
+   "poet": "rudyard-kipling",
+   "title": "If—",
+   "lang": "en",
+   "category": "Inspirational",
+   "form": "Rhyme",
+   "date": "1910-01-01",
+   "body": "If you can keep your head when all about you\nAre losing theirs and blaming it on you;\nIf you can trust yourself when all men doubt you,\nBut make allowance for their doubting too:\nIf you can wait and not be tired by waiting,\nOr being lied about, don't deal in lies,\nOr being hated don't give way to hating,\nAnd yet don't look too good, nor talk too wise;\n\nIf you can dream—and not make dreams your master;\nIf you can think—and not make thoughts your aim,\nIf you can meet with Triumph and Disaster\nAnd treat those two impostors just the same:\nIf you can bear to hear the truth you've spoken\nTwisted by knaves to make a trap for fools,\nOr watch the things you gave your life to, broken,\nAnd stoop and build 'em up with worn-out tools;\n\nIf you can make one heap of all your winnings\nAnd risk it on one turn of pitch-and-toss,\nAnd lose, and start again at your beginnings\nAnd never breathe a word about your loss:\nIf you can force your heart and nerve and sinew\nTo serve your turn long after they are gone,\nAnd so hold on when there is nothing in you\nExcept the Will which says to them: 'Hold on!'\n\nIf you can talk with crowds and keep your virtue,\nOr walk with Kings—nor lose the common touch,\nIf neither foes nor loving friends can hurt you,\nIf all men count with you, but none too much:\nIf you can fill the unforgiving minute\nWith sixty seconds' worth of distance run,\nYours is the Earth and everything that's in it,\nAnd—which is more—you'll be a Man, my son!",
+   "source": "https://en.wikisource.org/wiki/Rewards_and_Fairies%2FIf%E2%80%94"
+  },
+  {
+   "src": "mccrae-in-flanders-fields",
+   "poet": "john-mccrae",
+   "title": "In Flanders Fields",
+   "lang": "en",
+   "category": "Death",
+   "form": "Rhyme",
+   "date": "1915-01-01",
+   "body": "In Flanders fields the poppies blow\nBetween the crosses, row on row,\nThat mark our place; and in the sky\nThe larks, still bravely singing, fly\nScarce heard amid the guns below.\n\nWe are the Dead. Short days ago\nWe lived, felt dawn, saw sunset glow,\nLoved and were loved, and now we lie,\nIn Flanders fields.\n\nTake up our quarrel with the foe:\nTo you from failing hands we throw\nThe torch; be yours to hold it high.\nIf ye break faith with us who die\nWe shall not sleep, though poppies grow\nIn Flanders fields.",
+   "source": "https://en.wikisource.org/wiki/In_Flanders_Fields_and_Other_Poems%2FIn_Flanders_Fields"
+  },
+  {
+   "src": "owen-anthem-for-doomed-youth",
+   "poet": "wilfred-owen",
+   "title": "Anthem for Doomed Youth",
+   "lang": "en",
+   "category": "Death",
+   "form": "Sonnet",
+   "date": "1920-01-01",
+   "body": "What passing-bells for these who die as cattle?\nOnly the monstrous anger of the guns.\nOnly the stuttering rifles' rapid rattle\nCan patter out their hasty orisons.\nNo mockeries for them; no prayers nor bells,\nNor any voice of mourning save the choirs,—\nThe shrill, demented choirs of wailing shells;\nAnd bugles calling for them from sad shires.\n\nWhat candles may be held to speed them all?\nNot in the hands of boys, but in their eyes\nShall shine the holy glimmers of goodbyes.\nThe pallor of girls' brows shall be their pall;\nTheir flowers the tenderness of patient minds,\nAnd each slow dusk a drawing-down of blinds.",
+   "source": "https://en.wikisource.org/wiki/Poems_by_Wilfred_Owen%2FAnthem_for_Doomed_Youth"
+  },
+  {
+   "src": "shakespeare-sonnet-116",
+   "poet": "william-shakespeare",
+   "title": "Sonnet 116: Let me not to the marriage of true minds",
+   "lang": "en",
+   "category": "Love",
+   "form": "Sonnet",
+   "date": "1609-01-01",
+   "body": "Let me not to the marriage of true minds\nAdmit impediments. Love is not love\nWhich alters when it alteration finds,\nOr bends with the remover to remove:\nO, no! it is an ever-fixed mark\nThat looks on tempests and is never shaken;\nIt is the star to every wandering bark,\nWhose worth's unknown, although his height be taken.\nLove's not Time's fool, though rosy lips and cheeks\nWithin his bending sickle's compass come;\nLove alters not with his brief hours and weeks,\nBut bears it out even to the edge of doom.\nIf this be error and upon me prov'd,\nI never writ, nor no man ever lov'd.",
+   "source": "https://en.wikisource.org/wiki/Shakespeare's_Sonnets_(1883)%2FSonnet_116"
+  },
+  {
+   "src": "dickinson-im-nobody",
+   "poet": "emily-dickinson",
+   "title": "I'm Nobody! Who are you?",
+   "lang": "en",
+   "category": "Life",
+   "form": "Rhyme",
+   "date": "1891-01-01",
+   "body": "I'm nobody! Who are you?\nAre you nobody, too?\nThen there's a pair of us—don't tell!\nThey'd banish us, you know.\n\nHow dreary to be somebody!\nHow public, like a frog\nTo tell your name the livelong day\nTo an admiring bog!",
+   "source": "https://en.wikisource.org/wiki/Poems%3A_Second_Series_(Dickinson)%2FI'm_nobody!_Who_are_you%3F"
+  },
+  {
+   "src": "verlaine-chanson-d-automne",
+   "poet": "paul-verlaine",
+   "title": "Chanson d’automne",
+   "lang": "fr",
+   "category": "Seasons",
+   "form": "Rhyme",
+   "date": "1866-01-01",
+   "body": "Les sanglots longs\nDes violons\nDe l’automne\nBlessent mon cœur\nD’une langueur\nMonotone.\n\nTout suffocant\nEt blême, quand\nSonne l’heure,\nJe me souviens\nDes jours anciens\nEt je pleure ;\n\nEt je m’en vais\nAu vent mauvais\nQui m’emporte\nDeçà, delà,\nPareil à la\nFeuille morte.",
+   "source": "https://fr.wikisource.org/wiki/Po%C3%A8mes_saturniens_(1866)%2FChanson_d%E2%80%99automne"
+  },
+  {
+   "src": "verlaine-il-pleure",
+   "poet": "paul-verlaine",
+   "title": "Il pleure dans mon cœur",
+   "lang": "fr",
+   "category": "Loss",
+   "form": "Rhyme",
+   "date": "1874-01-01",
+   "body": "Il pleure dans mon cœur\nComme il pleut sur la ville,\nQuelle est cette langueur\nQui pénètre mon cœur ?\n\nÔ bruit doux de la pluie\nPar terre et sur les toits !\nPour un cœur qui s’ennuie\nÔ le chant de la pluie !\n\nIl pleure sans raison\nDans ce cœur qui s’écœure.\nQuoi ! nulle trahison ?\nCe deuil est sans raison.\n\nC’est bien la pire peine\nDe ne savoir pourquoi,\nSans amour et sans haine,\nMon cœur a tant de peine !",
+   "source": "https://fr.wikisource.org/wiki/Romances_sans_paroles_(1891)%2FIl_pleure_dans_mon_c%C5%93ur"
+  },
+  {
+   "src": "rimbaud-le-dormeur-du-val",
+   "poet": "arthur-rimbaud",
+   "title": "Le Dormeur du val",
+   "lang": "fr",
+   "category": "Death",
+   "form": "Sonnet",
+   "date": "1888-01-01",
+   "body": "C’est un trou de verdure où chante une rivière\nAccrochant follement aux herbes des haillons\nD’argent ; où le soleil, de la montagne fière,\nLuit : c’est un petit val qui mousse de rayons.\n\nUn soldat jeune, bouche ouverte, tête nue,\nEt la nuque baignant dans le frais cresson bleu,\nDort ; il est étendu dans l’herbe, sous la nue,\nPâle dans son lit vert où la lumière pleut.\n\nLes pieds dans les glaïeuls, il dort. Souriant comme\nSourirait un enfant malade, il fait un somme :\nNature, berce-le chaudement : il a froid.\n\nLes parfums ne font pas frissonner sa narine ;\nIl dort dans le soleil, la main sur sa poitrine\nTranquille. Il a deux trous rouges au côté droit.",
+   "source": "https://fr.wikisource.org/wiki/Po%C3%A9sies_(Rimbaud)%2F%C3%A9d._Vanier%2C_1895%2FLe_Dormeur_du_val"
+  },
+  {
+   "src": "hugo-demain-des-l-aube",
+   "poet": "victor-hugo",
+   "title": "Demain, dès l’aube…",
+   "lang": "fr",
+   "category": "Loss",
+   "form": "Elegy",
+   "date": "1856-01-01",
+   "body": "Demain, dès l’aube, à l’heure où blanchit la campagne,\nJe partirai. Vois-tu, je sais que tu m’attends.\nJ’irai par la forêt, j’irai par la montagne.\nJe ne puis demeurer loin de toi plus longtemps.\n\nJe marcherai les yeux fixés sur mes pensées,\nSans rien voir au dehors, sans entendre aucun bruit,\nSeul, inconnu, le dos courbé, les mains croisées,\nTriste, et le jour pour moi sera comme la nuit.\n\nJe ne regarderai ni l’or du soir qui tombe,\nNi les voiles au loin descendant vers Harfleur,\nEt quand j’arriverai, je mettrai sur ta tombe\nUn bouquet de houx vert et de bruyère en fleur.",
+   "source": "https://fr.wikisource.org/wiki/Les_Contemplations%2F%C2%AB_Demain%2C_d%C3%A8s_l%E2%80%99aube%2C_%C3%A0_l%E2%80%99heure_o%C3%B9_blanchit_la_campagne_%C2%BB"
+  },
+  {
+   "src": "baudelaire-l-albatros",
+   "poet": "charles-baudelaire",
+   "title": "L’Albatros",
+   "lang": "fr",
+   "category": "Life",
+   "form": "Rhyme",
+   "date": "1861-01-01",
+   "body": "Souvent, pour s’amuser, les hommes d’équipage\nPrennent des albatros, vastes oiseaux des mers,\nQui suivent, indolents compagnons de voyage,\nLe navire glissant sur les gouffres amers.\n\nÀ peine les ont-ils déposés sur les planches,\nQue ces rois de l’azur, maladroits et honteux,\nLaissent piteusement leurs grandes ailes blanches\nComme des avirons traîner à côté d’eux.\n\nCe voyageur ailé, comme il est gauche et veule !\nLui, naguère si beau, qu’il est comique et laid !\nL’un agace son bec avec un brûle-gueule,\nL’autre mime, en boitant, l’infirme qui volait !\n\nLe Poëte est semblable au prince des nuées\nQui hante la tempête et se rit de l’archer ;\nExilé sur le sol au milieu des huées,\nSes ailes de géant l’empêchent de marcher.",
+   "source": "https://fr.wikisource.org/wiki/Les_Fleurs_du_mal_(1868)%2FL%E2%80%99Albatros"
+  },
+  {
+   "src": "goethe-wandrers-nachtlied",
+   "poet": "johann-wolfgang-von-goethe",
+   "title": "Wandrers Nachtlied (Ein Gleiches)",
+   "lang": "de",
+   "category": "Night",
+   "form": "Rhyme",
+   "date": "1815-01-01",
+   "body": "Über allen Gipfeln\nIst Ruh’,\nIn allen Wipfeln\nSpürest du\nKaum einen Hauch;\nDie Vögelein schweigen im Walde.\nWarte nur, balde\nRuhest du auch.",
+   "source": "https://de.wikisource.org/wiki/Ein_Gleiches"
+  },
+  {
+   "src": "heine-loreley",
+   "poet": "heinrich-heine",
+   "title": "Die Lorelei",
+   "lang": "de",
+   "category": "Love",
+   "form": "Ballad",
+   "date": "1824-01-01",
+   "body": "Ich weiß nicht, was soll es bedeuten,\nDaß ich so traurig bin;\nEin Mährchen aus alten Zeiten,\nDas kommt mir nicht aus dem Sinn.\n\nDie Luft ist kühl und es dunkelt,\nUnd ruhig fließt der Rhein;\nDer Gipfel des Berges funkelt\nIm Abendsonnenschein.\n\nDie schönste Jungfrau sitzet\nDort oben wunderbar\nIhr gold’nes Geschmeide blitzet,\nSie kämmt ihr gold’nes Haar.\n\nSie kämmt es mit gold’nem Kamme,\nUnd singt ein Lied dabei;\nDas hat eine wundersame,\nGewaltige Melodei.\n\nDen Schiffer im kleinen Schiffe\nErgreift es mit wildem Weh;\nEr schaut nicht die Felsenriffe,\nEr schaut nur hinauf in die Höh’.\n\nIch glaube, die Wellen verschlingen\nAm Ende Schiffer und Kahn;\nUnd das hat mit ihrem Singen\nDie Lore-Ley gethan.",
+   "source": "https://de.wikisource.org/wiki/Ich_wei%C3%9F_nicht%2C_was_soll_es_bedeuten"
+  },
+  {
+   "src": "rilke-herbsttag",
+   "poet": "rainer-maria-rilke",
+   "title": "Herbsttag",
+   "lang": "de",
+   "category": "Seasons",
+   "form": "Rhyme",
+   "date": "1906-01-01",
+   "body": "Herr: es ist Zeit. Der Sommer war sehr groß.\nLeg Deinen Schatten auf die Sonnenuhren\nund auf den Fluren laß die Winde los.\n\nBefiehl den letzten Früchten voll zu sein;\ngieb ihnen noch zwei südlichere Tage\ndränge sie zur Vollendung hin und jage\ndie letzte Süße in den schweren Wein.\n\nWer jetzt kein Haus hat baut sich keines mehr.\nWer jetzt allein ist wird es lange bleiben,\nwird wachen, lesen, lange Briefe schreiben\nund wird in den Alleen hin und her\nunruhig wandern wenn die Blätter treiben.",
+   "source": "https://de.wikisource.org/wiki/Herbsttag"
+  },
+  {
+   "src": "rilke-der-panther",
+   "poet": "rainer-maria-rilke",
+   "title": "Der Panther",
+   "lang": "de",
+   "category": "Life",
+   "form": "Rhyme",
+   "date": "1907-01-01",
+   "body": "Sein Blick ist vom Vorübergehn der Stäbe\nso müd geworden, daß er nichts mehr hält.\nIhm ist, als ob es tausend Stäbe gäbe\nund hinter tausend Stäben keine Welt.\n\nDer weiche Gang geschmeidig starker Schritte,\nder sich im allerkleinsten Kreise dreht,\nist wie ein Tanz von Kraft um eine Mitte,\nin der betäubt ein großer Wille steht.\n\nNur manchmal schiebt der Vorhang der Pupille\nsich lautlos auf –. Dann geht ein Bild hinein,\ngeht durch der Glieder angespannte Stille –\nund hört im Herzen auf zu sein.",
+   "source": "https://de.wikisource.org/wiki/Der_Panther"
+  },
+  {
+   "src": "becquer-rima-21",
+   "poet": "gustavo-adolfo-becquer",
+   "title": "Rima XXI: ¿Qué es poesía?",
+   "lang": "es",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "1871-01-01",
+   "body": "¿Qué es poesía? dices mientras clavas\nEn mi pupila tu pupila azul;\n¿Qué es poesía? ¿Y tú me lo preguntas?\nPoesía... eres tú.",
+   "source": "https://es.wikisource.org/wiki/Rimas_(B%C3%A9cquer%2C_1885)%2FRima_XXI"
+  },
+  {
+   "src": "becquer-rima-53",
+   "poet": "gustavo-adolfo-becquer",
+   "title": "Rima LIII: Volverán las oscuras golondrinas",
+   "lang": "es",
+   "category": "Loss",
+   "form": "Rhyme",
+   "date": "1871-01-01",
+   "body": "Volverán las oscuras golondrinas\nEn tu balcón sus nidos a colgar,\nY, otra vez, con el ala a sus cristales\nJugando llamarán.\n\nPero aquellas que el vuelo refrenaban\nTu hermosura y mi dicha a contemplar,\nAquellas que aprendieron nuestros nombres...\nEsas... ¡no volverán!\n\nVolverán las tupidas madreselvas\nDe tu jardín las tapias a escalar,\nY otra vez a la tarde, aun más hermosas,\nSus flores se abrirán;\n\nPero aquéllas, cuajadas de rocío,\nCuyas gotas mirábamos temblar\nY caer, como lágrimas del día...\nEsas... ¡no volverán!\n\nVolverán del amor en tus oídos\nLas palabras ardientes a sonar;\nTu corazón de su profundo sueño\nTal vez despertará;\n\nPero mudo y absorto y de rodillas,\nComo se adora a Dios ante su altar,\nComo yo te he querido... desengáñate,\n¡Así no te querrán!",
+   "source": "https://es.wikisource.org/wiki/Rimas_(B%C3%A9cquer%2C_1885)%2FRima_LIII"
+  },
+  {
+   "src": "leopardi-l-infinito",
+   "poet": "giacomo-leopardi",
+   "title": "L’infinito",
+   "lang": "it",
+   "category": "Nature",
+   "form": "Free Verse",
+   "date": "1826-01-01",
+   "body": "Sempre caro mi fu quest’ermo colle,\nE questa siepe, che da tanta parte\nDell’ultimo orizzonte il guardo esclude.\nMa sedendo e mirando, interminati\nSpazi di là da quella, e sovrumani\nSilenzi, e profondissima quiete\nIo nel pensier mi fingo; ove per poco\nIl cor non si spaura. E come il vento\nOdo stormir tra queste piante, io quello\nInfinito silenzio a questa voce\nVo comparando: e mi sovvien l’eterno,\nE le morte stagioni, e la presente\nE viva, e il suon di lei. Così tra questa\nImmensità s’annega il pensier mio:\nE il naufragar m’è dolce in questo mare.",
+   "source": "https://it.wikisource.org/wiki/Canti_(1835)%2FL'infinito"
+  }
+ ]
+}

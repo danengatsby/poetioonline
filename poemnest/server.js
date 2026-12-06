@@ -24,6 +24,7 @@ const scrypt = promisify(crypto.scrypt);
 
 const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
 const SEED2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-community.json'), 'utf8'));
+const SEED_CLASSICS = path.join(__dirname, 'seed-classics.json');   // public-domain texts from Wikisource (v4)
 const CATEGORIES = new Set(SEED.categories);
 const FORMS = new Set(SEED.forms);
 const LANGS = ['en', 'ro', 'fr', 'de', 'es', 'it', 'other'];
@@ -235,6 +236,26 @@ function seedV3() {
   });
 }
 seedV3();
+
+/* v4 (2026-12-06): more classic poets and public-domain poems (EU rule: author died 1955 or earlier).
+   Texts from Wikisource; the source URL of each poem is kept in seed-classics.json. Skips anything that already exists. */
+function seedV4() {
+  if (Number(metaGet('seed_version') || 1) >= 4) return;
+  const C = JSON.parse(fs.readFileSync(SEED_CLASSICS, 'utf8'));
+  tx(() => {
+    for (const p of C.poets)
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        run(`INSERT INTO users(slug, pen_name, famous, years, country, bio, bio_ro, created_at) VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`, p.id, p.name, p.years, p.country, p.bio, p.bio_ro);
+    for (const p of C.poems) {
+      const u = q1('SELECT id FROM users WHERE slug=? AND famous=1', p.poet);
+      if (!u || q1('SELECT 1 FROM poems WHERE slug=?', p.src)) continue;
+      run('INSERT INTO poems(slug, user_id, title, body, category, form, lang, base_likes, views, created_at) VALUES (?,?,?,?,?,?,?,0,0,?)',
+        p.src, u.id, p.title, p.body, p.category, p.form, p.lang, p.date + ' 12:00:00');
+    }
+    metaSet('seed_version', 4);
+  });
+}
+seedV4();
 db.exec(`
 CREATE INDEX IF NOT EXISTS comments_user ON comments(user_id);
 CREATE INDEX IF NOT EXISTS replies_user ON replies(user_id);
