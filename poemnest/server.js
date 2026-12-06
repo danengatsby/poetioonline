@@ -303,7 +303,8 @@ addCol('poems', 'cats', 'TEXT');        // all chosen categories as |Love|Nature
 addCol('poems', 'keywords', 'TEXT');    // comma-separated, at most 7
 addCol('poems', 'notes', 'TEXT');
 addCol('poems', 'pinned', 'INTEGER NOT NULL DEFAULT 0');
-addCol('poems', 'featured_at', 'TEXT');   // when an editor recommended it (Recommended Poems page shows the newest first)
+addCol('poems', 'featured_at', 'TEXT');
+addCol('poems', 'lines', 'INTEGER');      // non-empty lines, for the length filters of the poem search   // when an editor recommended it (Recommended Poems page shows the newest first)
 const AVATAR_DIR = path.join(DATA_DIR, 'media', 'avatars');
 fs.mkdirSync(AVATAR_DIR, { recursive: true, mode: 0o700 });
 const AVATAR_RE = /^[a-z0-9_-]{1,60}-[a-f0-9]{16}\.(jpg|png|webp)$/;
@@ -440,7 +441,7 @@ const publicUser = u => u && ({
 
 /* ================================================================== poems */
 const POEM_COLS = `p.id AS _id, p.user_id AS _uid, p.slug AS id, p.title, p.body, p.category, p.form, p.lang, p.featured,
-  p.cats AS _cats, p.keywords AS _kw, p.notes, p.pinned, CASE WHEN u.banned=0 THEN u.photo END AS _photo,
+  p.cats AS _cats, p.keywords AS _kw, p.notes, p.pinned, p.lines, CASE WHEN u.banned=0 THEN u.photo END AS _photo,
   substr(p.created_at,1,10) AS date, p.views,
   u.slug AS poet, u.pen_name AS poet_name, u.famous, u.years, u.premium AS poet_premium, ${SAMPLE_SQL('u')} AS poet_sample,
   p.base_likes + (SELECT COUNT(*) FROM likes l WHERE l.poem_id=p.id) AS likes,
@@ -488,13 +489,22 @@ function listPoems(uid, f = {}) {
   if (f.exclude) { where.push('p.slug<>?'); args.push(f.exclude); }
   if (bool(f.featured) || f.sort === 'featured' || f.sort === 'recommended') where.push('p.featured=1');
   if (bool(f.following)) { where.push('p.user_id IN (SELECT followee_id FROM follows WHERE follower_id=?)'); args.push(uid); }
+  const minl = parseInt(f.minl, 10), maxl = parseInt(f.maxl, 10);
+  if (minl > 0) { where.push('p.lines>=?'); args.push(minl); }
+  if (maxl > 0) { where.push('p.lines<=?'); args.push(maxl); }
   if (f.q) {
-    const l = likeEsc(String(f.q).slice(0, 100));
-    where.push(`(p.title LIKE ? ESCAPE '\\' OR p.body LIKE ? ESCAPE '\\' OR u.pen_name LIKE ? ESCAPE '\\' OR p.category LIKE ? ESCAPE '\\' OR p.form LIKE ? ESCAPE '\\' OR p.keywords LIKE ? ESCAPE '\\')`);
-    args.push(l, l, l, l, l, l);
+    // mode: exact = the whole phrase; all = every word somewhere (default); any = at least one word
+    const q = String(f.q).trim().slice(0, 100);
+    const words = f.mode === 'exact' ? [q] : [...new Set(q.split(/\s+/).filter(Boolean))].slice(0, 8);
+    const one = `(p.title LIKE ? ESCAPE '\\' OR p.body LIKE ? ESCAPE '\\' OR u.pen_name LIKE ? ESCAPE '\\' OR p.category LIKE ? ESCAPE '\\' OR p.form LIKE ? ESCAPE '\\' OR p.keywords LIKE ? ESCAPE '\\')`;
+    if (words.length) {
+      where.push('(' + words.map(() => one).join(f.mode === 'any' ? ' OR ' : ' AND ') + ')');
+      for (const w of words) { const l = likeEsc(w); args.push(l, l, l, l, l, l); }
+    }
   }
   const W = where.length ? 'WHERE ' + where.join(' AND ') : '';
   const order = f.sort === 'recommended' ? 'p.featured_at IS NULL, p.featured_at DESC, p.created_at DESC, p.id DESC'   // newest recommendations first
+    : f.sort === 'short' ? 'p.lines, p.id DESC' : f.sort === 'long' ? 'p.lines DESC, p.id DESC' : f.sort === 'random' ? 'RANDOM()'
     : f.sort === 'liked' ? `${LIKES_EXPR} DESC, p.id DESC` : f.sort === 'title' ? 'p.title COLLATE NOCASE' : f.sort === 'views' ? 'p.views DESC'
     : (f.poet ? 'p.pinned DESC, ' : '') + 'p.created_at DESC, p.id DESC';   // on a poet's own list, poems they chose to show first
   const lim = Math.min(Math.max(parseInt(f.limit, 10) || 24, 1), 60), offset = Math.max(parseInt(f.offset, 10) || 0, 0);
@@ -734,6 +744,8 @@ route('GET', '/api/sidebar', ({ uid }) => ({
 }));
 
 /* ---------- poems ---------- */
+// fill poems.lines for rows written before the column existed (and by the seeds)
+for (const r of qa('SELECT id, body FROM poems WHERE lines IS NULL')) run('UPDATE poems SET lines=? WHERE id=?', lineCount(plainPoem(r.body)), r.id);
 route('GET', '/api/poems', ({ uid, query }) => listPoems(uid, Object.fromEntries(query)));
 
 const seen = new Map();   // "poemId:viewer" -> last counted view (ms)
@@ -796,8 +808,8 @@ route('POST', '/api/poems', (ctx) => {
   const challenge = ctx.body.challenge ? q1('SELECT * FROM challenges WHERE id=?', Number(ctx.body.challenge) || 0) : null;
   const slug = uniqueSlug('poems', p.title);
   return tx(() => {
-    const r = run('INSERT INTO poems(slug, user_id, title, body, category, cats, form, lang, keywords, notes, pinned) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-      slug, u.id, p.title, p.body, p.category, p.cats, p.form, p.lang, p.keywords, p.notes, p.pinned);
+    const r = run('INSERT INTO poems(slug, user_id, title, body, category, cats, form, lang, keywords, notes, pinned, lines) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+      slug, u.id, p.title, p.body, p.category, p.cats, p.form, p.lang, p.keywords, p.notes, p.pinned, lineCount(plainPoem(p.body)));
     const poem = q1('SELECT * FROM poems WHERE id=?', r.lastInsertRowid);
     const out = { id: slug, entered: false, entryError: null };
     const attempt = (fn) => { try { fn(); out.entered = true; } catch (e) { if (!(e instanceof HttpError)) throw e; out.entryError = e.message; out.entryKey = e.key; out.entryParams = e.params; } };
@@ -822,8 +834,8 @@ route('PUT', '/api/poems/:slug', (ctx) => {
     if (st !== 'closed' && (lineCount(plainPoem(n.body)) > c.max_lines || !contestAllowsForm(c, n.form)))
       throw bad('This poem is entered in {contest}: it must keep to at most {n} lines and the form {forms}.', { contest: c.title, n: c.max_lines, forms: c.forms });
   }
-  run(`UPDATE poems SET title=?, body=?, category=?, cats=?, form=?, lang=?, keywords=?, notes=?, pinned=?, updated_at=datetime('now') WHERE id=?`,
-    n.title, n.body, n.category, n.cats, n.form, n.lang, n.keywords, n.notes, n.pinned, p.id);
+  run(`UPDATE poems SET title=?, body=?, category=?, cats=?, form=?, lang=?, keywords=?, notes=?, pinned=?, lines=?, updated_at=datetime('now') WHERE id=?`,
+    n.title, n.body, n.category, n.cats, n.form, n.lang, n.keywords, n.notes, n.pinned, lineCount(plainPoem(n.body)), p.id);
   return { id: p.slug };
 });
 route('DELETE', '/api/poems/:slug', (ctx) => {
@@ -1527,7 +1539,7 @@ const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
     'An international poetry community: publish and read poems, follow poets, enter contests and weekly challenges. In Romanian and English.',
     'O comunitate internațională de poezie: publică și citește poezii, urmărește poeți, participă la concursuri și provocări săptămânale.'],
-  poems: ['Poems', 'Poezii', 'New, recommended and most liked poems by POETIO members and classic poets.', 'Poezii noi, recomandate și apreciate ale membrilor POETIO și ale poeților clasici.'],
+  poems: ['Poems by Form, Theme & Occasion', 'Poezii pe forme, teme și ocazii', 'Search and read poems by POETIO members and classic poets: by form, theme, length, language and words.', 'Caută și citește poezii ale membrilor POETIO și ale poeților clasici: după formă, temă, lungime, limbă și cuvinte.'],
   poets: ['Poets', 'Poeți', 'Member poets and classic poets on POETIO.', 'Poeții membri și poeții clasici de pe POETIO.'],
   contests: ['Poetry Contests', 'Concursuri de poezie', 'Free poetry contests on POETIO: one entry per member.', 'Concursuri de poezie gratuite pe POETIO: o înscriere de membru.'],
   challenges: ['Weekly Challenges', 'Provocări săptămânale', 'A new writing prompt every Monday.', 'O temă nouă în fiecare luni.'],

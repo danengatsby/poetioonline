@@ -78,22 +78,32 @@ pages.home = async () => {
 };
 
 /* ---------- poem lists ---------- */
-function poemsHash(o){ const u=new URLSearchParams(); Object.entries(o).forEach(([k,v])=>{ if(v&&!(k==="type"&&v==="all")&&!(k==="sort"&&v==="new")) u.set(k,v); }); const s=u.toString(); return "#/poems"+(s?"?"+s:""); }
+function poemsHash(o){ const u=new URLSearchParams(); Object.entries(o).forEach(([k,v])=>{ if(v&&!(k==="type"&&v==="all")&&!(k==="sort"&&v==="new")) u.set(k,v); }); const s=u.toString(); return "#/poems?"+(s||"sort=new"); }   // always a list URL: bare /poems is the search page
 const PAGE=24;
+const SEARCH_KEYS = ["q","mode","minl","maxl"];
 function poemQuery(params, offset){
   const o={type:params.get("type")||"all",cat:params.get("cat")||"",form:params.get("form")||"",lang:params.get("lang")||"",sort:params.get("sort")||"new",limit:PAGE,offset};
   if(params.get("following")) o.following=1;
+  SEARCH_KEYS.forEach(k=>{ if(params.get(k)) o[k]=params.get(k); });
   return new URLSearchParams(o);
 }
+const LIST_KEYS = ["type","cat","form","lang","sort","following",...SEARCH_KEYS];
 pages.poems = async (params) => {
+  if(!LIST_KEYS.some(k=>params.has(k))) return poemsHub();   // bare /poems: the search page with topics
   const type=params.get("type")||"all", cat=params.get("cat")||"", form=params.get("form")||"", lang=params.get("lang")||"", sort=params.get("sort")||"new", following=!!params.get("following");
+  const extra={}; SEARCH_KEYS.forEach(k=>{ if(params.get(k)) extra[k]=params.get(k); });
   if(following&&!P.ME) return P.needLogin("/poems?following=1");
   const [r, side] = await Promise.all([api("GET","/poems?"+poemQuery(params,0)), P.sidebar()]);
-  const tab=(k,l)=>`<a href="${poemsHash({type:"all",cat,form,lang,sort:k})}" class="${sort===k&&!following?"active":""}">${l}</a>`;
-  const title = following ? t("Poems from poets you follow") : cat ? t("{cat} Poems",{cat:P.catName(cat)}) : form ? t("{form} Poems",{form:P.formName(form)}) : type==="famous" ? t("Classic Poems") : t("Poems");
+  const tab=(k,l)=>`<a href="${poemsHash({type,cat,form,lang,sort:k,...extra})}" class="${sort===k&&!following?"active":""}">${l}</a>`;
+  const SORT_NAMES={short:"Shortest first",long:"Longest first",title:"Title A–Z",random:"Random"};
+  const searched = extra.q||extra.minl||extra.maxl||SORT_NAMES[sort];
+  const summary = searched ? [extra.q?t("words: “{q}” ({mode})",{q:extra.q,mode:t(extra.mode==="exact"?"exact phrase":extra.mode==="any"?"any word":"all words")}):"",
+      extra.minl?t("at least {n} lines",{n:extra.minl}):"", extra.maxl?t("at most {n} lines",{n:extra.maxl}):"", SORT_NAMES[sort]?t(SORT_NAMES[sort]):""].filter(Boolean).join(" · ") : "";
+  const title = following ? t("Poems from poets you follow") : extra.q ? t("Poems matching “{q}”",{q:extra.q}) : sort==="random" ? t("Random Poems") : cat ? t("{cat} Poems",{cat:P.catName(cat)}) : form ? t("{form} Poems",{form:P.formName(form)}) : type==="famous" ? t("Classic Poems") : t("Poems");
   return `<div class="grid"><div>
     <h1>${esc(title)}</h1>
     <p class="muted">${t("Read classic poems and new work from our members. Like, comment and share the ones that move you.")}</p>
+    ${searched?`<p class="search-sum">${summary} · <a href="#/poems">${t("New search")}</a></p>`:""}
     <div class="tabs">${tab("new",t("New"))}${tab("featured","✦ "+t("Recommended"))}${tab("liked",t("Most Liked"))}${tab("views",t("Most Read"))}${P.ME?`<a href="#/poems?following=1" class="${following?"active":""}">${t("Following")}</a>`:""}</div>
     ${following?"":`<div class="filters">
       <select id="f-type" aria-label="${esc(t("Type"))}"><option value="all">${t("All poems")}</option><option value="member" ${type==="member"?"selected":""}>${t("Member poems")}</option><option value="famous" ${type==="famous"?"selected":""}>${t("Classic poems")}</option></select>
@@ -108,7 +118,16 @@ pages.poems = async (params) => {
   </div>${side}</div>`;
 };
 pages.poems.after = (params) => {
-  const go=()=>{ location.hash=poemsHash({type:$("#f-type").value,cat:$("#f-cat").value,form:$("#f-form").value,lang:$("#f-lang").value,sort:params.get("sort")||"new"}); };
+  const ps=$("#poem-search");
+  if(ps){ ps.onsubmit=e=>{ e.preventDefault();
+    const q=new URLSearchParams(), v=id=>$(id).value.trim();
+    const type=(ps.querySelector('input[name="ps-type"]:checked')||{}).value||"all"; q.set("type",type);
+    [["minl","#ps-minl"],["maxl","#ps-maxl"],["form","#ps-form"],["cat","#ps-cat"],["lang","#ps-lang"],["q","#ps-q"]].forEach(([k,id])=>{ if(v(id)) q.set(k,v(id)); });
+    if(v("#ps-sort")!=="new") q.set("sort",v("#ps-sort"));
+    if(v("#ps-q")&&v("#ps-mode")!=="all") q.set("mode",v("#ps-mode"));
+    location.hash="#/poems?"+q; }; return; }
+  const extra={}; SEARCH_KEYS.forEach(k=>{ if(params.get(k)) extra[k]=params.get(k); });
+  const go=()=>{ location.hash=poemsHash({type:$("#f-type").value,cat:$("#f-cat").value,form:$("#f-form").value,lang:$("#f-lang").value,sort:params.get("sort")||"new",...extra}); };
   ["#f-type","#f-cat","#f-form","#f-lang"].forEach(s=>{ const el=$(s); if(el) el.addEventListener("change",go); });
   const more=$("#more-btn");
   if(more) more.onclick=async()=>{
@@ -120,6 +139,53 @@ pages.poems.after = (params) => {
   };
 };
 
+/* ---------- poems hub (/poems): search box, poem types, related pages ---------- */
+const TYPE_ICONS = {Love:"❤️",Nature:"🌿",Life:"🌱",Death:"🕯️",Hope:"🌅",Friendship:"🤝",Loss:"🥀",Seasons:"🍂",Family:"👪",Inspirational:"✨",Night:"🌙",City:"🏙️",Humor:"😄",Time:"⏳",
+  Sonnet:"📜",Haiku:"🌸","Free Verse":"🕊️",Limerick:"🎩",Villanelle:"🔁",Acrostic:"🔠",Cinquain:"🖐️",Tanka:"🎋",Ghazal:"🌹",Ode:"🏛️",Elegy:"🖤",Ballad:"🎻",Couplet:"👥",Rhyme:"🎵",Senryu:"🙂"};
+const LEN_MIN=[1,4,8,10,14,20,30,50], LEN_MAX=[4,8,10,14,20,30,50,100];
+const SORT_OPTS=[["new","Newest first"],["liked","Most liked"],["views","Most read"],["short","Shortest first"],["long","Longest first"],["title","Title A–Z"],["random","Random"]];
+async function poemsHub(){
+  const [all, classic, side] = await Promise.all([api("GET","/poems?limit=1"), api("GET","/poems?type=famous&limit=1"), P.sidebar()]);
+  const cat=c=>`<a href="#/poems?cat=${enc(c)}">${esc(P.catName(c).toLowerCase())}</a>`;
+  const bcat=c=>`<b><a href="#/poems?cat=${enc(c)}">${esc(t("{cat} poems",{cat:P.catName(c).toLowerCase()}))}</a></b>`;
+  const tiles=[...PN.categories.map(c=>({label:P.catName(c),href:"#/poems?cat="+enc(c),key:c})),...PN.forms.map(f=>({label:L(f,"name"),href:"#/form/"+f.id,key:f.name}))]
+    .sort((a,b)=>a.label.localeCompare(b.label,P.lang));
+  const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(l)}</option>`;
+  return `<div class="grid"><div class="poems-hub">
+    <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » ${t("Poems")}</div>
+    <h1>${t("Poems by Form, Theme & Occasion | Read & Share Poems on POETIO")}</h1>
+    <p>${t("Search {n} poems by form, theme, length, language and words: {m} poems by POETIO members and {c} classic poems in the public domain.",{n:all.total,m:all.total-classic.total,c:classic.total})} <a href="#/forms">${t("What is a poetic form?")}</a></p>
+    <p>${t("Poems on themes such as")} ${["Love","Family","Nature","Friendship","Loss","Hope"].map(cat).join(", ")}, ${t("in forms such as")} <a href="#/form/sonnet">${esc(P.formName("Sonnet"))}</a>, <a href="#/form/haiku">${esc(P.formName("Haiku"))}</a> ${t("or")} <a href="#/form/free-verse">${esc(P.formName("Free Verse"))}</a>. ${t("Read short, long, recommended and classic poems on every")} <a href="#types">${t("topic")}</a>.</p>
+    <h2 id="search">${t("Poem Search Engine")}</h2>
+    <form id="poem-search" class="psearch">
+      <div class="ps-head"><b>${t("Search:")}</b>
+        <label class="inline"><input type="radio" name="ps-type" value="all" checked> ${t("All poems")}</label>
+        <label class="inline"><input type="radio" name="ps-type" value="member"> ${t("Member poems")}</label>
+        <label class="inline"><input type="radio" name="ps-type" value="famous"> ${t("Classic poems")}</label></div>
+      <div class="ps-row">
+        <label>${t("Min length:")} <select id="ps-minl">${opt("",t("Any"))}${LEN_MIN.map(n=>opt(n,tn(n,"{n} line","{n} lines"))).join("")}</select></label>
+        <label>${t("Max length:")} <select id="ps-maxl">${opt("",t("Any"))}${LEN_MAX.map(n=>opt(n,tn(n,"{n} line","{n} lines"))).join("")}</select></label>
+        <label>${t("Sort order:")} <select id="ps-sort">${SORT_OPTS.map(([v,l])=>opt(v,t(l))).join("")}</select></label></div>
+      <div class="ps-row">
+        <label>${t("Form:")} <select id="ps-form">${opt("",t("All forms"))}${PN.forms.map(f=>opt(f.name,L(f,"name"))).join("")}</select></label>
+        <label>${t("Category:")} <select id="ps-cat">${opt("",t("All categories"))}${PN.categories.map(c=>opt(c,P.catName(c))).join("")}</select></label>
+        <label>${t("Language:")} <select id="ps-lang">${opt("",t("All languages"))}${PN.langs.map(l=>opt(l,P.langName(l))).join("")}</select></label></div>
+      <div class="ps-row">
+        <label>${t("Search words:")} <input id="ps-q" type="search" maxlength="100"></label>
+        <select id="ps-mode" aria-label="${esc(t("How to match the words"))}">${opt("all",t("All words"))}${opt("any",t("Any word"))}${opt("exact",t("Exact phrase"))}</select>
+        <button class="btn-post ps-go">${t("Search")}</button></div>
+    </form>
+    <h2 id="types">${t("Popular Types of Poems")}</h2>
+    <div class="type-grid">${tiles.map(x=>`<a class="type-tile" href="${x.href}"><span class="tt-label">${esc(x.label.toLowerCase())}</span><span class="tt-art" style="--h:${P.hue(x.key)}" aria-hidden="true">${TYPE_ICONS[x.key]||"✒️"}</span></a>`).join("")}</div>
+    <h2>${t("Explore Poems for Every Emotion, Occasion, Style and Stage of Life")}</h2>
+    <p>${t("Whether you are looking for a poem to comfort, celebrate, or simply enjoy, you are in the right place. Poetry can say what ordinary conversation often cannot, and every poem here offers a different voice: from classics read for two centuries to poems published by our members this week.")}</p>
+    <p>${t("Browse")} ${["Love","Friendship","Family","Nature","Life","Hope","Inspirational","Loss","Death","Humor","Seasons","Night","City","Time"].map(bcat).join(", ")}. ${t("Members write in Romanian, English and many other languages, and new poems are added every day.")}</p>
+    <p>${t("The collection also covers the major")} <a href="#/forms"><b>${t("poetic forms")}</b></a>: ${t("sonnets, villanelles, ballads, odes, elegies and ghazals, as well as haiku, tanka and free verse. If you are learning to write, reading the same form in different hands is one of the best ways to understand rhyme, rhythm, metre and imagery.")}</p>
+    <p>${t("Students, teachers and readers can use it to compare styles, discover classic poets and find examples for class; writers come for a prompt, a form to try, or a reminder of how other poets put feelings into words.")}</p>
+    <h2>${t("Related Pages")}</h2>
+    <ul class="related">${[["#/poets?type=famous","Classic Poets by Country"],["#types","Poem Topics"],["#/poems?type=member","New Poems"],["#/poems?sort=random","Random Poems"],["#/poems?type=famous","Classic Poems"],["#/featured","Recommended Poems"],["#/poems?sort=liked","Most Liked Poems"],["#/poems?maxl=8&sort=short","Short Poems"],["#/poems?minl=30&sort=long","Long Poems"],["#/poems?cat=Love","Love Poems"],["#/poems?cat=Loss","Poems about Loss"],["#/forms","Poetic Forms"],["#/tools/prompts","Writing Prompts"]].map(([h,l])=>`<li><a href="${h}">${t(l)}</a></li>`).join("")}</ul>
+  </div>${side}</div>`;
+}
 /* ---------- single poem ---------- */
 pages.poem = async (params, id) => {
   const d = await api("GET","/poems/"+enc(id));
