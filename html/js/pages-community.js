@@ -106,7 +106,7 @@ pages.book = async (params, id, sub) => {
     ${L(b,"description")?`<p>${esc(L(b,"description"))}</p>`:""}
     <h3>${t("Contents")}</h3><ol class="toc">${r.poems.map((p,i)=>`<li><a href="#bk-${i}" class="toc-link">${esc(p.title)}</a> <span class="small muted">— ${esc(p.poet_name)}</span></li>`).join("")}</ol>
     ${b.canEdit?`<p><a class="btn btn-sm btn-ghost" href="#/book/${esc(b.id)}/edit">✎ ${t("Edit")}</a> <button class="btn-sm btn-ghost" id="book-del">🗑 ${t("Delete")}</button></p>`:""}</div></div>
-  <div class="reader">${r.poems.map((p,i)=>`<section class="reader-page" id="bk-${i}"><div class="small muted">${i+1} / ${r.poems.length}</div><h2>${esc(p.title)}</h2><div class="small"><a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a></div><div class="poem-full" lang="${esc(p.lang)}">${esc(p.body)}</div><a class="small" href="#/poem/${esc(p.id)}">${t("Open poem page")} →</a></section>`).join("")}</div>`;
+  <div class="reader">${r.poems.map((p,i)=>`<section class="reader-page" id="bk-${i}"><div class="small muted">${i+1} / ${r.poems.length}</div><h2>${esc(p.title)}</h2><div class="small"><a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a></div><div class="poem-full" lang="${esc(p.lang)}">${P.poemHtml(p.body)}</div><a class="small" href="#/poem/${esc(p.id)}">${t("Open poem page")} →</a></section>`).join("")}</div>`;
 };
 pages.book.after = (params, id, sub) => {
   if(sub==="edit") return bookEditorAfter(params, id);

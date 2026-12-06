@@ -488,3 +488,35 @@ label.check input{width:auto;margin-top:.35em}
 .btn-danger:hover,button.btn-danger:hover{background:#7f1d22}
 .legal h2{font-size:1.15rem;margin-top:1.6em}
 .legal ul{padding-left:1.2em}
+
+/* poem submission form */
+.submit-page h1{color:#2c3a6b}
+.req{color:#b3261e;font-size:.85em}
+.submit-hint{color:#1e8a2e;font-weight:700;font-size:1.15rem;line-height:1.35;margin:14px 0}
+.submit-form{border-top:1px solid #d6dbe3}
+.submit-form .sf-row{border:0;border-bottom:1px solid #d6dbe3;margin:0;padding:16px 0}
+.submit-form legend,.submit-form label:not(.inline){font-weight:700;display:block;margin-bottom:6px;padding:0}
+.submit-form legend{float:left;width:100%;margin-bottom:6px}
+.submit-form legend+*{clear:left}
+.submit-form label.inline{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;font-weight:400}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fmt-bar{display:flex;gap:6px;margin:8px 0}
+.fmt-bar button{background:#f4f5f7;color:#222;border:1px solid #b9c0cc;padding:5px 14px;min-width:40px;font-size:.95rem}
+.fmt-bar button:hover{background:#e6e9ef}
+.body-banner{background:#ff7f50;color:#fff;font-weight:700;padding:12px 14px;line-height:1.4}
+.submit-form textarea.w-body{min-height:420px;margin-top:0;border-top:0;font-family:Lora,Georgia,serif;font-size:1.05rem;line-height:1.7}
+.submit-form textarea.w-notes{min-height:140px}
+.sf-count{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;border:1px solid #d6dbe3;padding:10px 12px}
+#w-catn.ok{color:#1e8a2e}
+.small-list{margin:6px 0 0 1.2em;padding:0}
+.terms-h{margin:0 0 8px}
+.agree{margin:16px 0 4px}
+.sf-actions{display:flex;align-items:center;gap:22px;margin:18px 0}
+.btn-post{background:#178a1e;font-size:1.1rem;padding:12px 22px;border-radius:12px}
+.btn-post:hover{background:#12701a}
+.pc{display:inline-block;width:100%;text-align:center}
+.poem-notes{border-top:1px solid #e3e7ee;margin-top:10px;padding-top:6px}
+.poem-notes h3{font-size:1rem;margin:6px 0}
+.pin{font-size:.85em}
+@media (max-width:640px){.form-grid2{grid-template-columns:1fr}}

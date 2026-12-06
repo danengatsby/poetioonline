@@ -131,8 +131,10 @@ pages.poem = async (params, id) => {
       <div class="poem-head"><h1>${esc(p.title)}${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}</h1>
         <div class="byline">${P.avatar(poet.name)}<div><a href="#/poet/${esc(poet.id)}"><b>${esc(poet.name)}</b></a>${P.premiumBadge(poet.premium)}${P.sampleBadge(poet.sample)}<div class="small muted">${poet.famous?esc(poet.years):t("Posted {date}",{date:P.fmtDate(p.date)})}</div></div></div>
       </div>
-      <div class="poem-full" lang="${esc(p.lang)}">${esc(p.body)}</div>
-      <div class="meta"><a class="tag" href="#/poems?cat=${enc(p.category)}">${esc(P.catName(p.category))}</a><a class="tag" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a><a class="tag" href="#/poems?lang=${esc(p.lang)}">${esc(P.langName(p.lang))}</a>${poet.famous?`<span class="small">${t("Public domain")}</span>`:`<span class="small">© ${esc(poet.name)}</span>`}<span class="small">👁 ${p.views}</span></div>
+      <div class="poem-full" lang="${esc(p.lang)}">${P.poemHtml(p.body)}</div>
+      ${p.notes?`<section class="poem-notes"><h3>${t("Notes from the poet")}</h3>${P.paras(p.notes)}</section>`:""}
+      ${p.keywords.length?`<p class="kw small">${t("Keywords:")} ${p.keywords.map(k=>`<a href="#/search?q=${enc(k)}">${esc(k)}</a>`).join(", ")}</p>`:""}
+      <div class="meta">${p.categories.map(c=>`<a class="tag" href="#/poems?cat=${enc(c)}">${esc(P.catName(c))}</a>`).join("")}<a class="tag" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a><a class="tag" href="#/poems?lang=${esc(p.lang)}">${esc(P.langName(p.lang))}</a>${poet.famous?`<span class="small">${t("Public domain")}</span>`:`<span class="small">© ${esc(poet.name)}</span>`}<span class="small">👁 ${p.views}</span></div>
       ${entered.length?`<p class="small">🏆 ${t("Entered in")} ${entered.join(", ")}</p>`:""}
       ${d.books.length?`<p class="small">📚 ${t("Included in")} ${d.books.map(b=>`<a href="#/book/${esc(b.id)}">${esc(L(b,"title"))}</a>`).join(", ")}</p>`:""}
       <div class="actions">
@@ -212,7 +214,7 @@ pages.poet = async (params, id, rel) => {
   const th = (k, cls="") => `<th class="${cls}"${sort===k?` aria-sort="${k==="title"?"ascending":"descending"}"`:""}><a href="${url({s:k, anchor:"#poems-list"})}">${t(SORTS[k])}${sort===k?" ▾":""}</a></th>`;
   const poemsTab = list.items.length ? `${pager()}
     <div class="table-wrap"><table class="data poems-table"><thead><tr>${th("date")}${th("title")}${th("views","num hide-sm")}${th("liked","num")}<th class="hide-sm">${t("Form")}</th></tr></thead><tbody>
-    ${list.items.map(p=>`<tr><td class="nowrap">${P.fmtDate(p.date)}</td><td><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a>${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}${p.lang&&p.lang!==P.lang?` <span class="lang-tag">${esc(p.lang.toUpperCase())}</span>`:""}</td>
+    ${list.items.map(p=>`<tr><td class="nowrap">${P.fmtDate(p.date)}</td><td>${p.pinned&&sort==="date"?`<span class="pin" title="${esc(t("Shown first by the poet"))}">📌</span> `:""}<a href="#/poem/${esc(p.id)}">${esc(p.title)}</a>${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}${p.lang&&p.lang!==P.lang?` <span class="lang-tag">${esc(p.lang.toUpperCase())}</span>`:""}</td>
       <td class="num hide-sm">${p.views}</td><td class="num">♥ ${p.likes}</td><td class="hide-sm"><a href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a></td></tr>`).join("")}
     </tbody></table></div>${pager()}`
     : `<div class="empty card">${t("No poems yet.")} ${poet.me?`<a href="#/write">${t("Write your first poem")}</a>`:""}</div>`;
@@ -270,6 +272,7 @@ pages.write = async (params) => {
   const cf = contest && !/any form/i.test(contest.forms) ? contest.forms.split(",")[0].trim() : null;
   const pf = edit?edit.form:(params.get("form")||cf||"Free Verse");
   const pl = edit?edit.lang:P.lang;
+  const cats = edit?edit.categories:[];
   const draft = !edit && sessionStorage.getItem("poetio_draft");
   if(draft) sessionStorage.removeItem("poetio_draft");
   let note="";
@@ -279,33 +282,85 @@ pages.write = async (params) => {
   if(challenge) note = challenge.status==="open"&&!challenge.myEntry
     ? t("This poem answers the weekly challenge “{title}”: {prompt}",{title:L(challenge,"title"),prompt:L(challenge,"prompt")})
     : t("{title}: you already answered or the challenge is closed. The poem will be published but not entered.",{title:L(challenge,"title")});
-  return `<div class="grid"><div>
-    <h1>${edit?t("Edit Poem"):t("Write a Poem")}</h1>
+  const req=`<span class="req" title="${esc(t("Required field"))}">▸</span>`;
+  const pin=edit?edit.pinned:false;
+  return `<div class="grid"><div class="submit-page">
+    <h1>${edit?t("Edit Poem"):t("Poem Submission Form")}</h1>
+    <p class="small">${req} = ${t("required field")} | ${t("Edit or delete your poems at any time:")} <a href="#/poet/me">${t("My Poems")}</a></p>
     ${note?`<p class="notice">${note}</p>`:""}
-    <form id="write-form" class="card">
-      <label for="w-title">${t("Title")}</label><input id="w-title" maxlength="120" required value="${esc(edit?edit.title:"")}">
-      <label for="w-body">${t("Poem")}</label><textarea id="w-body" required maxlength="10000" placeholder="${esc(t("Start writing… line breaks are kept exactly as you type them."))}">${esc(edit?edit.body:(draft||""))}</textarea>
-      <div class="small muted" id="w-count"></div>
-      <div class="form-grid3">
-        <div><label for="w-cat">${t("Category")}</label><select id="w-cat">${PN.categories.map(c=>`<option value="${esc(c)}" ${edit&&edit.category===c?"selected":""}>${esc(P.catName(c))}</option>`).join("")}</select></div>
+    ${edit?"":`<p class="submit-hint">${t("Keep a copy of your poems on your own computer before publishing them. Please publish at most {n} poems in 24 hours.",{n:POEMS_PER_DAY})}</p>`}
+    <form id="write-form" class="submit-form" novalidate>
+      <fieldset class="sf-row"><legend>${t("Show first: put this poem at the top of my poet page, before my other poems.")}</legend>
+        <label class="inline"><input type="radio" name="w-pin" value="1" ${pin?"checked":""}> ${t("Yes")}</label>
+        <label class="inline"><input type="radio" name="w-pin" value="0" ${pin?"":"checked"}> ${t("No")}</label>
+        <div class="small muted">${t("If you choose No, the poem takes its place among your other poems, newest first.")}</div></fieldset>
+      <div class="sf-row"><label for="w-title">${t("Poem Title")} ${req}</label><input id="w-title" maxlength="120" required value="${esc(edit?edit.title:"")}"></div>
+      <div class="sf-row form-grid2">
         <div><label for="w-form">${t("Form")}</label><select id="w-form">${PN.forms.map(f=>`<option value="${esc(f.name)}" ${f.name===pf?"selected":""}>${esc(L(f,"name"))}</option>`).join("")}</select></div>
         <div><label for="w-lang">${t("Language of the poem")}</label><select id="w-lang">${PN.langs.map(l=>`<option value="${l}" ${l===pl?"selected":""}>${esc(P.langName(l))}</option>`).join("")}</select></div>
       </div>
-      <p style="margin-top:18px"><button id="w-submit">${edit?t("Save Changes"):t("Publish Poem")}</button> <a href="${edit?"#/poem/"+esc(edit.id):"#/poet/me"}" class="btn btn-ghost">${t("Cancel")}</a></p>
+      <div class="sf-row"><label for="w-body">${t("Poem Text")} ${req}</label>
+        <p class="small">${t("Only bold, italics and centering are allowed. Select the text, then click the button.")}</p>
+        <div class="fmt-bar" role="toolbar" aria-label="${esc(t("Formatting"))}"><button type="button" data-fmt="b" title="${esc(t("Bold"))}"><b>B</b></button><button type="button" data-fmt="i" title="${esc(t("Italics"))}"><i>I</i></button><button type="button" data-fmt="center">${t("Center")}</button></div>
+        <div class="body-banner">${t("Poems in any language are welcome. AI-generated poems are not allowed. No links, title or other text here: only the poem.")}</div>
+        <textarea id="w-body" class="w-body" required maxlength="${BODY_MAX}" placeholder="${esc(t("Start writing… line breaks are kept exactly as you type them."))}">${esc(edit?edit.body:(draft||""))}</textarea>
+        <div class="small muted sf-count"><span id="w-count"></span><span>${t("Characters remaining:")} <b id="w-left">${BODY_MAX}</b></span></div>
+      </div>
+      <fieldset class="sf-row"><legend>${t("Categories")} ${req}</legend>
+        <p class="small">${t("Choose up to {n} categories.",{n:MAX_CATS})} ${t("Selected:")} <b id="w-catn" class="ok">0</b></p>
+        <div class="cat-grid">${PN.categories.map(c=>`<label class="inline"><input type="checkbox" name="w-cat" value="${esc(c)}" ${cats.includes(c)?"checked":""}> ${esc(P.catName(c))}</label>`).join("")}</div></fieldset>
+      <div class="sf-row"><label for="w-kw">${t("Keywords")}</label><input id="w-kw" maxlength="300" value="${esc(edit?edit.keywords.join(", "):"")}">
+        <div class="small muted">${t("Up to {n} keywords separated by commas, for example: sea, childhood, grandmother, first snow",{n:MAX_KW})}</div></div>
+      <div class="sf-row"><label for="w-notes">${t("Notes about the poem (no poems here)")}</label>
+        <p class="small">${t("What inspired the poem, a dedication, a word readers may not know. The poem itself goes only in the Poem Text box above.")}</p>
+        <textarea id="w-notes" class="w-notes" maxlength="2000">${esc(edit&&edit.notes||"")}</textarea></div>
+      <div class="sf-row"><p>${t("Not allowed on POETIO:")}</p><ul class="small-list">
+        <li>${t("sexually explicit content or nudity, even in images or links")}</li>
+        <li>${t("hate, harassment or threats against anyone")}</li>
+        <li>${t("poems by other authors, or poems generated by AI")}</li>
+        <li>${t("advertising and spam")}</li></ul></div>
+      ${edit?"":`<div class="sf-row"><h3 class="terms-h"><a href="#/terms">${t("Terms:")}</a></h3>
+        <p><b>${t("By publishing a poem,")}</b> ${t("I confirm that it is my own original work, written by me and not generated by AI, and that I have the right to publish it. I keep the copyright. I give POETIO permission to show the poem on the site under my name, including in editors' anthologies and contest results on the site, for as long as it stays published. I have read the")} <a href="#/terms">${t("Terms of Use")}</a> ${t("and agree to them.")}</p></div>
+      <label class="inline agree"><input type="checkbox" id="w-agree"> ${t("I have read the terms above and agree to them.")}</label>`}
+      <p class="sf-actions"><button id="w-submit" class="btn-post">${edit?t("Save Changes"):t("Post Poem")}</button> <a href="${edit?"#/poem/"+esc(edit.id):"#/poet/me"}">${t("Cancel")}</a></p>
     </form>
   </div><aside class="side stack"><div class="card" id="form-help"></div>
     <div class="card"><h3>${t("Tips")}</h3><ul class="small"><li>${t("Read it aloud before you publish.")}</li><li>${t("Cut every word that isn't working.")}</li><li>${t("End on an image, not an explanation.")}</li><li>${t("Give it a title that opens a door.")}</li></ul>
     <p class="small"><a href="#/tools/syllables">${t("Syllable counter")}</a> · <a href="#/tools/rhymes">${t("Rhyme finder")}</a></p></div></aside></div>`;
 };
+const BODY_MAX=10000, MAX_CATS=6, MAX_KW=7, POEMS_PER_DAY=5;
 pages.write.after = (params) => {
   const form=$("#write-form"); if(!form) return;
-  const body=$("#w-body"), cnt=$("#w-count"), fsel=$("#w-form");
-  const upd=()=>{ const v=body.value; const lines=v.split("\n").filter(l=>l.trim()).length, words=(v.match(/\S+/g)||[]).length; cnt.textContent=`${tn(lines,"{n} line","{n} lines")} · ${tn(words,"{n} word","{n} words")}`; };
+  const body=$("#w-body"), cnt=$("#w-count"), fsel=$("#w-form"), left=$("#w-left");
+  const plain=v=>v.replace(/<\/?(?:b|i|center)>/g,"");
+  const upd=()=>{ const v=plain(body.value); const lines=v.split("\n").filter(l=>l.trim()).length, words=(v.match(/\S+/g)||[]).length;
+    cnt.textContent=`${tn(lines,"{n} line","{n} lines")} · ${tn(words,"{n} word","{n} words")}`; left.textContent=BODY_MAX-body.value.length; };
   const help=()=>{ const f=PN.forms.find(x=>x.name===fsel.value); $("#form-help").innerHTML=f?`<h3>${esc(L(f,"name"))}</h3><div class="small muted">${esc(L(f,"lines"))}</div><p class="small">${esc(L(f,"def"))}</p>`:""; };
   body.addEventListener("input",upd); fsel.addEventListener("change",help); upd(); help();
+  // bold / italics / center: wrap the selected text in the tag (the only markup the site keeps)
+  form.querySelectorAll("[data-fmt]").forEach(btn=>btn.onclick=()=>{
+    const tag=btn.dataset.fmt, a=body.selectionStart, b=body.selectionEnd;
+    if(a===b){ P.toast(t("Select some text in the poem first.")); body.focus(); return; }
+    const sel=body.value.slice(a,b), open=`<${tag}>`, close=`</${tag}>`;
+    const on = sel.startsWith(open)&&sel.endsWith(close);
+    const rep = on ? sel.slice(open.length, sel.length-close.length) : open+sel+close;
+    body.focus(); body.setSelectionRange(a,b);
+    if(!document.execCommand||!document.execCommand("insertText",false,rep)) body.setRangeText(rep,a,b,"end");   // execCommand keeps undo
+    body.setSelectionRange(a,a+rep.length); upd();
+  });
+  const boxes=[...form.querySelectorAll('input[name="w-cat"]')], catn=$("#w-catn");
+  const catUpd=()=>{ const n=boxes.filter(x=>x.checked).length; catn.textContent=n; boxes.forEach(x=>{ x.disabled=!x.checked&&n>=MAX_CATS; }); };
+  boxes.forEach(x=>x.addEventListener("change",catUpd)); catUpd();
   form.onsubmit=async e=>{
     e.preventDefault();
-    const data={title:$("#w-title").value, body:body.value, category:$("#w-cat").value, form:fsel.value, lang:$("#w-lang").value};
+    const fail=(msg,el)=>{ P.toast(msg); if(el){ el.focus(); el.scrollIntoView({block:"center"}); } };
+    const categories=boxes.filter(x=>x.checked).map(x=>x.value);
+    if(!$("#w-title").value.trim()) return fail(t("Please give the poem a title."),$("#w-title"));
+    if(!body.value.trim()) return fail(t("Please write the poem."),body);
+    if(!categories.length) return fail(t("Please choose at least one category."),boxes[0]);
+    const agree=$("#w-agree"); if(agree&&!agree.checked) return fail(t("Please confirm that you have read and agree to the terms."),agree);
+    const data={title:$("#w-title").value, body:body.value, categories, form:fsel.value, lang:$("#w-lang").value,
+      keywords:$("#w-kw").value, notes:$("#w-notes").value, pinned:(form.querySelector('input[name="w-pin"]:checked')||{}).value==="1", agree:true};
     const btn=$("#w-submit"); P.busy(btn,true);
     try{
       const editId=params.get("edit"); let r;

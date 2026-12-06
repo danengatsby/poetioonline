@@ -73,7 +73,10 @@ function hue(str){ let h=0; for(const c of String(str)) h=(h*31+c.charCodeAt(0))
 P.hue = hue;
 P.avatar = (name, cls="", photo=null) => { if (photo) return `<img class="avatar ${cls}" src="${esc(photo)}" alt="" loading="lazy">`; const ini = String(name).split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase(); return `<span class="avatar ${cls}" style="background:hsl(${hue(name)},38%,42%)">${esc(ini)}</span>`; };
 P.toast = msg => { let el=$(".toast"); if(!el){ el=document.createElement("div"); el.className="toast"; el.setAttribute("role","status"); document.body.appendChild(el);} el.textContent=msg; el.classList.add("show"); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove("show"),2800); };
-P.excerpt = (body, lines=4) => { const ls=String(body).split("\n").filter(l=>l.trim()!==""); return ls.slice(0,lines).join("\n") + (ls.length>lines?"\n…":""); };
+// poems may contain <b>, <i>, <center> (checked by the server): shown as formatting, stripped from excerpts
+P.plainPoem = s => String(s).replace(/<\/?(?:b|i|center)>/g,"");
+P.poemHtml = s => esc(s).replace(/&lt;(\/?)(b|i)&gt;/g,"<$1$2>").replace(/&lt;center&gt;/g,'<span class="pc">').replace(/&lt;\/center&gt;/g,"</span>");
+P.excerpt = (body, lines=4) => { const ls=P.plainPoem(body).split("\n").filter(l=>l.trim()!==""); return ls.slice(0,lines).join("\n") + (ls.length>lines?"\n…":""); };
 P.busy = (btn, on) => { if(!btn) return; btn.disabled=on; btn.style.opacity=on?.6:1; };
 P.loginLink = next => `#/join?next=${enc(next)}`;
 P.here = () => location.pathname + location.search;   // current route, e.g. "/poem/x?y=1"
