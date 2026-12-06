@@ -5,6 +5,7 @@
  *   node --disable-warning=ExperimentalWarning admin.js premium <username> <on|off>
  *   node --disable-warning=ExperimentalWarning admin.js list
  *   node --disable-warning=ExperimentalWarning admin.js password <username>     (prints a new temporary password)
+ *   node --disable-warning=ExperimentalWarning admin.js samples [remove]       (counts, or deletes, the invented SAMPLE poets and their poems)
  */
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -30,8 +31,19 @@ if (cmd === 'list') {
   db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(`scrypt$${salt.toString('base64')}$${key.toString('base64')}`, user.id);
   db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id);
   console.log(`New temporary password for ${username}: ${pw}`);
+} else if (cmd === 'samples' && (!username || username === 'remove')) {
+  // same rule as server.js SAMPLE_SQL: no login, not a classic poet, plain member
+  const SAMPLE = "username IS NULL AND famous=0 AND role='member'";
+  const n = db.prepare(`SELECT COUNT(*) n FROM users WHERE ${SAMPLE}`).get().n;
+  const p = db.prepare(`SELECT COUNT(*) n FROM poems WHERE user_id IN (SELECT id FROM users WHERE ${SAMPLE})`).get().n;
+  if (username !== 'remove') console.log(`${n} sample poets, ${p} sample poems. Run "admin.js samples remove" to delete them.`);
+  else {
+    db.exec('PRAGMA foreign_keys=ON');   // poems, likes and comments of the samples go with them (ON DELETE CASCADE)
+    db.prepare(`DELETE FROM users WHERE ${SAMPLE}`).run();
+    console.log(`Deleted ${n} sample poets and ${p} sample poems. Restart the site: sudo systemctl restart poemnest`);
+  }
 } else {
   if (username && !user) console.error(`No account with username "${username}".`);
-  console.error('Usage: admin.js list | role <username> <member|editor|admin> | premium <username> <on|off> | password <username>');
+  console.error('Usage: admin.js list | role <username> <member|editor|admin> | premium <username> <on|off> | password <username> | samples [remove]');
   process.exit(1);
 }

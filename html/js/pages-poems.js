@@ -241,30 +241,39 @@ pages.poem.after = (params, id) => {
 pages.poets = async (params) => {
   if(!["type","country","sort","q"].some(k=>params.has(k))) return poetsHub();   // bare /poets: the poets hub
   const type=params.get("type")||"all", country=params.get("country")||"", sort=POET_SORTS[params.get("sort")]?params.get("sort"):"", search=(params.get("q")||"").trim();
+  const page=Math.max(1, parseInt(params.get("page"),10)||1);
   const q=new URLSearchParams({type}); if(country) q.set("country",country); if(sort) q.set("sort",sort); if(search) q.set("q",search);
-  const r=await api("GET","/poets?"+q);
+  const r=await api("GET",`/poets?${q}&limit=${POETS_PAGE}&offset=${(page-1)*POETS_PAGE}`);
+  const pagesN=Math.max(1, Math.ceil(r.total/POETS_PAGE));
+  if(page>pagesN&&r.total){ location.hash="#/poets?"+q; return null; }
+  const href=n=>"#/poets?"+q+(n>1?"&page="+n:"");
+  const pager=()=>{ if(pagesN<2) return "";
+    const from=Math.max(1,Math.min(page-2,pagesN-4)), to=Math.min(pagesN,from+4), nums=[];
+    for(let i=from;i<=to;i++) nums.push(i===page?`<span class="gp-cur" aria-current="page">${i}</span>`:`<a class="gp" href="${href(i)}">${i}</a>`);
+    return `<nav class="green-pager" aria-label="${esc(t("Pages"))}">${page>1?`<a class="gp" href="${href(page-1)}">${t("Previous")}</a>`:""}${nums.join("")}${to<pagesN?`<a class="gp" href="${href(Math.min(pagesN,to+1))}">…</a>`:""}${page<pagesN?`<a class="gp" href="${href(page+1)}">${t("Next")}</a>`:""}</nav>`; };
   const plain=!country&&!sort&&!search;
   const tab=(k,l)=>`<a href="#/poets?type=${k}" class="${plain&&type===k?"active":""}">${l}</a>`;
   const title = search ? t("Poets matching “{q}”",{q:search}) : country ? `${type==="famous"?t("Classic Poets"):type==="member"?t("Member Poets"):t("Poets")} – ${P.countryName(country)}` : sort ? t(POET_SORTS[sort]) : t("Poets");
   return `<h1>${esc(title)}</h1><p class="muted">${t("Discover classic poets and the members writing today.")}</p>
   <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}<a href="#/poets?type=member&sort=new" class="${sort==="new"&&!country&&!search?"active":""}">${t("New Poets")}</a>${tab("famous",t("Classic Poets"))}</div>
-  <div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("No poets yet.")}</p>`}</div>`;
+  ${r.total>POETS_PAGE?`<p class="small muted">${t("Page {n} of {total}",{n:page,total:pagesN})}</p>`:""}
+  <div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("No poets yet.")}</p>`}</div>${pager()}`;
 };
 pages.poets.after = () => {
   const f=$("#poet-search"); if(f) f.onsubmit=e=>{ e.preventDefault(); const q=$("#poet-q").value.trim(); location.hash=q?"#/poets?q="+enc(q):"#/poets?type=member"; };
 };
-const POET_PAGE = 30;
+const POET_PAGE = 30, POETS_PAGE = 48;
 const POET_SORTS = {new:"New Poets", poems:"Poets with the Most Poems", liked:"Most Liked Poets", active:"Most Active in the Community"};
 async function poetsHub(){
-  const [members, side] = await Promise.all([api("GET","/poets?type=member"), P.sidebar()]);
-  const counts=new Map(); members.items.forEach(p=>{ const c=P.countryCode(p.country); if(c) counts.set(c,(counts.get(c)||0)+1); });
+  const [byCountry, side] = await Promise.all([api("GET","/poet-countries"), P.sidebar()]);
+  const counts=new Map(); Object.entries(byCountry.countries).forEach(([name,n])=>{ const c=P.countryCode(name); if(c) counts.set(c,(counts.get(c)||0)+n); });
   const rows=P.COUNTRIES.map(([c,n])=>({c,n,label:P.countryName(n),k:counts.get(c)||0})).sort((a,b)=>a.label.localeCompare(b.label,P.lang));
   return `<div class="grid"><div class="poets-hub">
     <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » ${t("Poets")}</div>
     <h1>${t("Discover POETIO Member Poets | International & Contemporary Poets")}</h1>
     <p>${t("Search and find the contemporary poets who publish on POETIO, read their poems and follow the ones you like. You can also browse poets by country.")}</p>
     <div class="poets-banner" aria-hidden="true"><span>🌍</span><span class="pb-text">${t("Poets from every country, one community")}</span></div>
-    <p>${t("POETIO is a young international community: {n} member poets so far, writing in Romanian, English and many other languages. Search for a poet by name, look through the lists below, or see the poets of each country.",{n:members.items.length})}</p>
+    <p>${t("POETIO is a young international community of poets writing in Romanian, English and many other languages. Search for a poet by name, look through the lists below, or see the poets of each country. Poets marked SAMPLE are invented examples that show how the site works; they are not real members.")}</p>
     <form id="poet-search" class="poet-search" role="search"><input id="poet-q" type="search" maxlength="60" placeholder="${esc(t("Search for a poet…"))}" aria-label="${esc(t("Search for a poet…"))}"><button class="btn-post">${t("Search")}</button></form>
     <hr>
     <h2>${t("Member Poets")}</h2>

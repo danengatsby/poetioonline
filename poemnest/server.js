@@ -25,6 +25,7 @@ const scrypt = promisify(crypto.scrypt);
 const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
 const SEED2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-community.json'), 'utf8'));
 const SEED_CLASSICS = path.join(__dirname, 'seed-classics.json');   // public-domain texts from Wikisource (v4)
+const SEED_SAMPLES = path.join(__dirname, 'seed-samples.json');     // invented sample poets, two per country (v5)
 const CATEGORIES = new Set(SEED.categories);
 const FORMS = new Set(SEED.forms);
 const LANGS = ['en', 'ro', 'fr', 'de', 'es', 'it', 'other'];
@@ -256,6 +257,32 @@ function seedV4() {
   });
 }
 seedV4();
+
+/* v5 (2026-12-06): invented sample poets, two for every inhabited country, with two invented poems each.
+   They are ordinary sample members (no username, not famous, role member), so the UI labels them SAMPLE, they are not
+   counted as real members, and they stay out of the sitemap and search engines. `node admin.js samples remove` deletes them. */
+function seedV5() {
+  if (Number(metaGet('seed_version') || 1) >= 5) return;
+  const list = JSON.parse(fs.readFileSync(SEED_SAMPLES, 'utf8'));
+  // deterministic dates between 2025-01-01 and 2026-11-30, so a re-seed gives the same result
+  let h = 2166136261; const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; };
+  const START = Date.UTC(2025, 0, 1), END = Date.UTC(2026, 10, 30), DAY = 864e5;
+  const stamp = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+  tx(() => {
+    for (const p of list) {
+      if (q1('SELECT 1 FROM users WHERE pen_name=? AND country=?', p.name, p.country)) continue;
+      const joined = START + Math.floor(rnd() * (END - START - 30 * DAY));
+      const u = run(`INSERT INTO users(slug, pen_name, famous, country, bio, created_at) VALUES (?,?,0,?,?,?)`,
+        uniqueSlug('users', p.name), p.name, p.country, p.bio, stamp(joined));
+      for (const m of p.poems) {
+        const at = joined + DAY + Math.floor(rnd() * (END - joined - DAY));
+        run('INSERT INTO poems(slug, user_id, title, body, category, cats, form, lang, base_likes, views, created_at) VALUES (?,?,?,?,?,?,?,?,0,0,?)',
+          uniqueSlug('poems', m.title), u.lastInsertRowid, m.title, m.body, m.category, `|${m.category}|`, m.form, p.lang || 'en', stamp(at));
+      }
+    }
+    metaSet('seed_version', 5);
+  });
+}
 db.exec(`
 CREATE INDEX IF NOT EXISTS comments_user ON comments(user_id);
 CREATE INDEX IF NOT EXISTS replies_user ON replies(user_id);
@@ -745,6 +772,7 @@ route('GET', '/api/sidebar', ({ uid }) => ({
 
 /* ---------- poems ---------- */
 // fill poems.lines for rows written before the column existed (and by the seeds)
+seedV5();   // after the poems columns above exist
 for (const r of qa('SELECT id, body FROM poems WHERE lines IS NULL')) run('UPDATE poems SET lines=? WHERE id=?', lineCount(plainPoem(r.body)), r.id);
 route('GET', '/api/poems', ({ uid, query }) => listPoems(uid, Object.fromEntries(query)));
 
@@ -899,10 +927,16 @@ route('GET', '/api/poets', ({ query }) => {
     : sort === 'liked' ? '(SELECT COUNT(*) FROM likes l JOIN poems p ON p.id=l.poem_id WHERE p.user_id=u.id AND l.user_id<>u.id) DESC, n DESC, u.id'
     : sort === 'active' ? '((SELECT COUNT(*) FROM comments c WHERE c.user_id=u.id) + (SELECT COUNT(*) FROM replies r WHERE r.user_id=u.id)) DESC, n DESC, u.id'
     : sort === 'poems' ? 'n DESC, u.id' : 'u.famous DESC, n DESC, u.id';
-  const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u
-     WHERE ${where.join(' AND ')} AND u.banned=0 AND (u.famous=1 OR (SELECT COUNT(*) FROM poems WHERE user_id=u.id) > 0)
-     ORDER BY ${order} LIMIT 300`, ...args);
-  return { items: rows.map(poetOut) };
+  const cond = `${where.join(' AND ')} AND u.banned=0 AND (u.famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`;
+  const lim = Math.min(300, Math.max(1, parseInt(query.get('limit'), 10) || 300)), off = Math.max(0, parseInt(query.get('offset'), 10) || 0);
+  const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u WHERE ${cond} ORDER BY ${order} LIMIT ? OFFSET ?`, ...args, lim, off);
+  return { items: rows.map(poetOut), total: q1(`SELECT COUNT(*) n FROM users u WHERE ${cond}`, ...args).n };
+});
+/* member poets per country (for the poets hub table), and how many of them are real members, not samples */
+route('GET', '/api/poet-countries', () => {
+  const rows = qa(`SELECT u.country, COUNT(*) n, SUM(CASE WHEN ${SAMPLE_SQL('u')} THEN 0 ELSE 1 END) nreal FROM users u
+     WHERE u.famous=0 AND u.banned=0 AND EXISTS(SELECT 1 FROM poems WHERE user_id=u.id) GROUP BY u.country`);
+  return { countries: Object.fromEntries(rows.filter(r => r.country).map(r => [r.country, r.n])), real: rows.reduce((a, r) => a + r.nreal, 0) };
 });
 function poetBySlug(ctx) {
   const slug = ctx.params.slug === 'me' ? needUser(ctx).slug : ctx.params.slug;
@@ -1578,16 +1612,16 @@ function pageFor(parts, ro) {
   const L = (o, f) => (ro ? o[f + '_ro'] || o[f] : o[f] || o[f + '_ro']) || '';
   if (!SPA_PAGES.has(name)) return null;
   if (name === 'poem' && a) {
-    const p = q1(`SELECT p.*, u.slug AS poet, u.pen_name, u.famous, u.years, u.banned FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=?`, a);
+    const p = q1(`SELECT p.*, u.slug AS poet, u.pen_name, u.famous, u.years, u.banned, ${SAMPLE_SQL('u')} AS sample FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=?`, a);
     if (!p || p.banned) return null;
-    return { title: `${p.title} – ${p.pen_name}`, desc: snippet(plainPoem(p.body)), type: 'article', lang: p.lang,
+    return { title: `${p.title} – ${p.pen_name}`, desc: snippet(plainPoem(p.body)), type: 'article', lang: p.lang, noindex: !!p.sample,
       html: `<article class="card"><h1>${he(p.title)}</h1><p>${ro ? 'de' : 'by'} <a href="/poet/${he(p.poet)}">${he(p.pen_name)}</a>${p.famous && p.years ? ` (${he(p.years)})` : ''}</p><div class="poem-full" lang="${he(p.lang)}">${he(plainPoem(p.body))}</div>${p.notes ? `<h2>${ro ? 'Note' : 'Notes'}</h2>${paras(p.notes)}` : ''}</article>` };
   }
   if (name === 'poet' && a && a !== 'me') {
     const u = q1('SELECT * FROM users WHERE slug=?', a);
     if (!u || u.banned) return null;
     const poems = qa('SELECT slug, title FROM poems WHERE user_id=? ORDER BY created_at DESC LIMIT 100', u.id);
-    return { title: u.pen_name, desc: snippet(L(u, 'bio') || `${u.pen_name} – ${poems.length} poems on POETIO`), type: 'profile', image: photoUrl(u),
+    return { title: u.pen_name, desc: snippet(L(u, 'bio') || `${u.pen_name} – ${poems.length} poems on POETIO`), type: 'profile', image: photoUrl(u), noindex: isSample(u),
       html: `<h1>${he(u.pen_name)}</h1>${u.years ? `<p>${he(u.years)}</p>` : ''}<p>${he(L(u, 'bio'))}</p>${linkList(poems.map(p => ['/poem/' + p.slug, p.title]))}` };
   }
   if (name === 'book' && a) {
@@ -1621,7 +1655,7 @@ function pageFor(parts, ro) {
   const g = GENERIC[name];
   const base = { title: g ? g[ro ? 1 : 0] : 'POETIO', desc: g ? g[ro ? 3 : 2] : GENERIC[''][ro ? 3 : 2], noindex: PRIVATE_PAGES.has(name) };
   if (name === '' || name === 'poems') {   // a crawlable list of recent poems
-    const recent = qa('SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 ORDER BY p.created_at DESC LIMIT 40');
+    const recent = qa(`SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND NOT ${SAMPLE_SQL('u')} ORDER BY p.created_at DESC LIMIT 40`);
     base.html = `<h1>${he(name ? base.title : 'POETIO')}</h1><p>${he(base.desc)}</p>${linkList(recent.map(p => ['/poem/' + p.slug, `${p.title} – ${p.pen_name}`]))}`;
   } else if (name === 'featured') {
     const rec = qa(`SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND p.featured=1
@@ -1671,8 +1705,8 @@ function serveAvatar(req, res, name) {
 
 function sendSitemap(res) {
   const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links', 'featured'].map(p => ['/' + p, null])];
-  for (const p of qa('SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 ORDER BY p.id')) rows.push(['/poem/' + p.slug, p.d]);
-  for (const u of qa('SELECT slug FROM users u WHERE banned=0 AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))')) rows.push(['/poet/' + u.slug, null]);
+  for (const p of qa(`SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND NOT ${SAMPLE_SQL('u')} ORDER BY p.id`)) rows.push(['/poem/' + p.slug, p.d]);
+  for (const u of qa(`SELECT slug FROM users u WHERE banned=0 AND NOT ${SAMPLE_SQL('u')} AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`)) rows.push(['/poet/' + u.slug, null]);
   for (const b of qa('SELECT b.slug, COALESCE(b.updated_at, b.created_at) AS d FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0')) rows.push(['/book/' + b.slug, b.d]);
   for (const c of qa('SELECT slug FROM contests')) rows.push(['/contest/' + c.slug, null]);
   for (const p of qa('SELECT slug, COALESCE(updated_at, created_at) AS d FROM posts')) rows.push(['/post/' + p.slug, p.d]);
