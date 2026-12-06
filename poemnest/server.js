@@ -25,7 +25,7 @@ const scrypt = promisify(crypto.scrypt);
 const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
 const SEED2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-community.json'), 'utf8'));
 const SEED_CLASSICS = path.join(__dirname, 'seed-classics.json');   // public-domain texts from Wikisource (v4)
-const SEED_SAMPLES = path.join(__dirname, 'seed-samples.json');     // invented sample poets, two per country (v5)
+const SEED_SAMPLES = path.join(__dirname, 'seed-samples.json');     // invented sample poets, four per country (v5 + v6)
 const CATEGORIES = new Set(SEED.categories);
 // forms added with the Types of Poems page (2026-12-06); the browser has their definitions in js/data.js
 const MORE_FORMS = ['Quatrain', 'Lyric', 'Narrative', 'Epic', 'Blank Verse', 'Epigram', 'Concrete', 'Diamante', 'Prose Poetry', 'Found Poetry',
@@ -265,10 +265,12 @@ function seedV4() {
 seedV4();
 
 /* v5 (2026-12-06): invented sample poets, two for every inhabited country, with two invented poems each.
+   v6 (2026-12-06): two more per country (the file now holds four per country); poets already present are skipped,
+   so the same function adds only the new ones to a site seeded with v5.
    They are ordinary sample members (no username, not famous, role member), so the UI labels them SAMPLE, they are not
    counted as real members, and they stay out of the sitemap and search engines. `node admin.js samples remove` deletes them. */
-function seedV5() {
-  if (Number(metaGet('seed_version') || 1) >= 5) return;
+function seedSamples() {
+  if (Number(metaGet('seed_version') || 1) >= 6) return;
   const list = JSON.parse(fs.readFileSync(SEED_SAMPLES, 'utf8'));
   // deterministic dates between 2025-01-01 and 2026-11-30, so a re-seed gives the same result
   let h = 2166136261; const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; };
@@ -286,7 +288,7 @@ function seedV5() {
           uniqueSlug('poems', m.title), u.lastInsertRowid, m.title, m.body, m.category, `|${m.category}|`, m.form, p.lang || 'en', stamp(at));
       }
     }
-    metaSet('seed_version', 5);
+    metaSet('seed_version', 6);
   });
 }
 db.exec(`
@@ -881,7 +883,7 @@ route('GET', '/api/sidebar', ({ uid }) => ({
 
 /* ---------- poems ---------- */
 // fill poems.lines for rows written before the column existed (and by the seeds)
-seedV5();   // after the poems columns above exist
+seedSamples();   // after the poems columns above exist
 for (const r of qa('SELECT id, body FROM poems WHERE lines IS NULL')) run('UPDATE poems SET lines=? WHERE id=?', lineCount(plainPoem(r.body)), r.id);
 route('GET', '/api/poems', ({ uid, query }) => listPoems(uid, Object.fromEntries(query)));
 
