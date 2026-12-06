@@ -193,7 +193,7 @@ function renderChrome(){
   const y = new Date().getFullYear();
   $("#site-footer").innerHTML = `
   <div class="foot-bar"><div class="wrap">
-    ${T([["#/about","About Us"],["#/premium","Premium"],["#/forum","Forum"],["#/blog","Blog"],["#/forms","Poetic Forms"],["#/quotes","Poetry Quotes"],["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact"]]).map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join(" | ")} |
+    ${T([["#/about","About Us"],["#/premium","Premium"],["#/forum","Forum"],["#/blog","Blog"],["#/forms","Poetic Forms"],["#/quotes","Poetry Quotes"],["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact"],["#/links","Site Links"]]).map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join(" | ")} |
     ${t("Poems are © {year} of their respective authors.",{year:y})} © ${y} POETIO. ${t("Classic poems are in the public domain.")}
   </div></div>
   <div class="wrap footer-grid">
@@ -215,7 +215,7 @@ function renderUser(){
     : `<a href="#/join">${t("Sign in")}</a> · <a href="#/join?mode=register">${t("Join Free")}</a>`;
   if (!tabs) return;
   tabs.innerHTML = P.ME
-    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/notifications" data-nav="notifications" class="nb-sky nb-bell" id="nav-bell">${BELL_ICON}<span class="nbadge" id="nbadge" hidden></span></a><a href="#/account" data-nav="account" class="nb-sky" aria-label="${esc(t("Account"))}" title="${esc(t("Account"))}">${USER_ICON}</a>`
+    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/notifications" data-nav="notifications" class="nb-sky nb-bell" id="nav-bell">${BELL_ICON}<span class="nbadge" id="nbadge" hidden></span></a><a href="#/account" data-nav="account" class="nb-sky" aria-label="${esc(t("Account"))}" title="${esc(t("Account"))}">${USER_ICON}</a>`
     : `<a href="#/join" data-nav="join" class="nb-orange">${t("Sign in")}</a><a href="#/join?mode=register" class="nb-grey">${t("Join Free")}</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
   P.setUnread(P.unread);
   const so=$("#nav-signout");

@@ -520,3 +520,10 @@ label.check input{width:auto;margin-top:.35em}
 .poem-notes h3{font-size:1rem;margin:6px 0}
 .pin{font-size:.85em}
 @media (max-width:640px){.form-grid2{grid-template-columns:1fr}}
+
+/* site links page */
+.links-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 34px;margin-top:6px}
+.links-col h2{font-size:1.35rem;color:#4a4a4a;margin:24px 0 10px}
+.links-col a{display:block;padding:6px 0;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:820px){.links-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.links-grid{grid-template-columns:1fr}}

@@ -872,11 +872,13 @@ route('POST', '/api/reports', (ctx) => {
 
 /* ---------- poets ---------- */
 route('GET', '/api/poets', ({ query }) => {
-  const type = query.get('type');
-  const where = type === 'famous' ? 'u.famous=1' : type === 'member' ? 'u.famous=0' : '1';
+  const type = query.get('type'), country = String(query.get('country') || '').slice(0, 60);
+  const where = [type === 'famous' ? 'u.famous=1' : type === 'member' ? 'u.famous=0' : '1'], args = [];
+  if (country) { where.push('u.country=?'); args.push(country); }
+  const order = query.get('sort') === 'new' ? 'u.famous, u.created_at DESC, u.id DESC' : 'u.famous DESC, n DESC, u.id';   // new = newest members first
   const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u
-     WHERE ${where} AND u.banned=0 AND (u.famous=1 OR (SELECT COUNT(*) FROM poems WHERE user_id=u.id) > 0)
-     ORDER BY u.famous DESC, n DESC, u.id LIMIT 300`);
+     WHERE ${where.join(' AND ')} AND u.banned=0 AND (u.famous=1 OR (SELECT COUNT(*) FROM poems WHERE user_id=u.id) > 0)
+     ORDER BY ${order} LIMIT 300`, ...args);
   return { items: rows.map(poetOut) };
 });
 function poetBySlug(ctx) {
@@ -1496,7 +1498,7 @@ function getShell() {
 }
 const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
-  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications']);
+  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links']);
 const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books', 'notifications']);
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
@@ -1518,6 +1520,8 @@ const GENERIC = {
   privacy: ['Privacy Policy', 'Politica de confidențialitate', 'What personal data POETIO keeps and your rights.', 'Ce date personale păstrează POETIO și drepturile tale.'],
   terms: ['Terms of Use', 'Termeni de utilizare', 'The rules of the POETIO community.', 'Regulile comunității POETIO.'],
   contact: ['Contact', 'Contact', 'Write to the POETIO team.', 'Scrie echipei POETIO.'],
+  links: ['Site Links', 'Linkuri', 'Every section of POETIO on one page: member area, poems, poets, classics, resources and games.',
+    'Toate secțiunile POETIO pe o singură pagină: zona membrilor, poezii, poeți, clasici, resurse și jocuri.'],
 };
 const snippet = (s, n = 160) => { const t = String(s || '').replace(/\s*\n\s*/g, ' / ').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
 const paras = s => String(s || '').split(/\n{2,}/).map(p => `<p>${he(p).replace(/\n/g, '<br>')}</p>`).join('');
@@ -1616,7 +1620,7 @@ function serveAvatar(req, res, name) {
 }
 
 function sendSitemap(res) {
-  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact'].map(p => ['/' + p, null])];
+  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links'].map(p => ['/' + p, null])];
   for (const p of qa('SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 ORDER BY p.id')) rows.push(['/poem/' + p.slug, p.d]);
   for (const u of qa('SELECT slug FROM users u WHERE banned=0 AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))')) rows.push(['/poet/' + u.slug, null]);
   for (const b of qa('SELECT b.slug, COALESCE(b.updated_at, b.created_at) AS d FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0')) rows.push(['/book/' + b.slug, b.d]);

@@ -309,4 +309,38 @@ pages.community = async () => {
     <div class="card"><h3>${t("Get involved")}</h3><p class="small"><a href="#/challenges">✍ ${t("Answer the weekly challenge")}</a><br><a href="#/forum/workshop">🗨 ${t("Ask for feedback in the workshop")}</a><br><a href="#/contests">🏆 ${t("Enter a contest")}</a></p></div>
   </aside></div>`;
 };
+
+/* ---------- site links: every section on one page ---------- */
+pages.links = async () => {
+  let countries=[];
+  try{ const r=await api("GET","/poets?type=famous"); const m=new Map(); r.items.forEach(p=>{ if(p.country) m.set(p.country,(m.get(p.country)||0)+1); });
+    countries=[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])); }catch(e){}
+  const sec=(title,items)=>`<h2>${esc(title)}</h2>${items.filter(Boolean).map(([h,l])=>`<a href="${esc(h)}">${esc(l)}</a>`).join("")}`;
+  const T=ls=>ls.map(x=>x&&[x[0],t(x[1])]);
+  const classic=t("Classic Poems"), classicPoets=t("Classic Poets");
+  return `<h1>${t("Site Links")}</h1>
+  <p class="muted">${t("Every section of POETIO on one page. The most used links are also at the bottom of every page.")}</p>
+  <div class="links-grid">
+    <div class="links-col">
+      ${sec(t("Member Area"),T([["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/poet/me#poems-list","Edit My Poems"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/stats","Poem Statistics"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"],P.isStaff()&&["#/admin","Admin"]]))}
+      ${sec(t("Community"),T([["#/forum","Poetry Forum"],["#/blog","Blog"],["#/community","Community Activity"],["#/about","About Us"],["#/contact","Contact"]]))}
+      ${sec(t("Member Poems"),T([["#/poems?sort=featured","Recommended Poems"],["#/poems?type=member","New Poems"],["#/poems?type=member&sort=liked","Most Liked Poems"],["#/poems?type=member&sort=views","Most Read Poems"],["#/library?kind=book","Member Books"],["#/library?kind=anthology","Anthologies"]]))}
+      ${sec(t("Member Poets"),T([["#/poets?type=member","Member Poets"],["#/poets?type=member&sort=new","New Poets"],["#/poets","All Poets"]]))}
+    </div>
+    <div class="links-col">
+      ${sec(classic,[["#/poems?type=famous",t("All Classic Poems")],
+        ...PN.langs.filter(l=>l!=="other").map(l=>["#/poems?type=famous&lang="+l,`${classic} – ${P.langName(l)}`]),
+        ...["Love","Nature","Death","Seasons","Loss"].map(c=>["#/poems?type=famous&cat="+enc(c),`${classic} – ${P.catName(c)}`]),
+        ["#/poems?type=famous&form=Sonnet",`${classic} – ${P.formName("Sonnet")}`],["#/poems?type=famous&form=Ballad",`${classic} – ${P.formName("Ballad")}`]])}
+      ${sec(classicPoets,[["#/poets?type=famous",t("All Classic Poets")],...countries.map(([c,n])=>["#/poets?type=famous&country="+enc(c),`${classicPoets} – ${t(c)} (${n})`])])}
+      ${sec(t("Poems by Form"),PN.forms.map(f=>["#/form/"+f.id,L(f,"name")]))}
+    </div>
+    <div class="links-col">
+      ${sec(t("Poetry Resources"),T([["#/forms","Poetic Forms"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],["#/tools/analysis","Poem Analysis"],["#/quotes","Poetry Quotes"],["#/library","Library"],["#/search","Search"]]))}
+      ${sec(t("Fun & Games"),T([["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],["#/challenges","Weekly challenge"]]))}
+      ${sec(t("Poems by Topic"),PN.categories.map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}
+      ${sec(t("Rules and Help"),T([["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact"]]))}
+    </div>
+  </div>`;
+};
 })();

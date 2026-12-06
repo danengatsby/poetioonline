@@ -94,7 +94,7 @@ pages.poems = async (params) => {
   return `<div class="grid"><div>
     <h1>${esc(title)}</h1>
     <p class="muted">${t("Read classic poems and new work from our members. Like, comment and share the ones that move you.")}</p>
-    <div class="tabs">${tab("new",t("New"))}${tab("featured","✦ "+t("Recommended"))}${tab("liked",t("Most Liked"))}${P.ME?`<a href="#/poems?following=1" class="${following?"active":""}">${t("Following")}</a>`:""}</div>
+    <div class="tabs">${tab("new",t("New"))}${tab("featured","✦ "+t("Recommended"))}${tab("liked",t("Most Liked"))}${tab("views",t("Most Read"))}${P.ME?`<a href="#/poems?following=1" class="${following?"active":""}">${t("Following")}</a>`:""}</div>
     ${following?"":`<div class="filters">
       <select id="f-type" aria-label="${esc(t("Type"))}"><option value="all">${t("All poems")}</option><option value="member" ${type==="member"?"selected":""}>${t("Member poems")}</option><option value="famous" ${type==="famous"?"selected":""}>${t("Classic poems")}</option></select>
       <select id="f-cat" aria-label="${esc(t("Category"))}"><option value="">${t("All categories")}</option>${PN.categories.map(c=>`<option value="${esc(c)}" ${c===cat?"selected":""}>${esc(P.catName(c))}</option>`).join("")}</select>
@@ -173,11 +173,14 @@ pages.poem.after = (params, id) => {
 
 /* ---------- poets ---------- */
 pages.poets = async (params) => {
-  const type=params.get("type")||"all";
-  const r=await api("GET","/poets?type="+enc(type));
-  const tab=(k,l)=>`<a href="#/poets${k==="all"?"":"?type="+k}" class="${type===k?"active":""}">${l}</a>`;
-  return `<h1>${t("Poets")}</h1><p class="muted">${t("Discover classic poets and the members writing today.")}</p>
-  <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}${tab("famous",t("Classic Poets"))}</div>
+  const type=params.get("type")||"all", country=params.get("country")||"", sort=params.get("sort")==="new"?"new":"";
+  const q=new URLSearchParams({type}); if(country) q.set("country",country); if(sort) q.set("sort",sort);
+  const r=await api("GET","/poets?"+q);
+  const plain=!country&&!sort;
+  const tab=(k,l)=>`<a href="#/poets${k==="all"?"":"?type="+k}" class="${plain&&type===k?"active":""}">${l}</a>`;
+  const title = country ? `${type==="famous"?t("Classic Poets"):t("Poets")} – ${t(country)}` : sort ? t("New Poets") : t("Poets");
+  return `<h1>${esc(title)}</h1><p class="muted">${t("Discover classic poets and the members writing today.")}</p>
+  <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}<a href="#/poets?type=member&sort=new" class="${sort&&!country?"active":""}">${t("New Poets")}</a>${tab("famous",t("Classic Poets"))}</div>
   <div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("No poets yet.")}</p>`}</div>`;
 };
 const POET_PAGE = 30;
