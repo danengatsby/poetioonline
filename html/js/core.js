@@ -207,7 +207,8 @@ function renderChrome(){
   const cl=t("Classic Poems"), cp=t("Classic Poets");
   const resources=T([["#/forms","Types of Poems"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],
     ["#/tools/analysis","Poem Analysis"],["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],
-    ["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"]])
+    ["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"],["#/terms#copyright","Copyright Information"],["#/challenges","Poetry Challenges"]])
+    .concat(["haiku","sonnet","limerick","acrostic","cinquain","free-verse","couplet","senryu","ghazal","tanka"].map(id=>{ const f=PN.forms.find(x=>x.id===id); return f&&["#/form/"+id,L(f,"name")]; }).filter(Boolean))
     .sort((a,b)=>String(a[1]).localeCompare(String(b[1]),P.lang,{sensitivity:"base"}));
   $("#site-footer").innerHTML = `
   <div class="foot-bar"><div class="wrap">
@@ -223,10 +224,10 @@ function renderChrome(){
         ["#/poems?type=member&sort=liked","Poems - Most Liked"],["#/poems","Poems - by Topic"],["#/poems?type=member","Poems - New"],["#/poems?type=member&sort=views","Poems - Most Read"],["#/potd","Poem of the Day"]]))}
       <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member&sort=liked","Most Liked Poets"],["#/poets?type=member&sort=new","New Poets"],["#/poets?type=member&sort=poems","Poets with the Most Poems"],
         ["#/poets?type=member&sort=active","Most Active in the Community"],["#/poets?type=member","Member Poets"],["#/poets","Poets by Country"]]))}
-      <h4>${cl}</h4>${links([["#/poems?type=famous",t("All Classic Poems")],...["ro","en","fr","de"].map(l=>["#/poems?type=famous&lang="+l,`${cl} – ${P.langName(l)}`]),
-        ...["Love","Nature"].map(c=>["#/poems?type=famous&cat="+enc(c),`${cl} – ${P.catName(c)}`]),
-        ...["Sonnet","Ballad"].map(f=>["#/poems?type=famous&form="+enc(f),`${cl} – ${P.formName(f)}`]),["#/poems?type=famous&sort=short",`${cl} – ${t("Short")}`]])}</div>
-    <div><h4>${cp}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],["#/poets?type=famous&sort=liked",`${cp} – ${t("Most Liked")}`],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${cp} – ${t(c)}`])])}</div>
+      <h4>${cl}</h4>${links([["#/poems?type=famous",t("All Classic Poems")],...["ro","en","fr","de"].map(l=>["#/poems?type=famous&lang="+l,`${cl} - ${P.langName(l)}`]),
+        ...["Love","Nature"].map(c=>["#/poems?type=famous&cat="+enc(c),`${cl} - ${P.catName(c)}`]),
+        ...["Sonnet","Ballad"].map(f=>["#/poems?type=famous&form="+enc(f),`${cl} - ${P.formName(f)}`]),["#/poems?type=famous&sort=short",`${cl} - ${t("Short")}`]])}</div>
+    <div><h4>${cp}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],["#/poets?type=famous&sort=liked",`${cp} - ${t("Most Liked")}`],["#/poets?type=famous&sort=poems",`${cp} - ${t("Most Poems")}`],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${cp} - ${t(c)}`])])}</div>
     <div><h4>${t("Poetry Resources")}</h4>${links(resources)}</div>
   </div>`;
   $$(".lang-switch button").forEach(b=>b.onclick=()=>P.setLang(b.dataset.lang));
