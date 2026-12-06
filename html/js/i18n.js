@@ -396,5 +396,26 @@ Object.assign(window.RO, {
 "Free, on request":"Gratuit, la cerere",
 "Granted by the POETIO team after reviewing your request. It does not expire.":"Acordat de echipa POETIO după ce îți analizează cererea. Nu expiră.",
 "Premium Membership Perks":"Avantajele abonamentului Premium",
-"Features":"Funcții"
+"Features":"Funcții",
+/* My Poems grid */
+"This page is for you only!":"Această pagină e doar pentru tine!",
+"Others can see your poems on your public POETIO poems page here:":"Ceilalți îți văd poeziile pe pagina ta publică POETIO, aici:",
+"Pin a Favorite Poem. You can pin poems to the top of your {profile} so visitors immediately see the work you are most proud of.":"Fixează o poezie preferată. Poți fixa poezii în partea de sus a {profile}, ca vizitatorii să vadă imediat lucrările de care ești cel mai mândru.",
+"public profile":"profilului tău public",
+"Search My Poems":"Caută în poeziile mele",
+"Use quotation marks to find an \"exact phrase\" in your poems.":"Folosește ghilimele ca să găsești o „expresie exactă” în poeziile tale.",
+"Reset":"Resetează",
+"{n} of your {all} poems match your search.":"{n} din cele {all} poezii ale tale corespund căutării.",
+"You have {n} poems.":"Ai {n} poezii.",
+"Add New Poem":"Adaugă o poezie nouă",
+"Export Poems":"Exportă poeziile",
+"Go to Poem":"Poezia",
+"Posted":"Publicată",
+"Featured":"Recomandată",
+"Pinned to the top of your public page — click to unpin":"Fixată sus pe pagina ta publică — clic ca s-o eliberezi",
+"Pin to the top of your public page":"Fixează sus pe pagina ta publică",
+"Pinned":"Fixată",
+"Unpinned":"Nu mai e fixată",
+"Delete “{title}” for good? This cannot be undone.":"Ștergi definitiv „{title}”? Nu se poate anula.",
+"No poems match your search.":"Nicio poezie nu corespunde căutării."
 });

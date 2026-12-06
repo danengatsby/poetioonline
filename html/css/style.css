@@ -778,3 +778,32 @@ input.acct-ro{background:#e4e4e4!important;max-width:240px!important}
 .prem-members ul{list-style:none;margin:0;padding:0;line-height:1.55}
 .prem-members a{text-decoration:underline}
 @media (max-width:640px){ .prem-perks td.pk-col{width:60px} .pk-yes{width:28px;height:28px;font-size:1rem} }
+
+/* My Poems grid (reference layout) */
+.mp-page{padding:10px 0 30px}
+.mp-page .my-url p{margin:10px 0}
+.mp-search{margin:16px 0}
+.mp-search h2{font-size:1.3rem;color:#4a4a4a;margin:8px 0 6px}
+.mp-search p{margin:0 0 8px}
+.mp-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mp-form input{width:260px;max-width:100%;padding:8px;border:1px solid #aaa;border-radius:2px}
+.mp-form a,.mp-actions a{text-decoration:underline}
+.mp-count{margin:14px 0 6px}
+.mp-wrap{border:1px solid #ddd;padding:8px;overflow-x:auto}
+.mp-pager{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border:1px solid #ddd;margin:2px 0 12px}
+.mp-pager>*{padding:10px;border-right:1px solid #ddd}
+.mp-pager a{text-decoration:underline}
+.mp-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.mp-table th{background:#0e4c82;color:#fff;padding:10px 8px;border:1px solid #fff;text-align:center;white-space:nowrap}
+.mp-table th a{color:#fff;text-decoration:underline}
+.mp-table td{padding:9px 8px;border:1px solid #e2e2e2}
+.mp-table tbody tr:nth-child(even) td{background:#f1f1f1}
+.mp-table td a{text-decoration:underline}
+.mp-pin{background:none;border:0;padding:0 2px;cursor:pointer;filter:grayscale(1);opacity:.35;font-size:1rem}
+.mp-pin.on{filter:none;opacity:1}
+.mp-pin:hover{opacity:1;background:none}
+.mp-com{text-decoration:none!important}
+.mp-feat{color:#c77a00;font-weight:700}
+.mp-x{background:none;border:0;color:#d22;font-size:1.1rem;padding:0 4px;cursor:pointer}
+.mp-x:hover{background:none;color:#900}
+@media (max-width:700px){ .mp-pager{grid-template-columns:repeat(6,minmax(0,1fr))} .mp-table{font-size:.85rem} }

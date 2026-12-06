@@ -1475,6 +1475,40 @@ route('POST', '/api/notifications/read', (ctx) => {
 
 /* ---------- premium ---------- */
 /* member home (/my): counts and lists for the member's own dashboard */
+/* My Poems: the member's own management grid (sortable, searchable, 50 per page) */
+const MY_POEMS_PAGE = 50;
+route('GET', '/api/me/poems', (ctx) => {
+  const u = needUser(ctx), q = ctx.query;
+  const where = ['p.user_id=?'], args = [u.id];
+  const raw = String(q.get('q') || '').trim().slice(0, 100);
+  if (raw) {   // "exact phrase" in quotation marks, otherwise every word somewhere in the title or the poem
+    const m = raw.match(/^["“„](.+)["”]$/);
+    const words = m ? [m[1]] : [...new Set(raw.split(/\s+/))].slice(0, 8);
+    const plain = ['b', 'i', 'center'].reduce((e, tg) => `replace(replace(${e},'<${tg}>',''),'</${tg}>','')`, 'p.body');   // ignore the formatting tags
+    for (const w of words) { where.push(`(p.title LIKE ? ESCAPE '\\' OR ${plain} LIKE ? ESCAPE '\\')`); const l = likeEsc(w); args.push(l, l); }
+  }
+  const COLS = { title: 'p.title COLLATE NOCASE', views: 'p.views', comments: 'ncom', likes: 'nlik', date: 'p.created_at', featured: 'p.featured', form: 'p.form COLLATE NOCASE' };
+  const sort = COLS[q.get('sort')] ? q.get('sort') : 'date', dir = q.get('dir') === 'asc' ? 'ASC' : q.get('dir') === 'desc' ? 'DESC' : (sort === 'title' || sort === 'form' ? 'ASC' : 'DESC');
+  const page = Math.max(1, parseInt(q.get('page'), 10) || 1);
+  const W = where.join(' AND ');
+  const items = qa(`SELECT p.slug AS id, p.title, p.views, substr(p.created_at,1,10) AS date, p.featured, p.form, p.pinned,
+      (SELECT COUNT(*) FROM comments c WHERE c.poem_id=p.id AND ${NOT_BANNED('c.user_id')}) AS ncom,
+      (SELECT COUNT(*) FROM likes l WHERE l.poem_id=p.id) AS nlik
+    FROM poems p WHERE ${W} ORDER BY ${COLS[sort]} ${dir}, p.id DESC LIMIT ? OFFSET ?`, ...args, MY_POEMS_PAGE, (page - 1) * MY_POEMS_PAGE)
+    .map(r => ({ id: r.id, title: r.title, views: r.views, date: r.date, featured: !!r.featured, form: r.form, pinned: !!r.pinned, comments: r.ncom, likes: r.nlik }));
+  return { items, total: q1(`SELECT COUNT(*) n FROM poems p WHERE ${W}`, ...args).n, all: q1('SELECT COUNT(*) n FROM poems WHERE user_id=?', u.id).n,
+    perPage: MY_POEMS_PAGE, sort, dir: dir.toLowerCase(), url: `${SITE_URL}/poet/${u.slug}` };
+});
+/* pin or unpin one of my poems (pinned poems come first on my public page) */
+route('POST', '/api/me/poems/:slug/pin', (ctx) => {
+  const u = needUser(ctx);
+  const p = q1('SELECT id, pinned FROM poems WHERE slug=? AND user_id=?', ctx.params.slug, u.id);
+  if (!p) throw new HttpError(404, 'Poem not found.');
+  const pinned = ctx.body.pinned === undefined ? !p.pinned : bool(ctx.body.pinned);
+  run('UPDATE poems SET pinned=? WHERE id=?', pinned ? 1 : 0, p.id);
+  return { pinned };
+});
+
 /* My Favorite Poems (poems I liked) and My Poems that are Member Favorites (my poems liked by others) */
 route('GET', '/api/me/favorites', (ctx) => {
   const u = needUser(ctx), q = ctx.query;

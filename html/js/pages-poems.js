@@ -698,8 +698,51 @@ async function myList(sub, params){
     <p>${t(INTRO[sub])}</p>${body}${pager}
   </div>${side}</div>`;
 }
+/* My Poems: the member's own grid (reference layout: cream note, search box, sortable blue table, numbered pager) */
+async function myPoems(params){
+  const q=(params.get("q")||"").trim(), sort=params.get("sort")||"", dir=params.get("dir")||"", page=Math.max(1, parseInt(params.get("page"),10)||1);
+  const r=await api("GET",`/me/poems?q=${enc(q)}&sort=${enc(sort)}&dir=${enc(dir)}&page=${page}`);
+  const pages_=Math.max(1, Math.ceil(r.total/r.perPage));
+  const link=o=>{ const x=new URLSearchParams(); const v={q,sort:r.sort,dir:r.dir,page:1,...o};
+    if(v.q) x.set("q",v.q); if(v.sort!=="date") x.set("sort",v.sort); if(!(v.sort==="date"&&v.dir==="desc")&&!(v.sort!=="date"&&v.dir===((v.sort==="title"||v.sort==="form")?"asc":"desc"))) x.set("dir",v.dir); if(v.page>1) x.set("page",v.page);
+    const s=x.toString(); return "#/my/poems"+(s?"?"+s:""); };
+  const th=(key,label)=>{ const on=r.sort===key, nd=on?(r.dir==="asc"?"desc":"asc"):((key==="title"||key==="form")?"asc":"desc");
+    return `<th${on?` aria-sort="${r.dir==="asc"?"ascending":"descending"}"`:""}><a href="${link({sort:key,dir:nd})}">${label}</a>${on?(r.dir==="asc"?" ▲":" ▼"):""}</th>`; };
+  const pager=()=>{ if(pages_<2) return ""; const from=Math.max(1,Math.min(page-4,pages_-9)), to=Math.min(pages_,from+9), cells=[];
+    for(let i=from;i<=to;i++) cells.push(i===page?`<span aria-current="page">${i}</span>`:`<a href="${link({page:i})}">${i}</a>`);
+    if(to<pages_) cells.push(`<a href="${link({page:to+1})}" aria-label="${esc(t("Next"))}">…</a>`);
+    return `<nav class="mp-pager" aria-label="${esc(t("Pages"))}">${cells.join("")}</nav>`; };
+  const rows=r.items.map(p=>`<tr>
+    <td><a href="#/write?edit=${esc(p.id)}">${t("Edit")}</a></td>
+    <td class="mp-title"><button type="button" class="mp-pin${p.pinned?" on":""}" data-pin="${esc(p.id)}" aria-pressed="${p.pinned}" title="${esc(p.pinned?t("Pinned to the top of your public page — click to unpin"):t("Pin to the top of your public page"))}">📍</button> <a href="#/poem/${esc(p.id)}">${esc(p.title)}</a></td>
+    <td>${p.views}</td>
+    <td><a href="#/poem/${esc(p.id)}#comments" class="mp-com" title="${esc(t("Comments"))}">💬 ${p.comments}</a></td>
+    <td class="nowrap">${P.fmtDate(p.date)}</td>
+    <td>${p.featured?`<span class="mp-feat" title="${esc(t("Recommended"))}">✦</span>`:""}</td>
+    <td>${esc(P.formName(p.form))}</td>
+    <td>♥ ${p.likes}</td>
+    <td class="mp-del"><button type="button" class="mp-x" data-del="${esc(p.id)}" data-title="${esc(p.title)}" title="${esc(t("Delete"))}" aria-label="${esc(t("Delete")+": "+p.title)}">✖</button></td></tr>`).join("");
+  return `<div class="mp-page">
+    <h1 class="my-title">${t("My Poems")}</h1>
+    <div class="my-url">
+      <p><b>${t("This page is for you only!")}</b> ${t("Others can see your poems on your public POETIO poems page here:")}<br><a href="${esc(r.url)}">${esc(r.url)}</a></p>
+      <p>📍 ${t("Pin a Favorite Poem. You can pin poems to the top of your {profile} so visitors immediately see the work you are most proud of.",{profile:P.html(`<a href="#/poet/me">${t("public profile")}</a>`)})}</p>
+    </div>
+    <div class="my-roundbox mp-search"><h2>${t("Search My Poems")}</h2>
+      <p>${t("Use quotation marks to find an \"exact phrase\" in your poems.")}</p>
+      <form id="mp-form" class="mp-form"><label for="mp-q" class="sr-only">${t("Search My Poems")}</label><input id="mp-q" value="${esc(q)}" maxlength="100">
+        <button class="reg-btn">${t("Search My Poems")}</button> <a href="#/my/poems">${t("Reset")}</a></form>
+    </div>
+    <p class="mp-count"><b>${q?t("{n} of your {all} poems match your search.",{n:r.total,all:r.all}):t("You have {n} poems.",{n:r.all})}</b></p>
+    <p class="mp-actions"><a href="#/write">${t("Add New Poem")}</a> | <a href="#" id="mp-export">${t("Export Poems")}</a> | <a href="#/my">${t("My Admin Home")}</a></p>
+    ${r.items.length?`<div class="mp-wrap">${pager()}
+    <table class="mp-table"><thead><tr><th>${t("Edit")}</th>${th("title",t("Go to Poem"))}${th("views",t("Views"))}${th("comments","💬")}${th("date",t("Posted"))}${th("featured",t("Featured"))}${th("form",t("Form"))}${th("likes","♥")}<th><span class="sr-only">${t("Delete")}</span></th></tr></thead>
+    <tbody>${rows}</tbody></table>${pager()}</div>`:`<p class="muted">${q?t("No poems match your search."):t("You have no poems yet.")} <a href="#/write">${t("Write a Poem")}</a></p>`}
+  </div>`;
+}
 pages.my = async (params, sub) => {
   if(!P.ME) return P.needLogin("/my"+(sub?"/"+sub:""));
+  if(sub==="poems") return myPoems(params);
   if(sub) { if(["inbox","outbox","favorites","favorited","entries"].includes(sub)) return myList(sub, params); location.hash="#/my"; return null; }
   const [h, side]=await Promise.all([api("GET","/me/home"), P.sidebar()]), me=P.ME;
   const li=(href,label,n)=>`<li><a href="${href}">${esc(label)}</a>${n!=null?` <span class="muted">(${n})</span>`:""}</li>`;
@@ -727,7 +770,7 @@ pages.my = async (params, sub) => {
         <h2>${t("Personal Profile Links")}</h2>
         ${ul([li("#/account",t("My Profile & Settings")),li("#/account#photo",t("Change Profile Photo")),li("#/account#password",t("Change Password")),li("#/account#recovery",t("Change Email Address")),li("#/account#recovery",t("Change Security Question and Answer"))])}
         <h2>${t("My Links")}</h2>
-        ${ul([li("#/poet/me",t("My Poems"),h.poems),li("#/write",t("Write a Poem")),li("#/my/inbox",t("My Inbox (Comments)"),h.inbox),li("#/my/outbox",t("My Outbox (Comments)"),h.outbox),li("#/notifications",t("Notifications"),h.unread||null)])}
+        ${ul([li("#/my/poems",t("My Poems"),h.poems),li("#/write",t("Write a Poem")),li("#/my/inbox",t("My Inbox (Comments)"),h.inbox),li("#/my/outbox",t("My Outbox (Comments)"),h.outbox),li("#/notifications",t("Notifications"),h.unread||null)])}
         <hr>
         ${ul([h.books?li("#/poet/me?tab=bio#books",t("My Books"),h.books):"",li("#/books/new",t("Publish a Book"))])}
         <hr>
@@ -757,7 +800,27 @@ pages.my = async (params, sub) => {
     </div>
   </div>${me.premium?side:withSideBox(side, premiumBox())}</div>`;
 };
-pages.my.after = () => {
+function myPoemsAfter(params){
+  const f=$("#mp-form"); if(!f) return;
+  f.onsubmit=e=>{ e.preventDefault(); const v=$("#mp-q").value.trim(); location.hash="#/my/poems"+(v?"?q="+enc(v):""); };
+  $$("[data-pin]").forEach(b=>b.onclick=async()=>{ P.busy(b,true);
+    try{ const r=await api("POST",`/me/poems/${enc(b.dataset.pin)}/pin`,{pinned:!b.classList.contains("on")});
+      b.classList.toggle("on",r.pinned); b.setAttribute("aria-pressed",String(r.pinned));
+      b.title=r.pinned?t("Pinned to the top of your public page — click to unpin"):t("Pin to the top of your public page");
+      P.invalidate(); P.toast(r.pinned?t("Pinned"):t("Unpinned")); }
+    catch(err){ P.toast(err.message); } finally{ P.busy(b,false); } });
+  $$("[data-del]").forEach(b=>b.onclick=()=>P.confirmDo(P.tText("Delete “{title}” for good? This cannot be undone.",{title:b.dataset.title}), async()=>{
+    await api("DELETE","/poems/"+enc(b.dataset.del)); P.invalidate(); P.toast(t("Poem deleted")); P.route({keepScroll:true}); }));
+  const ex=$("#mp-export");
+  ex.onclick=async e=>{ e.preventDefault();
+    try{ const d=await api("GET","/me/export");
+      const txt=d.poems.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(p=>`${p.title}\n${String(p.created_at).slice(0,10)}${p.form?" · "+p.form:""}\n\n${P.plainPoem(p.body)}\n`).join("\n----------\n\n");
+      const url=URL.createObjectURL(new Blob([`${P.ME.name} — POETIO\n\n`+txt],{type:"text/plain;charset=utf-8"}));
+      const a=document.createElement("a"); a.href=url; a.download=`poetio-poems-${P.ME.id}-${P.today()}.txt`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000); }
+    catch(err){ P.toast(err.message); } };
+}
+pages.my.after = (params, sub) => {
+  if(sub==="poems") return myPoemsAfter(params);
   const copy=async(text)=>{ try{ await navigator.clipboard.writeText(text); P.toast(t("Copied")); }catch(e){ P.toast(t("Select the text and copy it with Ctrl+C.")); } };
   const c=$("#my-copy"); if(c) c.onclick=e=>{ e.preventDefault(); copy(c.dataset.copy); };
   document.querySelectorAll(".snip-copy").forEach(b=>b.onclick=()=>{ const ta=$("#"+b.dataset.for); ta.select(); copy(ta.value); });
