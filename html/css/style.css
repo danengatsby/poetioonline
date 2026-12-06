@@ -402,6 +402,9 @@ blockquote.rc::after{content:"”";font-size:1.6em;line-height:0;vertical-align:
 h1.welcome{font-size:2.35rem;line-height:1.2;color:#2b3a6b;margin:0 0 14px}
 .faces{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
 .faces .avatar.face{width:52px;height:52px;border-radius:0;font-size:1.1rem}
+.faces a{display:block;line-height:0}
+.faces .face-add{width:52px;height:52px;display:flex;align-items:center;justify-content:center;border:2px dashed #9fb0c8;color:#5a6f8f;font-size:1.6rem;line-height:1;text-decoration:none}
+.faces .face-add:hover{border-color:var(--nav);color:var(--nav)}
 .lead{font-size:1.05rem;font-family:inherit}
 .avatar{font-family:Arial,sans-serif}
 .stat-strip{display:flex;flex-wrap:wrap;gap:8px 22px;color:#555;margin:6px 0 14px}
@@ -466,7 +469,7 @@ button,.btn{background:var(--nav);border-color:var(--nav)}
   h1.welcome{font-size:1.7rem} .banner>a{font-size:1.45rem}
   .games,.winners{grid-template-columns:1fr}
   .mainnav .nav-row{flex-direction:column}
-  .faces .avatar.face{width:40px;height:40px}
+  .faces .avatar.face,.faces .face-add{width:40px;height:40px}
 }
 /* inner-page sidebars: same plain light-blue style as the home page */
 .side .card{background:transparent;border:0;padding:0;margin-bottom:22px;box-shadow:none}

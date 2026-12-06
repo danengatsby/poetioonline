@@ -680,7 +680,9 @@ route('GET', '/api/home', ({ uid }) => {
     threads: qa(`SELECT t.id, t.title, t.category, u.pen_name AS name, substr(t.last_at,1,10) AS last,
         ${REPLY_COUNT} AS replies FROM threads t JOIN users u ON u.id=t.user_id WHERE u.banned=0 ORDER BY t.last_at DESC LIMIT 5`),
     posts: qa('SELECT slug AS id, title, title_ro, substr(created_at,1,10) AS date FROM posts ORDER BY created_at DESC LIMIT 3'),
-    faces: qa('SELECT slug AS id, pen_name AS name FROM users WHERE banned=0 ORDER BY famous, created_at DESC, id DESC LIMIT 28'),
+    // members with a profile photo first, then the other members, then classic poets
+    faces: qa('SELECT slug, pen_name, photo, banned FROM users WHERE banned=0 ORDER BY photo IS NULL, famous, created_at DESC, id DESC LIMIT 28')
+      .map(u => ({ id: u.slug, name: u.pen_name, photo: photoUrl(u) })),
     winners: qa('SELECT * FROM contests WHERE winners IS NOT NULL ORDER BY deadline DESC LIMIT 6').flatMap(c =>
       JSON.parse(c.winners).map((slug, i) => {
         const w = q1('SELECT p.slug, p.title, u.slug AS poet, u.pen_name AS name FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=?', slug);

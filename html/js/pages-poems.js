@@ -19,7 +19,7 @@ pages.home = async () => {
   return `<div class="grid home">
     <div class="home-main">
       <h1 class="welcome">${t("Welcome to POETIO! An International Online Poetry Community")}</h1>
-      <div class="faces">${h.faces.map(f=>`<a href="#/poet/${esc(f.id)}" title="${esc(f.name)}">${P.avatar(f.name,"face")}</a>`).join("")}</div>
+      <div class="faces">${h.faces.map(f=>`<a href="#/poet/${esc(f.id)}" title="${esc(f.name)}">${P.avatar(f.name,"face",f.photo)}</a>`).join("")}${P.ME&&!P.ME.photo?`<a class="face-add" href="#/account" title="${esc(t("Add a photo"))}" aria-label="${esc(t("Add a photo"))}">+</a>`:""}</div>
       <p class="lead"><a href="#/join?mode=register">${t("Join POETIO")}</a>, ${t("a home for poets from every country. Read classic and modern poems, publish your own in any language, follow the poets you love, enter contests and weekly challenges, and talk craft with poets from around the world.")}</p>
       <div class="stat-strip"><span><b>${h.stats.poems}</b> ${t("Poems")}</span><span><b>${h.stats.members}</b> ${t("Member Poets")}</span><span><b>${h.stats.contests}</b> ${t("Active Contests")}</span><span><b>${h.stats.books}</b> ${t("Books & Anthologies")}</span></div>
       <div class="note-green">🏅 <a href="#/community">${t("Community Activity Board")}</a></div>
