@@ -821,3 +821,11 @@ input.acct-ro{background:#e4e4e4!important;max-width:240px!important}
 .top-table td a{text-decoration:underline}
 .top-rank{width:3.5em;color:#444}
 .top-num{white-space:nowrap;color:#555;width:4.5em}
+
+/* footer, reference sizes */
+.foot-bar{font-size:.95rem;padding:12px 0}
+.footer-grid{padding:26px 20px 0;gap:24px}
+.site-footer h4{font-size:.98rem;margin:0 0 10px}
+.footer-grid h4:not(:first-child){margin-top:14px}
+.site-footer .footer-grid a{font-size:.78rem;line-height:1.35;padding:3px 0;color:#f6dfb8}
+.site-footer .footer-grid a:hover{color:#fff;text-decoration:underline}

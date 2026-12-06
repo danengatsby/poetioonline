@@ -3,7 +3,7 @@
 "use strict";
 const {pages, api, t, esc, $} = P;
 const UPDATED = "2026-12-06";
-const sec = (h, body) => `<h2>${h}</h2>${body}`;
+const sec = (h, body, id) => `<h2${id ? ` id="${id}"` : ""}>${h}</h2>${body}`;
 const ul = items => `<ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>`;
 const page = (title, html) => `<div class="narrow-wide legal"><h1>${title}</h1><p class="muted small">${t("Last updated")}: ${P.fmtDate(UPDATED)}</p>${html}</div>`;
 const contactLink = () => `<a href="#/contact">${t("contact form")}</a>`;
@@ -20,7 +20,7 @@ ${sec("What we keep", ul([
  "<b>Messages</b> you send through the contact form (name, the e-mail address if you give one, the message).",
  "<b>Technical data:</b> the web server writes an access log (IP address, date, requested page, browser) that is deleted automatically after 14 days. To stop abuse and count views fairly, the application also keeps IP addresses in memory for a few hours; they are not written to the database."
 ]))}
-${sec("Cookies and local storage", `<p>We use a single cookie, <code>pn_sid</code>, which keeps you signed in (strictly necessary, valid for 30 days or until you sign out; if you untick “Remember me”, only until you close the browser). Your browser also remembers the interface language and, briefly, a poem draft (local storage). No consent banner is needed because nothing is used for tracking.</p>`)}
+${sec("Cookies and local storage", `<p>We use a single cookie, <code>pn_sid</code>, which keeps you signed in (strictly necessary, valid for 30 days or until you sign out; if you untick “Remember me”, only until you close the browser). Your browser also remembers the interface language and, briefly, a poem draft (local storage). No consent banner is needed because nothing is used for tracking.</p>`, "cookies")}
 ${sec("Why (legal basis)", ul([
  "to run your account and publish what you post — the contract between you and POETIO (GDPR art. 6(1)(b));",
  "to keep the site secure, prevent spam and moderate content — our legitimate interest (art. 6(1)(f));",
@@ -46,7 +46,7 @@ ${sec("Ce păstrăm", ul([
  "<b>Mesajele</b> trimise prin formularul de contact (nume, adresa de e-mail dacă o dai, mesajul).",
  "<b>Date tehnice:</b> serverul web scrie un jurnal de acces (adresa IP, data, pagina cerută, browserul), șters automat după 14 zile. Pentru a opri abuzurile și a număra corect vizualizările, aplicația ține adresele IP și în memorie câteva ore; ele nu sunt scrise în baza de date."
 ]))}
-${sec("Cookie-uri și stocare locală", `<p>Folosim un singur cookie, <code>pn_sid</code>, care te ține autentificat (strict necesar, valabil 30 de zile sau până te deconectezi; dacă debifezi „Ține-mă minte”, doar până închizi browserul). Browserul tău mai reține limba interfeței și, pe scurt, o ciornă de poezie (stocare locală). Nu e nevoie de banner de consimțământ, pentru că nimic nu e folosit pentru urmărire.</p>`)}
+${sec("Cookie-uri și stocare locală", `<p>Folosim un singur cookie, <code>pn_sid</code>, care te ține autentificat (strict necesar, valabil 30 de zile sau până te deconectezi; dacă debifezi „Ține-mă minte”, doar până închizi browserul). Browserul tău mai reține limba interfeței și, pe scurt, o ciornă de poezie (stocare locală). Nu e nevoie de banner de consimțământ, pentru că nimic nu e folosit pentru urmărire.</p>`, "cookies")}
 ${sec("De ce (temeiul legal)", ul([
  "pentru a-ți administra contul și a publica ce postezi — contractul dintre tine și POETIO (art. 6 alin. (1) lit. b) GDPR);",
  "pentru securitatea site-ului, oprirea spamului și moderare — interesul nostru legitim (art. 6 alin. (1) lit. f));",

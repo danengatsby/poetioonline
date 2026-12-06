@@ -203,19 +203,31 @@ function renderChrome(){
   const links = ls => ls.map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join("");
   const T = ls => ls.map(([h,l])=>[h,t(l)]);
   const y = new Date().getFullYear();
+  /* footer (reference layout: black link bar, then four columns of small links on dark grey; every link is a real POETIO page) */
+  const cl=t("Classic Poems"), cp=t("Classic Poets");
+  const resources=T([["#/forms","Types of Poems"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],
+    ["#/tools/analysis","Poem Analysis"],["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],
+    ["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"]])
+    .sort((a,b)=>String(a[1]).localeCompare(String(b[1]),P.lang,{sensitivity:"base"}));
   $("#site-footer").innerHTML = `
   <div class="foot-bar"><div class="wrap">
-    ${T([["#/about","About Us"],["#/premium","Premium"],["#/forum","Forum"],["#/blog","Blog"],["#/forms","Types of Poems"],["#/quotes","Poetry Quotes"],["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact"],["#/links","Site Links"]]).map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join(" | ")} |
+    ${T([["#/premium","Premium"],["#/privacy#cookies","How We Use Cookies"],["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact Us"],["#/about","About Us"],["#/links","Site Links"]]).map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join(" | ")} |
     ${t("Poems are © {year} of their respective authors.",{year:y})} © ${y} POETIO. ${t("Classic poems are in the public domain.")}
   </div></div>
   <div class="wrap footer-grid">
-    <div><h4>${t("Member Area")}</h4>${links(T([["#/my","My Member Area"],["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
-    <div><h4>${t("Member Poems")}</h4>${links(T([["#/featured","Recommended Poems of the Week"],["#/top/new","Poems - Top 100 New"],["#/top/all-time","Poems - Top 100 All-Time"],["#/poems?type=member","New Poems"],["#/poems?type=member&sort=liked","Most Liked Poems"],["#/poems?type=member&sort=views","Most Read Poems"]]))}
-      <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member","Member Poets"],["#/poets?type=member&sort=new","New Poets"],["#/poets","All Poets"],["#/community","Community Activity"]]))}
-      <h4>${t("Classic Poems")}</h4>${links([["#/poems?type=famous",t("All Classic Poems")],...["ro","en","fr","de","es","it"].map(l=>["#/poems?type=famous&lang="+l,`${t("Classic Poems")} – ${P.langName(l)}`])])}</div>
-    <div><h4>${t("Classic Poets")}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${t("Classic Poets")} – ${t(c)}`])])}
-      <h4>${t("Poems by Topic")}</h4>${links(PN.categories.map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}</div>
-    <div><h4>${t("Poetry Resources")}</h4>${links(T([["#/forms","Types of Poems"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],["#/tools/analysis","Poem Analysis"],["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"]]))}</div>
+    <div><h4>${t("Member Area")}</h4>${links(T([["#/my","My Admin"],["#/account","Profile and Settings"],["#/my/poems","Edit My Poems"],["#/my/inbox","My Comments Inbox"],["#/my/outbox","My Comments Outbox"],
+        ["#/my/favorites","My Favorite Poems"],["#/notifications","Notifications"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/my/entries","My Contest Entries"],
+        ["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/library?kind=book","Member Books"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}
+      <h4>${t("POETIO Social")}</h4>${links(T([["#/forum","Poetry Forum"],["#/blog","Blog"],["#/community","Community Activity"],["#/links","Site Links"]]))}</div>
+    <div><h4>${t("Member Poems")}</h4>${links(T([["#/featured","Recommended Poems of the Week"],["#/top/new","Poems - Top 100 New"],["#/top/all-time","Poems - Top 100 All-Time"],
+        ["#/poems?type=member&sort=liked","Poems - Most Liked"],["#/poems","Poems - by Topic"],["#/poems?type=member","Poems - New"],["#/poems?type=member&sort=views","Poems - Most Read"],["#/potd","Poem of the Day"]]))}
+      <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member&sort=liked","Most Liked Poets"],["#/poets?type=member&sort=new","New Poets"],["#/poets?type=member&sort=poems","Poets with the Most Poems"],
+        ["#/poets?type=member&sort=active","Most Active in the Community"],["#/poets?type=member","Member Poets"],["#/poets","Poets by Country"]]))}
+      <h4>${cl}</h4>${links([["#/poems?type=famous",t("All Classic Poems")],...["ro","en","fr","de"].map(l=>["#/poems?type=famous&lang="+l,`${cl} – ${P.langName(l)}`]),
+        ...["Love","Nature"].map(c=>["#/poems?type=famous&cat="+enc(c),`${cl} – ${P.catName(c)}`]),
+        ...["Sonnet","Ballad"].map(f=>["#/poems?type=famous&form="+enc(f),`${cl} – ${P.formName(f)}`]),["#/poems?type=famous&sort=short",`${cl} – ${t("Short")}`]])}</div>
+    <div><h4>${cp}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],["#/poets?type=famous&sort=liked",`${cp} – ${t("Most Liked")}`],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${cp} – ${t(c)}`])])}</div>
+    <div><h4>${t("Poetry Resources")}</h4>${links(resources)}</div>
   </div>`;
   $$(".lang-switch button").forEach(b=>b.onclick=()=>P.setLang(b.dataset.lang));
   $("#search-form").addEventListener("submit",e=>{ e.preventDefault(); location.hash="#/search?q="+enc($("#search-input").value.trim()); });

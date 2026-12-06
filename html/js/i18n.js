@@ -430,5 +430,17 @@ Object.assign(window.RO, {
 "A list of the 100 best and most popular new poems posted on POETIO within the past {weeks}. These are the top poems as chosen by POETIO members: the most liked come first, then the most commented, then the most read.":"O listă cu cele mai bune și mai populare 100 de poezii noi publicate pe POETIO în ultimele {weeks}. Sunt poeziile de top alese de membrii POETIO: întâi cele mai apreciate, apoi cele mai comentate, apoi cele mai citite.",
 "A list of the 100 best and most popular poems ever posted on POETIO by its members. These are the top poems as chosen by POETIO members: the most liked come first, then the most commented, then the most read.":"O listă cu cele mai bune și mai populare 100 de poezii publicate vreodată pe POETIO de membrii săi. Sunt poeziile de top alese de membrii POETIO: întâi cele mai apreciate, apoi cele mai comentate, apoi cele mai citite.",
 "No poems were posted in the past {weeks}.":"Nu s-a publicat nicio poezie în ultimele {weeks}.",
-"No member poems yet.":"Încă nu există poezii ale membrilor."
+"No member poems yet.":"Încă nu există poezii ale membrilor.",
+"My Admin":"Pagina mea de membru",
+"My Comments Inbox":"Comentarii primite",
+"My Comments Outbox":"Comentarii trimise",
+"POETIO Social":"Comunitatea POETIO",
+"Poems - Most Liked":"Poezii – cele mai apreciate",
+"Poems - by Topic":"Poezii – pe teme",
+"Poems - New":"Poezii – noi",
+"Poems - Most Read":"Poezii – cele mai citite",
+"Poets by Country":"Poeți pe țări",
+"How We Use Cookies":"Cum folosim cookie-urile",
+"Contact Us":"Contactează-ne",
+"Short":"Scurte"
 });
