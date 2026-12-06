@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /write
+Disallow: /stats
+Disallow: /search
+Disallow: /join
+
+Sitemap: https://contabo.space/sitemap.xml

@@ -1,0 +1,7 @@
+[Unit]
+Description=POETIO health check (restart API if it stops answering)
+After=network-online.target poemnest.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/poemnest-health

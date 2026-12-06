@@ -1,0 +1,419 @@
+/* POETIO pages: home, poems, poets, write, account, search, forms, quotes, about */
+(function(){
+"use strict";
+const {pages, api, t, tn, L, esc, enc, $, $$} = P;
+
+/* ---------- home ---------- */
+const banner = (href, title, sub) => `<div class="banner"><a href="${href}">${title}</a>${sub?`<div class="banner-sub">${sub}</div>`:""}</div>`;
+const GAME_CARDS = [
+  ["🧩","Complete the verse","Guess the missing word in a classic poem.","#/game/verse"],
+  ["🎭","Who wrote it?","Read two lines and guess the poet.","#/game/author"],
+  ["🧲","Magnetic poetry","Build a poem from word tiles.","#/game/magnetic"],
+  ["🏆","Weekly challenge","A new writing prompt every Monday.","#/challenges"],
+  ["🎲","Writing prompts","Spin for a fresh idea and start writing.","#/tools/prompts"],
+  ["🔤","Rhyme finder","Find rhymes in English and Romanian.","#/tools/rhymes"],
+];
+pages.home = async () => {
+  const [h, side] = await Promise.all([api("GET","/home"), P.sidebar()]);
+  const p=h.potd;
+  return `<div class="grid home">
+    <div class="home-main">
+      <h1 class="welcome">${t("Welcome to POETIO! An International Online Poetry Community")}</h1>
+      <div class="faces">${h.faces.map(f=>`<a href="#/poet/${esc(f.id)}" title="${esc(f.name)}">${P.avatar(f.name,"face")}</a>`).join("")}</div>
+      <p class="lead"><a href="#/join?mode=register">${t("Join POETIO")}</a>, ${t("a home for poets from every country. Read classic and modern poems, publish your own in any language, follow the poets you love, enter contests and weekly challenges, and talk craft with poets from around the world.")}</p>
+      <div class="stat-strip"><span><b>${h.stats.poems}</b> ${t("Poems")}</span><span><b>${h.stats.members}</b> ${t("Member Poets")}</span><span><b>${h.stats.contests}</b> ${t("Active Contests")}</span><span><b>${h.stats.books}</b> ${t("Books & Anthologies")}</span></div>
+      <div class="note-green">🏅 <a href="#/community">${t("Community Activity Board")}</a></div>
+
+      ${banner("#/poems?sort=featured", t("Recommended Poems of the Week"), "👉 "+t("Click here to discover the outstanding poems chosen by our editors")+" 👈")}
+      <div class="cards">${h.featured.map(x=>P.poemCard(x)).join("")}</div>
+
+      ${banner("#/premium", "★ "+t("POETIO Premium Members"))}
+      ${h.premium.length?`<p class="names"><b>★ ${t("Please welcome our Premium members:")}</b> ${h.premium.map(m=>`<a href="#/poet/${esc(m.id)}">${esc(m.name)}</a>`).join(" | ")}</p>`
+        :`<p class="names">${t("Premium members get unlimited books, poem statistics and the analysis tool, and support the site.")} <a href="#/premium">${t("Become a Premium member")}</a></p>`}
+
+      ${p?`${banner("#/poem/"+enc(p.id), t("Today's Featured Poem"), t("Read it, comment on it and share what it means to you."))}
+      <article class="potd-plain">
+        <h2><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a></h2>
+        <p>${t("by")} <a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>${p.years?` <span class="muted">(${esc(p.years)})</span>`:""}</p>
+        <div class="poem-excerpt" lang="${esc(p.lang)}">${esc(P.excerpt(p.body, 8).replace(/\n…$/,""))}<a href="#/poem/${esc(p.id)}#comments">… ${t("Comment on this poem")}</a></div>
+      </article>`:""}
+
+      ${banner("#/contests", t("Recent Contest Winners"))}
+      ${h.winners.length?`<div class="winners">${h.winners.map(w=>`<a class="winner" href="#/poem/${esc(w.id)}"><span class="trophy">🏆</span><span><b>${esc(w.title)}</b><span class="w-by">${esc(w.name)}</span><span class="w-c">${esc(L(w,"contest_title"))} · ${t("Place {n}",{n:w.place})}</span></span></a>`).join("")}</div>`
+        :`<p class="muted">${t("No results yet.")} <a href="#/contests">${t("See the open contests")}</a></p>`}
+
+      ${banner("#/tools", t("Poetry Fun & Games"))}
+      <div class="games">${GAME_CARDS.map(([ic,ti,de,href])=>`<div class="game-card"><h3><span aria-hidden="true">${ic}</span> ${t(ti)}</h3><p>${t(de)}</p><a class="play" href="${href}">${t("Play")}</a></div>`).join("")}</div>
+
+      ${banner("#/library", t("Featured Member Books"))}
+      <p>${t("Browse the books and anthologies in our")} <a href="#/library">${t("Library")}</a>. ${P.ME?`<a href="#/books/new">${t("Publish a book from your poems")}</a>`:""}</p>
+      <div class="book-row">${h.books.map(b=>`<a class="book-frame" href="#/book/${esc(b.id)}"><span class="bf-author">${esc(b.author_name)}</span><div class="book-cover" style="--h:${P.hue(b.title)}"><span>${esc(L(b,"title"))}</span><small>${b.kind==="anthology"?t("Anthology"):esc(b.author_name)}</small></div></a>`).join("")}</div>
+
+      <h2 class="plain-h">${t("Connect with Poets Worldwide")}</h2>
+      <p>${t("POETIO is more than a poetry website: it is a community where poets meet through poems, comments, contests,")} <a href="#/forum">${t("the forum")}</a> ${t("and")} <a href="#/challenges">${t("weekly challenges")}</a>. ${t("Every poem is a chance to meet new readers and exchange ideas.")}</p>
+
+      ${banner("#/poems?type=member", t("New Poems"))}
+      <div class="cards">${h.newMember.map(x=>P.poemCard(x)).join("")}</div>
+
+      ${banner("#/poets?type=famous", t("Classic Poets"))}
+      <div class="cards">${h.famousPoets.map(P.poetCard).join("")}</div>
+
+      <h2 class="plain-h">${t("Why join POETIO?")}</h2>
+      <p>${t("As a member you can:")}</p>
+      <ul class="why">
+        <li>${t("Publish your original poems, in Romanian, English or any other language")}</li>
+        <li>${t("Read poems by classic and contemporary poets from around the world")}</li>
+        <li>${t("Follow poets and get a feed of their new poems")}</li>
+        <li>${t("Enter")} <a href="#/contests">${t("poetry contests")}</a> ${t("and")} <a href="#/challenges">${t("weekly challenges")}</a></li>
+        <li>${t("Get comments and likes from other readers")}</li>
+        <li>${t("Learn")} <a href="#/forms">${t("poetic forms")}</a> ${t("and use our")} <a href="#/tools">${t("writing tools")}</a></li>
+        <li>${t("Gather your poems into a book in the Library")}</li>
+      </ul>
+      <h2 class="plain-h">${t("You never write alone")}</h2>
+      <p>${t("Every poem deserves a reader. On POETIO your words can reach people in other countries and other languages, and you will find poets who read closely and answer honestly.")}</p>
+      ${P.ME?"":`<p><a class="btn btn-orange" href="#/join?mode=register">${t("Join Free")}</a></p>`}
+    </div>
+    ${side}
+  </div>`;
+};
+
+/* ---------- poem lists ---------- */
+function poemsHash(o){ const u=new URLSearchParams(); Object.entries(o).forEach(([k,v])=>{ if(v&&!(k==="type"&&v==="all")&&!(k==="sort"&&v==="new")) u.set(k,v); }); const s=u.toString(); return "#/poems"+(s?"?"+s:""); }
+const PAGE=24;
+function poemQuery(params, offset){
+  const o={type:params.get("type")||"all",cat:params.get("cat")||"",form:params.get("form")||"",lang:params.get("lang")||"",sort:params.get("sort")||"new",limit:PAGE,offset};
+  if(params.get("following")) o.following=1;
+  return new URLSearchParams(o);
+}
+pages.poems = async (params) => {
+  const type=params.get("type")||"all", cat=params.get("cat")||"", form=params.get("form")||"", lang=params.get("lang")||"", sort=params.get("sort")||"new", following=!!params.get("following");
+  if(following&&!P.ME) return P.needLogin("/poems?following=1");
+  const [r, side] = await Promise.all([api("GET","/poems?"+poemQuery(params,0)), P.sidebar()]);
+  const tab=(k,l)=>`<a href="${poemsHash({type:"all",cat,form,lang,sort:k})}" class="${sort===k&&!following?"active":""}">${l}</a>`;
+  const title = following ? t("Poems from poets you follow") : cat ? t("{cat} Poems",{cat:P.catName(cat)}) : form ? t("{form} Poems",{form:P.formName(form)}) : type==="famous" ? t("Classic Poems") : t("Poems");
+  return `<div class="grid"><div>
+    <h1>${esc(title)}</h1>
+    <p class="muted">${t("Read classic poems and new work from our members. Like, comment and share the ones that move you.")}</p>
+    <div class="tabs">${tab("new",t("New"))}${tab("featured","✦ "+t("Recommended"))}${tab("liked",t("Most Liked"))}${P.ME?`<a href="#/poems?following=1" class="${following?"active":""}">${t("Following")}</a>`:""}</div>
+    ${following?"":`<div class="filters">
+      <select id="f-type" aria-label="${esc(t("Type"))}"><option value="all">${t("All poems")}</option><option value="member" ${type==="member"?"selected":""}>${t("Member poems")}</option><option value="famous" ${type==="famous"?"selected":""}>${t("Classic poems")}</option></select>
+      <select id="f-cat" aria-label="${esc(t("Category"))}"><option value="">${t("All categories")}</option>${PN.categories.map(c=>`<option value="${esc(c)}" ${c===cat?"selected":""}>${esc(P.catName(c))}</option>`).join("")}</select>
+      <select id="f-form" aria-label="${esc(t("Form"))}"><option value="">${t("All forms")}</option>${PN.forms.map(f=>`<option value="${esc(f.name)}" ${f.name===form?"selected":""}>${esc(L(f,"name"))}</option>`).join("")}</select>
+      <select id="f-lang" aria-label="${esc(t("Language"))}"><option value="">${t("All languages")}</option>${PN.langs.map(l=>`<option value="${l}" ${l===lang?"selected":""}>${esc(P.langName(l))}</option>`).join("")}</select>
+      <span class="small muted" style="align-self:center">${tn(r.total,"{n} poem","{n} poems")}</span>
+    </div>`}
+    ${r.items.length?`<div class="cards" id="poem-list">${r.items.map(p=>P.poemCard(p)).join("")}</div>
+      ${r.total>r.items.length?`<p class="center"><button class="btn-ghost" id="more-btn" data-offset="${r.items.length}">${t("Load more poems")}</button></p>`:""}`
+      :`<div class="empty card">${following?t("Poets you follow haven't posted yet. Discover poets on the Poets page."):t("No poems match these filters yet.")} <a href="#/write">${t("Write one?")}</a></div>`}
+  </div>${side}</div>`;
+};
+pages.poems.after = (params) => {
+  const go=()=>{ location.hash=poemsHash({type:$("#f-type").value,cat:$("#f-cat").value,form:$("#f-form").value,lang:$("#f-lang").value,sort:params.get("sort")||"new"}); };
+  ["#f-type","#f-cat","#f-form","#f-lang"].forEach(s=>{ const el=$(s); if(el) el.addEventListener("change",go); });
+  const more=$("#more-btn");
+  if(more) more.onclick=async()=>{
+    P.busy(more,true);
+    try{ const off=+more.dataset.offset; const r=await api("GET","/poems?"+poemQuery(params,off));
+      $("#poem-list").insertAdjacentHTML("beforeend", r.items.map(p=>P.poemCard(p)).join(""));
+      more.dataset.offset=off+r.items.length; if(off+r.items.length>=r.total) more.remove();
+    }catch(e){ P.toast(e.message); } finally{ P.busy(more,false); }
+  };
+};
+
+/* ---------- single poem ---------- */
+pages.poem = async (params, id) => {
+  const d = await api("GET","/poems/"+enc(id));
+  const p=d.poem, poet=d.poet;
+  const entered=[...d.contests.map(c=>`<a href="#/contest/${esc(c.id)}">${esc(L(c,"title"))}</a>`),...d.challenges.map(c=>`<a href="#/challenge/${c.id}">${esc(L(c,"title"))}</a>`)];
+  return `<div class="grid"><div>
+    <div class="breadcrumb"><a href="#/poems">${t("Poems")}</a> › <a href="#/poems?cat=${enc(p.category)}">${esc(P.catName(p.category))}</a></div>
+    <article class="card">
+      <div class="poem-head"><h1>${esc(p.title)}${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}</h1>
+        <div class="byline">${P.avatar(poet.name)}<div><a href="#/poet/${esc(poet.id)}"><b>${esc(poet.name)}</b></a>${P.premiumBadge(poet.premium)}${P.sampleBadge(poet.sample)}<div class="small muted">${poet.famous?esc(poet.years):t("Posted {date}",{date:P.fmtDate(p.date)})}</div></div></div>
+      </div>
+      <div class="poem-full" lang="${esc(p.lang)}">${esc(p.body)}</div>
+      <div class="meta"><a class="tag" href="#/poems?cat=${enc(p.category)}">${esc(P.catName(p.category))}</a><a class="tag" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a><a class="tag" href="#/poems?lang=${esc(p.lang)}">${esc(P.langName(p.lang))}</a>${poet.famous?`<span class="small">${t("Public domain")}</span>`:`<span class="small">© ${esc(poet.name)}</span>`}<span class="small">👁 ${p.views}</span></div>
+      ${entered.length?`<p class="small">🏆 ${t("Entered in")} ${entered.join(", ")}</p>`:""}
+      ${d.books.length?`<p class="small">📚 ${t("Included in")} ${d.books.map(b=>`<a href="#/book/${esc(b.id)}">${esc(L(b,"title"))}</a>`).join(", ")}</p>`:""}
+      <div class="actions">
+        <button class="like ${p.liked?"on":""}" id="like-btn">♥ ${p.liked?t("Liked"):t("Like")} · <span id="like-n">${p.likes}</span></button>
+        <button class="btn-ghost" id="share-btn">🔗 ${t("Copy link")}</button>
+        <button class="btn-ghost" id="print-btn">🖨 ${t("Print")}</button>
+        ${p.mine?`<a class="btn btn-ghost" href="#/write?edit=${esc(p.id)}">✎ ${t("Edit")}</a>`:""}
+        ${p.mine||d.canModerate?`<button class="btn-ghost" id="del-btn">🗑 ${t("Delete")}</button>`:""}
+        ${d.canModerate?`<button class="btn-ghost" id="feat-btn" data-on="${p.featured?0:1}">✦ ${p.featured?t("Remove from recommended"):t("Recommend")}</button>`:""}
+        ${P.ME&&!p.mine?`<button class="btn-ghost report-btn" data-kind="poem" data-target="${esc(p.id)}">⚑ ${t("Report")}</button>`:""}
+      </div>
+      <h3>${t("Comments")} (${d.comments.length})</h3>
+      ${P.commentsBlock(d.comments,{canPost:!!P.ME,next:"/poem/"+p.id,delPath:"/comments/",reportKind:"comment"})}
+    </article>
+  </div><aside class="side stack">
+    <div class="card"><h3>${t("About the poet")}</h3><div class="byline">${P.avatar(poet.name)}<a href="#/poet/${esc(poet.id)}"><b>${esc(poet.name)}</b></a></div><p class="small">${esc(L(poet,"bio"))}</p><p class="small muted">${tn(poet.poems,"{n} poem","{n} poems")}</p></div>
+    ${d.related.length?`<div class="card"><h3>${t("More poems")}</h3>${d.related.map(P.poemRow).join("")}</div>`:""}
+  </aside></div>`;
+};
+pages.poem.after = (params, id) => {
+  const like=$("#like-btn");
+  like.onclick=async()=>{
+    if(!P.ME){ location.hash=P.loginLink("/poem/"+id); return; }
+    P.busy(like,true);
+    try{ const r=await api("POST",`/poems/${enc(id)}/like`); like.classList.toggle("on",r.liked); like.innerHTML=`♥ ${r.liked?t("Liked"):t("Like")} · <span id="like-n">${r.likes}</span>`; P.invalidate(); }
+    catch(e){ P.toast(e.message); } finally{ P.busy(like,false); }
+  };
+  $("#share-btn").onclick=()=>{ const u=location.href; (navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(u):Promise.reject()).then(()=>P.toast(t("Link copied")),()=>prompt(t("Copy this link:"),u)); };
+  $("#print-btn").onclick=()=>window.print();
+  const del=$("#del-btn");
+  if(del) del.onclick=()=>P.confirmDo(t("Delete this poem? This cannot be undone."), async()=>{ await api("DELETE","/poems/"+enc(id)); P.invalidate(); P.toast(t("Poem deleted")); location.hash="#/poems"; });
+  const feat=$("#feat-btn");
+  if(feat) feat.onclick=async()=>{ try{ const on=feat.dataset.on==="1"; await api("PUT","/admin/poems/"+enc(id),{featured:on}); P.invalidate(); P.route({keepScroll:true}); }catch(e){ P.toast(e.message); } };
+  P.bindComments(`/poems/${enc(id)}/comments`);
+};
+
+/* ---------- poets ---------- */
+pages.poets = async (params) => {
+  const type=params.get("type")||"all";
+  const r=await api("GET","/poets?type="+enc(type));
+  const tab=(k,l)=>`<a href="#/poets${k==="all"?"":"?type="+k}" class="${type===k?"active":""}">${l}</a>`;
+  return `<h1>${t("Poets")}</h1><p class="muted">${t("Discover classic poets and the members writing today.")}</p>
+  <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}${tab("famous",t("Classic Poets"))}</div>
+  <div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("No poets yet.")}</p>`}</div>`;
+};
+pages.poet = async (params, id, rel) => {
+  if(id==="me"&&!P.ME) return P.needLogin("/poet/me");
+  const slug = id==="me" ? P.ME.id : id;
+  if(rel==="followers"||rel==="following"){
+    const r=await api("GET",`/poets/${enc(slug)}/${rel}`);
+    return `<div class="breadcrumb"><a href="#/poet/${esc(r.poet.id)}">${esc(r.poet.name)}</a></div>
+      <h1>${rel==="followers"?t("Followers"):t("Following")}</h1>
+      <div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("Nobody yet.")}</p>`}</div>`;
+  }
+  const [d, list, side] = await Promise.all([api("GET","/poets/"+enc(id)), api("GET","/poems?limit=60&poet="+enc(slug)), P.sidebar()]);
+  const poet=d.poet;
+  return `<div class="grid"><div>
+    <div class="card profile-head">${P.avatar(poet.name,"avatar-lg")}<div style="flex:1;min-width:220px">
+      <h1 style="margin:0">${esc(poet.name)} ${P.premiumBadge(poet.premium)}${P.roleBadge(poet.role)}${P.sampleBadge(poet.sample)}</h1>
+      <div class="muted small">${poet.famous?esc(poet.years):t("Member since {date}",{date:P.fmtDate(poet.joined)})}${poet.country?" · "+esc(poet.country):""}</div>
+      ${poet.banned?`<p class="notice">${t("This account is suspended.")}</p>`:""}
+      ${poet.sample?`<p class="notice">${t("This is a sample account created by the POETIO team to show how the site works. It is not a real member.")}</p>`:""}
+      <p>${esc(L(poet,"bio"))}</p>
+      <div class="meta"><span><b>${poet.poems}</b> ${t("poems")}</span><span><b>${poet.likes}</b> ${t("likes")}</span>
+        ${poet.famous?"":`<a href="#/poet/${esc(poet.id)}/followers"><b id="fol-n">${poet.followers}</b> ${t("followers")}</a><a href="#/poet/${esc(poet.id)}/following"><b>${poet.followingCount}</b> ${t("following")}</a>`}
+        ${poet.me?`<a class="btn btn-sm" href="#/write">✍ ${t("New poem")}</a><a class="btn btn-sm btn-ghost" href="#/account">${t("Edit profile")}</a>`:poet.famous?"":`<button class="btn-sm ${poet.following?"btn-ghost":""}" id="follow-btn">${poet.following?"✓ "+t("Following"):"+ "+t("Follow")}</button>`}
+        ${P.ME&&!poet.me&&!poet.famous?`<button class="linkish report-btn" data-kind="user" data-target="${esc(poet.id)}">⚑ ${t("Report")}</button>`:""}</div>
+    </div></div>
+    ${poet.books.length||poet.me?`<div class="section-head" style="margin-top:22px"><h2>${t("Books")}</h2>${poet.me?`<a href="#/books/new">+ ${t("New book")}</a>`:""}</div>
+      <div class="cards">${poet.books.map(b=>`<a class="book-tile" href="#/book/${esc(b.id)}" style="--h:${P.hue(b.title)}"><span>${esc(L(b,"title"))}</span></a>`).join("")||`<p class="muted">${t("No books yet.")}</p>`}</div>`:""}
+    <div class="section-head" style="margin-top:22px"><h2>${poet.me?t("My Poems"):t("Poems by {name}",{name:poet.name})}</h2>${poet.me&&P.ME.premium?`<a href="#/stats">📊 ${t("Statistics")}</a>`:""}</div>
+    ${list.items.length?`<div class="cards">${list.items.map(p=>P.poemCard(p)).join("")}</div>`:`<div class="empty card">${t("No poems yet.")} ${poet.me?`<a href="#/write">${t("Write your first poem")}</a>`:""}</div>`}
+  </div>${side}</div>`;
+};
+pages.poet.after = (params,id) => {
+  P.bindReports();
+  const b=$("#follow-btn");
+  if(b) b.onclick=async()=>{
+    if(!P.ME){ location.hash=P.loginLink("/poet/"+id); return; }
+    P.busy(b,true);
+    try{ const r=await api("POST",`/poets/${enc(id)}/follow`); b.textContent=r.following?"✓ "+t("Following"):"+ "+t("Follow"); b.classList.toggle("btn-ghost",r.following); $("#fol-n").textContent=r.followers; }
+    catch(e){ P.toast(e.message); } finally{ P.busy(b,false); }
+  };
+};
+
+/* ---------- write / edit ---------- */
+pages.write = async (params) => {
+  if(!P.ME) return P.needLogin("/write"+(params.toString()?"?"+params:""));
+  let edit=null, contest=null, challenge=null;
+  if(params.get("edit")){ const d=await api("GET","/poems/"+enc(params.get("edit"))); if(!d.poem.mine) return `<div class="empty">${t("You can only edit your own poems.")}</div>`; edit=d.poem; }
+  if(params.get("contest")){ try{ contest=await api("GET","/contests/"+enc(params.get("contest"))); }catch(e){} }
+  if(params.get("challenge")){ try{ challenge=await api("GET","/challenges/"+enc(params.get("challenge"))); }catch(e){} }
+  const cf = contest && !/any form/i.test(contest.forms) ? contest.forms.split(",")[0].trim() : null;
+  const pf = edit?edit.form:(params.get("form")||cf||"Free Verse");
+  const pl = edit?edit.lang:P.lang;
+  const draft = !edit && sessionStorage.getItem("poetio_draft");
+  if(draft) sessionStorage.removeItem("poetio_draft");
+  let note="";
+  if(contest) note = contest.status==="open"&&!contest.myEntry
+    ? t("This poem will be entered in {title} (max {n} lines, {forms}).",{title:L(contest,"title"),n:contest.maxLines,forms:P.formsLabel(contest.forms)})
+    : t("{title}: you already entered or entries are closed. The poem will be published but not entered.",{title:L(contest,"title")});
+  if(challenge) note = challenge.status==="open"&&!challenge.myEntry
+    ? t("This poem answers the weekly challenge “{title}”: {prompt}",{title:L(challenge,"title"),prompt:L(challenge,"prompt")})
+    : t("{title}: you already answered or the challenge is closed. The poem will be published but not entered.",{title:L(challenge,"title")});
+  return `<div class="grid"><div>
+    <h1>${edit?t("Edit Poem"):t("Write a Poem")}</h1>
+    ${note?`<p class="notice">${note}</p>`:""}
+    <form id="write-form" class="card">
+      <label for="w-title">${t("Title")}</label><input id="w-title" maxlength="120" required value="${esc(edit?edit.title:"")}">
+      <label for="w-body">${t("Poem")}</label><textarea id="w-body" required maxlength="10000" placeholder="${esc(t("Start writing… line breaks are kept exactly as you type them."))}">${esc(edit?edit.body:(draft||""))}</textarea>
+      <div class="small muted" id="w-count"></div>
+      <div class="form-grid3">
+        <div><label for="w-cat">${t("Category")}</label><select id="w-cat">${PN.categories.map(c=>`<option value="${esc(c)}" ${edit&&edit.category===c?"selected":""}>${esc(P.catName(c))}</option>`).join("")}</select></div>
+        <div><label for="w-form">${t("Form")}</label><select id="w-form">${PN.forms.map(f=>`<option value="${esc(f.name)}" ${f.name===pf?"selected":""}>${esc(L(f,"name"))}</option>`).join("")}</select></div>
+        <div><label for="w-lang">${t("Language of the poem")}</label><select id="w-lang">${PN.langs.map(l=>`<option value="${l}" ${l===pl?"selected":""}>${esc(P.langName(l))}</option>`).join("")}</select></div>
+      </div>
+      <p style="margin-top:18px"><button id="w-submit">${edit?t("Save Changes"):t("Publish Poem")}</button> <a href="${edit?"#/poem/"+esc(edit.id):"#/poet/me"}" class="btn btn-ghost">${t("Cancel")}</a></p>
+    </form>
+  </div><aside class="side stack"><div class="card" id="form-help"></div>
+    <div class="card"><h3>${t("Tips")}</h3><ul class="small"><li>${t("Read it aloud before you publish.")}</li><li>${t("Cut every word that isn't working.")}</li><li>${t("End on an image, not an explanation.")}</li><li>${t("Give it a title that opens a door.")}</li></ul>
+    <p class="small"><a href="#/tools/syllables">${t("Syllable counter")}</a> · <a href="#/tools/rhymes">${t("Rhyme finder")}</a></p></div></aside></div>`;
+};
+pages.write.after = (params) => {
+  const form=$("#write-form"); if(!form) return;
+  const body=$("#w-body"), cnt=$("#w-count"), fsel=$("#w-form");
+  const upd=()=>{ const v=body.value; const lines=v.split("\n").filter(l=>l.trim()).length, words=(v.match(/\S+/g)||[]).length; cnt.textContent=`${tn(lines,"{n} line","{n} lines")} · ${tn(words,"{n} word","{n} words")}`; };
+  const help=()=>{ const f=PN.forms.find(x=>x.name===fsel.value); $("#form-help").innerHTML=f?`<h3>${esc(L(f,"name"))}</h3><div class="small muted">${esc(L(f,"lines"))}</div><p class="small">${esc(L(f,"def"))}</p>`:""; };
+  body.addEventListener("input",upd); fsel.addEventListener("change",help); upd(); help();
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const data={title:$("#w-title").value, body:body.value, category:$("#w-cat").value, form:fsel.value, lang:$("#w-lang").value};
+    const btn=$("#w-submit"); P.busy(btn,true);
+    try{
+      const editId=params.get("edit"); let r;
+      if(editId){ r=await api("PUT","/poems/"+enc(editId),data); P.toast(t("Poem updated")); }
+      else{
+        if(params.get("contest")) data.contest=params.get("contest");
+        if(params.get("challenge")) data.challenge=params.get("challenge");
+        r=await api("POST","/poems",data);
+        P.toast(r.entered ? t("Poem published and entered!") : r.entryError ? P.tText("Published — but not entered: {reason}",{reason:P.tText(r.entryKey||r.entryError, r.entryParams)}) : t("Poem published!"));
+      }
+      P.invalidate(); location.hash="#/poem/"+r.id;
+    }catch(err){ P.toast(err.message); P.busy(btn,false); }
+  };
+};
+
+/* ---------- sign in / join / account ---------- */
+pages.join = (params) => {
+  if(P.ME){ location.hash="#/account"; return null; }
+  const mode=params.get("mode")==="register"?"register":"login";
+  const next=params.get("next")||"";
+  const tab=(k,l)=>`<a href="#/join?mode=${k}${next?"&next="+enc(next):""}" class="${mode===k?"active":""}">${l}</a>`;
+  return `<div class="narrow"><div class="card">
+    <div class="tabs">${tab("login",t("Sign In"))}${tab("register",t("Join Free"))}</div>
+    ${mode==="login"?`
+    <h1>${t("Welcome back")}</h1>
+    <form id="auth-form">
+      <label for="a-user">${t("Username")}</label><input id="a-user" autocomplete="username" required maxlength="24">
+      <label for="a-pass">${t("Password")}</label><input id="a-pass" type="password" autocomplete="current-password" required>
+      <p style="margin-top:16px"><button>${t("Sign In")}</button></p>
+    </form>
+    <p class="small muted">${t("New here?")} <a href="#/join?mode=register${next?"&next="+enc(next):""}">${t("Create a free account")}</a>.</p>`:`
+    <h1>${t("Join POETIO")}</h1>
+    <p class="muted">${t("Share your poems, comment, follow poets and enter contests.")}</p>
+    <form id="auth-form">
+      <label for="a-user">${t("Username")} <span class="muted small">(${t("3–24 letters, numbers or _ — used to sign in and in your profile link")})</span></label><input id="a-user" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}">
+      <label for="a-name">${t("Pen name")} <span class="muted small">(${t("shown on your poems")})</span></label><input id="a-name" required minlength="2" maxlength="40">
+      <label for="a-pass">${t("Password")} <span class="muted small">(${t("at least 8 characters")})</span></label><input id="a-pass" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <label for="a-country">${t("Country (optional)")}</label><input id="a-country" maxlength="40">
+      <label for="a-bio">${t("Short bio (optional)")}</label><textarea id="a-bio" class="short" maxlength="300"></textarea>
+      <div class="hp" aria-hidden="true"><label for="a-web">Website</label><input id="a-web" tabindex="-1" autocomplete="off"></div>
+      <label class="inline check"><input type="checkbox" id="a-accept" required> <span>${t("I am at least 16 and I accept {terms} and {privacy}.",{terms:P.html(`<a href="#/terms" target="_blank">${t("the Terms of Use")}</a>`),privacy:P.html(`<a href="#/privacy" target="_blank">${t("the Privacy Policy")}</a>`)})}</span></label>
+      <p style="margin-top:16px"><button>${t("Create Account")}</button></p>
+    </form>`}
+  </div></div>`;
+};
+pages.join.after = (params) => {
+  const f=$("#auth-form"); if(!f) return;
+  const register=params.get("mode")==="register", next=params.get("next")||"/poet/me";
+  const shownAt=Date.now();   // anti-spam: the server refuses sign-ups filled in under 3 seconds
+  f.onsubmit=async e=>{
+    e.preventDefault(); const btn=$("button",f); P.busy(btn,true);
+    try{
+      const r = register
+        ? await api("POST","/register",{username:$("#a-user").value.trim(),name:$("#a-name").value,password:$("#a-pass").value,country:$("#a-country").value,bio:$("#a-bio").value,accept:$("#a-accept").checked,website:$("#a-web").value,elapsed:Date.now()-shownAt})
+        : await api("POST","/login",{username:$("#a-user").value.trim(),password:$("#a-pass").value});
+      P.ME=r.user; P.renderUser(); P.invalidate(); P.toast(P.tText(register?"Welcome, {name}!":"Welcome back, {name}!",{name:P.ME.name}));
+      location.hash="#"+(next.startsWith("/")?next:"/poet/me");
+    }catch(err){ P.toast(err.message); P.busy(btn,false); }
+  };
+};
+pages.account = () => {
+  if(!P.ME) return P.needLogin("/account");
+  const me=P.ME;
+  return `<div class="narrow stack">
+  <div class="card"><h1>${t("Your Profile")}</h1><p class="muted small">${t("Signed in as {user}",{user:me.username})} ${P.premiumBadge(me.premium)}${P.roleBadge(me.role)} · <a href="#/poet/me">${t("View my page")}</a></p>
+    <form id="prof-form">
+      <label for="p-name">${t("Pen name")}</label><input id="p-name" required minlength="2" maxlength="40" value="${esc(me.name)}">
+      <label for="p-country">${t("Country")}</label><input id="p-country" maxlength="40" value="${esc(me.country)}">
+      <label for="p-bio">${t("Short bio")}</label><textarea id="p-bio" class="short" maxlength="300">${esc(me.bio)}</textarea>
+      <p style="margin-top:16px"><button>${t("Save Profile")}</button></p>
+    </form></div>
+  <div class="card"><h2>${t("Premium")}</h2>${me.premium?`<p>★ ${t("Your account is Premium.")} <a href="#/stats">${t("See your statistics")}</a></p>`:`<p class="muted">${t("Unlimited books, statistics and advanced tools.")} <a href="#/premium">${t("Learn more")}</a></p>`}</div>
+  <div class="card"><h2>${t("Change password")}</h2>
+    <form id="pw-form">
+      <label for="pw-cur">${t("Current password")}</label><input id="pw-cur" type="password" autocomplete="current-password" required>
+      <label for="pw-new">${t("New password")}</label><input id="pw-new" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <p style="margin-top:16px"><button>${t("Change Password")}</button></p>
+    </form></div>
+  <div class="card"><h2>${t("Your data")}</h2><p class="small muted">${t("Download a copy of everything POETIO keeps about you, or delete your account and everything you published.")} <a href="#/privacy">${t("Privacy Policy")}</a></p>
+    <p><button class="btn-ghost" id="export-btn">⬇ ${t("Download my data")}</button></p>
+    <form id="del-form"><label for="del-pw">${t("Delete my account — type your password to confirm")}</label><input id="del-pw" type="password" autocomplete="current-password" required>
+      <p style="margin-top:12px"><button class="btn-danger">${t("Delete my account")}</button></p></form></div>
+  <div class="card"><button class="btn-ghost" id="signout">${t("Sign out")}</button></div></div>`;
+};
+pages.account.after = () => {
+  const pf=$("#prof-form"); if(!pf) return;
+  pf.onsubmit=async e=>{ e.preventDefault(); const b=$("button",pf); P.busy(b,true);
+    try{ const r=await api("PUT","/me",{name:$("#p-name").value,country:$("#p-country").value,bio:$("#p-bio").value}); P.ME=r.user; P.renderUser(); P.invalidate(); P.toast(t("Profile saved")); }
+    catch(err){ P.toast(err.message); } finally{ P.busy(b,false); } };
+  const pw=$("#pw-form");
+  pw.onsubmit=async e=>{ e.preventDefault(); const b=$("button",pw); P.busy(b,true);
+    try{ await api("PUT","/me/password",{current:$("#pw-cur").value,password:$("#pw-new").value}); pw.reset(); P.toast(t("Password changed")); }
+    catch(err){ P.toast(err.message); } finally{ P.busy(b,false); } };
+  $("#signout").onclick=async()=>{ try{ await api("POST","/logout"); }catch(e){} P.ME=null; P.renderUser(); P.invalidate(); location.hash="#/"; };
+  $("#export-btn").onclick=async e=>{ const b=e.currentTarget; P.busy(b,true);
+    try{ const data=await api("GET","/me/export"); const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+      const a=document.createElement("a"); a.href=url; a.download=`poetio-${P.ME.id}-${P.today()}.json`; document.body.appendChild(a); a.click(); a.parentNode.removeChild(a); setTimeout(()=>URL.revokeObjectURL(url),5000); }
+    catch(err){ P.toast(err.message); } finally{ P.busy(b,false); } };
+  const df=$("#del-form");
+  df.onsubmit=async e=>{ e.preventDefault();
+    if(!confirm(P.tText("Delete your account for good? Your poems, comments, forum posts and books will be deleted too. This cannot be undone."))) return;
+    const b=$("button",df); P.busy(b,true);
+    try{ await api("DELETE","/me",{password:$("#del-pw").value}); P.ME=null; P.renderUser(); P.invalidate(); P.toast(P.tText("Your account has been deleted.")); location.hash="#/"; }
+    catch(err){ P.toast(err.message); P.busy(b,false); } };
+};
+
+/* ---------- search ---------- */
+pages.search = async (params) => {
+  const q=(params.get("q")||"").trim();
+  const inp=$("#search-input"); if(inp) inp.value=q;
+  if(!q) return `<h1>${t("Search")}</h1><p class="muted">${t("Type something in the search box above.")}</p>`;
+  const r=await api("GET","/search?q="+enc(q)), ql=q.toLowerCase();
+  const forms=PN.forms.filter(f=>[f.name,f.name_ro,f.def,f.def_ro].join(" ").toLowerCase().includes(ql));
+  const sec=(title,n,html)=>n?`<h2 class="mt">${title} (${n})</h2>${html}`:"";
+  return `<h1>${t("Results for “{q}”",{q})}</h1>
+    ${sec(t("Poets"),r.poets.length,`<div class="cards">${r.poets.map(P.poetCard).join("")}</div>`)}
+    ${sec(t("Books"),r.books.length,`<div class="card">${r.books.map(b=>`<div class="list-row"><div class="grow"><a class="title" href="#/book/${esc(b.id)}">${esc(L(b,"title"))}</a><div class="small muted">${esc(b.author_name)}</div></div></div>`).join("")}</div>`)}
+    ${sec(t("Forum"),r.threads.length,`<div class="card">${r.threads.map(th=>`<div class="list-row"><a class="title" href="#/thread/${th.id}">${esc(th.title)}</a></div>`).join("")}</div>`)}
+    ${sec(t("Blog"),r.posts.length,`<div class="card">${r.posts.map(po=>`<div class="list-row"><a class="title" href="#/post/${esc(po.id)}">${esc(L(po,"title"))}</a></div>`).join("")}</div>`)}
+    ${sec(t("Poetic Forms"),forms.length,`<div class="pill-row">${forms.map(f=>`<a class="tag" href="#/form/${f.id}">${esc(L(f,"name"))}</a>`).join("")}</div>`)}
+    <h2 class="mt">${t("Poems")} (${r.poems.length})</h2>${r.poems.length?`<div class="cards">${r.poems.map(p=>P.poemCard(p)).join("")}</div>`:`<p class="muted">${t("No poems found.")}</p>`}`;
+};
+
+/* ---------- forms & quotes ---------- */
+pages.forms = () => `<div class="breadcrumb"><a href="#/tools">${t("Tools & Games")}</a></div><h1>${t("Poetic Forms")}</h1><p class="muted">${t("Definitions and examples of the most popular poetry forms. Pick one and try it today.")}</p>
+  <div class="cards">${PN.forms.map(f=>`<div class="card"><h3><a href="#/form/${f.id}">${esc(L(f,"name"))}</a></h3><div class="small muted">${esc(L(f,"lines"))}</div><p class="small">${esc(L(f,"def").slice(0,140))}…</p></div>`).join("")}</div>`;
+pages.form = async (params, id) => {
+  const f=PN.forms.find(x=>x.id===id); if(!f) return P.notFound();
+  const [list, side] = await Promise.all([api("GET","/poems?limit=24&sort=liked&form="+enc(f.name)), P.sidebar()]);
+  return `<div class="grid"><div>
+    <div class="breadcrumb"><a href="#/forms">${t("Poetic Forms")}</a> › ${esc(L(f,"name"))}</div>
+    <div class="card"><h1>${esc(L(f,"name"))}</h1><div class="muted small">${esc(L(f,"lines"))}</div><p>${esc(L(f,"def"))}</p><h3>${t("Example")}</h3><div class="form-example">${esc(L(f,"example"))}</div>
+    <p style="margin-top:16px"><a class="btn" href="#/write?form=${enc(f.name)}">${t("Write a {form}",{form:L(f,"name")})}</a></p></div>
+    <div class="section-head mt"><h2>${t("{form} Poems",{form:L(f,"name")})}</h2>${list.total>list.items.length?`<a href="#/poems?form=${enc(f.name)}">${t("See all")}</a>`:""}</div>
+    ${list.items.length?`<div class="cards">${list.items.map(p=>P.poemCard(p)).join("")}</div>`:`<div class="empty card">${t("No poems in this form yet.")}</div>`}
+  </div>${side}</div>`;
+};
+pages.quotes = (params) => {
+  const tp=params.get("topic")||"";
+  const topics=[...new Set(PN.quotes.map(q=>q.topic))];
+  const list=PN.quotes.filter(q=>!tp||q.topic===tp);
+  return `<div class="breadcrumb"><a href="#/tools">${t("Tools & Games")}</a></div><h1>${t("Poetry Quotes")}</h1><p class="muted">${t("Words about words: what poets have said about poetry, love, life and time.")}</p>
+  <div class="tabs"><a href="#/quotes" class="${tp?"":"active"}">${t("All")}</a>${topics.map(x=>`<a href="#/quotes?topic=${enc(x)}" class="${x===tp?"active":""}">${esc(t(x))}</a>`).join("")}</div>
+  <div class="cards">${list.map(q=>`<div class="card"><blockquote>“${esc(L(q,"text"))}”<footer>— ${esc(q.by)}, <i>${esc(q.src)}</i></footer></blockquote></div>`).join("")}</div>
+  ${P.lang==="ro"?`<p class="small muted mt">${t("Quotes translated into Romanian by the POETIO team.")}</p>`:""}`;
+};
+
+pages.about = () => `<div class="narrow-wide"><h1>${t("About POETIO")}</h1>
+  <p>${t("POETIO is an international home for poets and poetry readers. Members publish poems in any language, comment on each other's work, follow the poets they love and take part in contests and weekly challenges.")}</p>
+  <p>${t("Alongside new writing you'll find classic poems in the public domain, a library of members' books and editors' anthologies, a forum, a blog and tools and games for poets.")}</p>
+  <p>${t("The interface is available in Romanian and English. Poems posted by members remain the property of their authors.")}</p>
+  ${P.ME?"":`<p><a class="btn" href="#/join?mode=register">${t("Join Free")}</a></p>`}</div>`;
+})();

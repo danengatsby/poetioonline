@@ -1,0 +1,554 @@
+{
+ "categories": [
+  "Love",
+  "Nature",
+  "Life",
+  "Death",
+  "Hope",
+  "Friendship",
+  "Loss",
+  "Seasons",
+  "Family",
+  "Inspirational",
+  "Night",
+  "City",
+  "Humor",
+  "Time"
+ ],
+ "forms": [
+  "Sonnet",
+  "Haiku",
+  "Free Verse",
+  "Limerick",
+  "Villanelle",
+  "Acrostic",
+  "Cinquain",
+  "Tanka",
+  "Ghazal",
+  "Ode",
+  "Elegy",
+  "Ballad",
+  "Couplet",
+  "Rhyme",
+  "Senryu"
+ ],
+ "poets": [
+  {
+   "id": "emily-dickinson",
+   "name": "Emily Dickinson",
+   "famous": true,
+   "years": "1830 – 1886",
+   "country": "United States",
+   "bio": "Emily Dickinson lived most of her life in Amherst, Massachusetts, and wrote nearly 1,800 poems, few of which were published in her lifetime. Her short lines, slant rhyme and famous dashes made her one of the most original voices in American poetry."
+  },
+  {
+   "id": "robert-frost",
+   "name": "Robert Frost",
+   "famous": true,
+   "years": "1874 – 1963",
+   "country": "United States",
+   "bio": "Robert Frost drew on rural New England life to explore large questions in plain speech. He won four Pulitzer Prizes and remains one of the most quoted American poets."
+  },
+  {
+   "id": "william-shakespeare",
+   "name": "William Shakespeare",
+   "famous": true,
+   "years": "1564 – 1616",
+   "country": "England",
+   "bio": "Playwright and poet, Shakespeare published 154 sonnets in 1609. They explore love, beauty, time and mortality and set the pattern for the English (Shakespearean) sonnet."
+  },
+  {
+   "id": "william-blake",
+   "name": "William Blake",
+   "famous": true,
+   "years": "1757 – 1827",
+   "country": "England",
+   "bio": "Poet, painter and printmaker, Blake engraved and illuminated his own books, including Songs of Innocence and of Experience, with its paired poems of childhood vision and adult understanding."
+  },
+  {
+   "id": "john-keats",
+   "name": "John Keats",
+   "famous": true,
+   "years": "1795 – 1821",
+   "country": "England",
+   "bio": "A central figure of English Romanticism, Keats wrote his great odes and sonnets in a few short years before dying of tuberculosis at twenty-five."
+  },
+  {
+   "id": "christina-rossetti",
+   "name": "Christina Rossetti",
+   "famous": true,
+   "years": "1830 – 1894",
+   "country": "England",
+   "bio": "Christina Rossetti wrote lyric and devotional poetry, children's verse and the long narrative poem Goblin Market. Her work is known for its musical precision."
+  },
+  {
+   "id": "william-wordsworth",
+   "name": "William Wordsworth",
+   "famous": true,
+   "years": "1770 – 1850",
+   "country": "England",
+   "bio": "With Coleridge, Wordsworth published Lyrical Ballads (1798), helping launch the Romantic movement. He wrote of nature, memory and the inner life in everyday language."
+  },
+  {
+   "id": "sara-teasdale",
+   "name": "Sara Teasdale",
+   "famous": true,
+   "years": "1884 – 1933",
+   "country": "United States",
+   "bio": "Sara Teasdale wrote clear, musical lyrics and won the first Pulitzer Prize for poetry (then the Columbia Poetry Prize) in 1918 for Love Songs."
+  },
+  {
+   "id": "wb-yeats",
+   "name": "W. B. Yeats",
+   "famous": true,
+   "years": "1865 – 1939",
+   "country": "Ireland",
+   "bio": "Irish poet and dramatist, Yeats moved from the dreamy lyrics of his youth to the hard, visionary poems of his later years. He received the Nobel Prize in Literature in 1923."
+  },
+  {
+   "id": "mara-ellison",
+   "name": "Mara Ellison",
+   "famous": false,
+   "joined": "2023-03-14",
+   "country": "Canada",
+   "bio": "Teacher by day, night-owl poet by night. I write about small towns, weather and the people who stay."
+  },
+  {
+   "id": "tobias-reed",
+   "name": "Tobias Reed",
+   "famous": false,
+   "joined": "2022-09-02",
+   "country": "United Kingdom",
+   "bio": "Retired sailor. Most of my poems smell faintly of salt. Fond of sonnets and stubborn rhymes."
+  },
+  {
+   "id": "ana-ilie",
+   "name": "Ana Ilie",
+   "famous": false,
+   "joined": "2024-01-20",
+   "country": "Romania",
+   "bio": "Poet and translator from Cluj. I write haiku in the mornings and free verse when it rains."
+  },
+  {
+   "id": "jonah-park",
+   "name": "Jonah Park",
+   "famous": false,
+   "joined": "2024-06-11",
+   "country": "United States",
+   "bio": "Student, city walker, collector of overheard sentences. Trying to write one true line a day."
+  },
+  {
+   "id": "leila-haddad",
+   "name": "Leila Haddad",
+   "famous": false,
+   "joined": "2021-11-30",
+   "country": "Lebanon",
+   "bio": "Ghazals, lullabies and letters to my grandmother. Poetry is how I keep the house standing."
+  },
+  {
+   "id": "sam-okafor",
+   "name": "Sam Okafor",
+   "famous": false,
+   "joined": "2025-02-08",
+   "country": "Nigeria",
+   "bio": "Engineer who rhymes. Limericks are my coffee break."
+  }
+ ],
+ "poems": [
+  {
+   "id": "hope-is-the-thing-with-feathers",
+   "title": "\"Hope\" is the thing with feathers",
+   "poet": "emily-dickinson",
+   "category": "Hope",
+   "form": "Ballad",
+   "date": "1891-01-01",
+   "likes": 2841,
+   "views": 51230,
+   "body": "\"Hope\" is the thing with feathers -\nThat perches in the soul -\nAnd sings the tune without the words -\nAnd never stops - at all -\n\nAnd sweetest - in the Gale - is heard -\nAnd sore must be the storm -\nThat could abash the little Bird\nThat kept so many warm -\n\nI've heard it in the chillest land -\nAnd on the strangest Sea -\nYet - never - in Extremity,\nIt asked a crumb - of me."
+  },
+  {
+   "id": "because-i-could-not-stop-for-death",
+   "title": "Because I could not stop for Death",
+   "poet": "emily-dickinson",
+   "category": "Death",
+   "form": "Ballad",
+   "date": "1890-01-01",
+   "likes": 2210,
+   "views": 40112,
+   "body": "Because I could not stop for Death –\nHe kindly stopped for me –\nThe Carriage held but just Ourselves –\nAnd Immortality.\n\nWe slowly drove – He knew no haste\nAnd I had put away\nMy labor and my leisure too,\nFor His Civility –\n\nWe passed the School, where Children strove\nAt Recess – in the Ring –\nWe passed the Fields of Gazing Grain –\nWe passed the Setting Sun –\n\nOr rather – He passed Us –\nThe Dews drew quivering and Chill –\nFor only Gossamer, my Gown –\nMy Tippet – only Tulle –\n\nWe paused before a House that seemed\nA Swelling of the Ground –\nThe Roof was scarcely visible –\nThe Cornice – in the Ground –\n\nSince then – 'tis Centuries – and yet\nFeels shorter than the Day\nI first surmised the Horses' Heads\nWere toward Eternity –"
+  },
+  {
+   "id": "the-road-not-taken",
+   "title": "The Road Not Taken",
+   "poet": "robert-frost",
+   "category": "Life",
+   "form": "Rhyme",
+   "date": "1916-01-01",
+   "likes": 3920,
+   "views": 88410,
+   "body": "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;\n\nThen took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,\n\nAnd both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.\n\nI shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference."
+  },
+  {
+   "id": "nothing-gold-can-stay",
+   "title": "Nothing Gold Can Stay",
+   "poet": "robert-frost",
+   "category": "Nature",
+   "form": "Couplet",
+   "date": "1923-01-01",
+   "likes": 2105,
+   "views": 35022,
+   "body": "Nature's first green is gold,\nHer hardest hue to hold.\nHer early leaf's a flower;\nBut only so an hour.\nThen leaf subsides to leaf.\nSo Eden sank to grief,\nSo dawn goes down to day.\nNothing gold can stay."
+  },
+  {
+   "id": "sonnet-18",
+   "title": "Sonnet 18: Shall I compare thee to a summer's day?",
+   "poet": "william-shakespeare",
+   "category": "Love",
+   "form": "Sonnet",
+   "date": "1609-01-01",
+   "likes": 3510,
+   "views": 76200,
+   "body": "Shall I compare thee to a summer's day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer's lease hath all too short a date;\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm'd;\nAnd every fair from fair sometime declines,\nBy chance or nature's changing course untrimm'd;\nBut thy eternal summer shall not fade,\nNor lose possession of that fair thou ow'st;\nNor shall death brag thou wander'st in his shade,\nWhen in eternal lines to time thou grow'st:\n   So long as men can breathe or eyes can see,\n   So long lives this, and this gives life to thee."
+  },
+  {
+   "id": "the-tyger",
+   "title": "The Tyger",
+   "poet": "william-blake",
+   "category": "Nature",
+   "form": "Rhyme",
+   "date": "1794-01-01",
+   "likes": 2398,
+   "views": 47811,
+   "body": "Tyger Tyger, burning bright,\nIn the forests of the night;\nWhat immortal hand or eye,\nCould frame thy fearful symmetry?\n\nIn what distant deeps or skies.\nBurnt the fire of thine eyes?\nOn what wings dare he aspire?\nWhat the hand, dare seize the fire?\n\nAnd what shoulder, & what art,\nCould twist the sinews of thy heart?\nAnd when thy heart began to beat,\nWhat dread hand? & what dread feet?\n\nWhat the hammer? what the chain,\nIn what furnace was thy brain?\nWhat the anvil? what dread grasp,\nDare its deadly terrors clasp!\n\nWhen the stars threw down their spears\nAnd water'd heaven with their tears:\nDid he smile his work to see?\nDid he who made the Lamb make thee?\n\nTyger Tyger burning bright,\nIn the forests of the night:\nWhat immortal hand or eye,\nDare frame thy fearful symmetry?"
+  },
+  {
+   "id": "when-i-have-fears",
+   "title": "When I have fears that I may cease to be",
+   "poet": "john-keats",
+   "category": "Death",
+   "form": "Sonnet",
+   "date": "1848-01-01",
+   "likes": 1480,
+   "views": 22340,
+   "body": "When I have fears that I may cease to be\nBefore my pen has gleaned my teeming brain,\nBefore high-pilèd books, in charactery,\nHold like rich garners the full ripened grain;\nWhen I behold, upon the night's starred face,\nHuge cloudy symbols of a high romance,\nAnd think that I may never live to trace\nTheir shadows with the magic hand of chance;\nAnd when I feel, fair creature of an hour,\nThat I shall never look upon thee more,\nNever have relish in the faery power\nOf unreflecting love—then on the shore\nOf the wide world I stand alone, and think\nTill love and fame to nothingness do sink."
+  },
+  {
+   "id": "remember",
+   "title": "Remember",
+   "poet": "christina-rossetti",
+   "category": "Loss",
+   "form": "Sonnet",
+   "date": "1862-01-01",
+   "likes": 1890,
+   "views": 30110,
+   "body": "Remember me when I am gone away,\nGone far away into the silent land;\nWhen you can no more hold me by the hand,\nNor I half turn to go yet turning stay.\nRemember me when no more day by day\nYou tell me of our future that you plann'd:\nOnly remember me; you understand\nIt will be late to counsel then or pray.\nYet if you should forget me for a while\nAnd afterwards remember, do not grieve:\nFor if the darkness and corruption leave\nA vestige of the thoughts that once I had,\nBetter by far you should forget and smile\nThan that you should remember and be sad."
+  },
+  {
+   "id": "i-wandered-lonely-as-a-cloud",
+   "title": "I Wandered Lonely as a Cloud",
+   "poet": "william-wordsworth",
+   "category": "Nature",
+   "form": "Rhyme",
+   "date": "1815-01-01",
+   "likes": 2650,
+   "views": 49980,
+   "body": "I wandered lonely as a cloud\nThat floats on high o'er vales and hills,\nWhen all at once I saw a crowd,\nA host, of golden daffodils;\nBeside the lake, beneath the trees,\nFluttering and dancing in the breeze.\n\nContinuous as the stars that shine\nAnd twinkle on the milky way,\nThey stretched in never-ending line\nAlong the margin of a bay:\nTen thousand saw I at a glance,\nTossing their heads in sprightly dance.\n\nThe waves beside them danced; but they\nOut-did the sparkling waves in glee:\nA poet could not but be gay,\nIn such a jocund company:\nI gazed—and gazed—but little thought\nWhat wealth the show to me had brought:\n\nFor oft, when on my couch I lie\nIn vacant or in pensive mood,\nThey flash upon that inward eye\nWhich is the bliss of solitude;\nAnd then my heart with pleasure fills,\nAnd dances with the daffodils."
+  },
+  {
+   "id": "there-will-come-soft-rains",
+   "title": "There Will Come Soft Rains",
+   "poet": "sara-teasdale",
+   "category": "Nature",
+   "form": "Couplet",
+   "date": "1918-01-01",
+   "likes": 1760,
+   "views": 28770,
+   "body": "There will come soft rains and the smell of the ground,\nAnd swallows circling with their shimmering sound;\n\nAnd frogs in the pools singing at night,\nAnd wild plum trees in tremulous white;\n\nRobins will wear their feathery fire,\nWhistling their whims on a low fence-wire;\n\nAnd not one will know of the war, not one\nWill care at last when it is done.\n\nNot one would mind, neither bird nor tree,\nIf mankind perished utterly;\n\nAnd Spring herself, when she woke at dawn\nWould scarcely know that we were gone."
+  },
+  {
+   "id": "when-you-are-old",
+   "title": "When You Are Old",
+   "poet": "wb-yeats",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "1893-01-01",
+   "likes": 1975,
+   "views": 33400,
+   "body": "When you are old and grey and full of sleep,\nAnd nodding by the fire, take down this book,\nAnd slowly read, and dream of the soft look\nYour eyes had once, and of their shadows deep;\n\nHow many loved your moments of glad grace,\nAnd loved your beauty with love false or true,\nBut one man loved the pilgrim soul in you,\nAnd loved the sorrows of your changing face;\n\nAnd bending down beside the glowing bars,\nMurmur, a little sadly, how Love fled\nAnd paced upon the mountains overhead\nAnd hid his face amid a crowd of stars."
+  },
+  {
+   "id": "first-snow-on-main-street",
+   "title": "First Snow on Main Street",
+   "poet": "mara-ellison",
+   "category": "Seasons",
+   "form": "Free Verse",
+   "date": "2026-12-04",
+   "likes": 48,
+   "views": 612,
+   "body": "The plows have not come yet.\nEverything is a rumor of itself:\nthe hardware store, the bench, the bicycle\nsomeone forgot to love in October.\n\nMrs. Alder sweeps her step\nthe way she has for forty winters,\nnot to clear it, I think,\nbut to say good morning to the cold.\n\nI walk the middle of the road\nbecause tonight I can.\nBehind me, my footprints\nfill slowly, like a held breath let go."
+  },
+  {
+   "id": "kitchen-light",
+   "title": "Kitchen Light",
+   "poet": "mara-ellison",
+   "category": "Family",
+   "form": "Free Verse",
+   "date": "2026-11-21",
+   "likes": 73,
+   "views": 980,
+   "body": "My father left the kitchen light on\nevery night of my childhood,\nin case, he said, anyone came home late.\n\nNo one ever did.\nOr—we all did, eventually,\nyears later, from far away,\n\nand found it still burning,\nthe small yellow promise\nof a man who did not know how to say it."
+  },
+  {
+   "id": "harbour-sonnet",
+   "title": "Harbour Sonnet",
+   "poet": "tobias-reed",
+   "category": "Life",
+   "form": "Sonnet",
+   "date": "2026-11-30",
+   "likes": 61,
+   "views": 745,
+   "body": "I knew the sea the way you know a face\nyou've quarrelled with and loved for thirty years;\neach mood of hers had its appointed place:\nthe grey for doubt, the green for unshed tears.\nNow ashore, I keep a window to the west\nand watch the trawlers labour out at dawn;\nmy hands still reach for ropes they once possessed,\nmy legs still brace for swells that long have gone.\nThey tell me rest is something that I've earned,\nas if a man could bank the tide and wait.\nBut every evening, when the light has turned,\nI walk down to the quay and lean on the gate,\n   and she, who never once asked where I'd been,\n   comes in, and in, and in, and in, and in."
+  },
+  {
+   "id": "compass",
+   "title": "Compass",
+   "poet": "tobias-reed",
+   "category": "Love",
+   "form": "Rhyme",
+   "date": "2026-10-17",
+   "likes": 39,
+   "views": 420,
+   "body": "Wherever I have sailed, the needle swung\nto one fixed point no chart has ever shown;\nI've heard the gulls in every foreign tongue\nand still they only ever cried your own."
+  },
+  {
+   "id": "morning-haiku-sequence",
+   "title": "Morning Haiku (Cluj)",
+   "poet": "ana-ilie",
+   "category": "Nature",
+   "form": "Haiku",
+   "date": "2026-12-05",
+   "likes": 57,
+   "views": 530,
+   "body": "church bell at seven—\nthe baker's cat stretches out\nalong warm windows\n\nfrost on the tram glass\na child writes her name in it\nthen breathes it away\n\nempty park bench\nthe pigeons are holding\na quiet meeting"
+  },
+  {
+   "id": "rain-in-a-language",
+   "title": "Rain in Another Language",
+   "poet": "ana-ilie",
+   "category": "Life",
+   "form": "Free Verse",
+   "date": "2026-11-12",
+   "likes": 66,
+   "views": 810,
+   "body": "In my grandmother's village\nthe rain had a name for each field.\nIt fell differently on the plum trees\nthan on the road to the church.\n\nI translate it now into a city\nwhere rain is only weather,\nwhere nobody looks up\nto see which field it is visiting.\n\nStill, some nights,\nit taps the window in the old dialect\nand I answer, without thinking,\nda, da, I'm here, come in."
+  },
+  {
+   "id": "crosswalk",
+   "title": "Crosswalk",
+   "poet": "jonah-park",
+   "category": "City",
+   "form": "Free Verse",
+   "date": "2026-12-02",
+   "likes": 34,
+   "views": 390,
+   "body": "Forty strangers wait for the little white man to light up.\nNobody speaks. Everybody hums a different song.\nWhen he appears, we move like a single animal\nthat has briefly agreed on a direction,\nthen scatter into forty separate afternoons."
+  },
+  {
+   "id": "night-shift",
+   "title": "Night Shift",
+   "poet": "jonah-park",
+   "category": "Night",
+   "form": "Cinquain",
+   "date": "2026-11-26",
+   "likes": 28,
+   "views": 301,
+   "body": "Neon\nhums its one note\nover the empty lot—\na janitor waltzes his mop\nalone."
+  },
+  {
+   "id": "ghazal-of-the-door",
+   "title": "Ghazal of the Open Door",
+   "poet": "leila-haddad",
+   "category": "Family",
+   "form": "Ghazal",
+   "date": "2026-11-28",
+   "likes": 82,
+   "views": 1104,
+   "body": "My grandmother kept bread on the table and an open door.\nWhoever was hungry knew the way in through the open door.\n\nThe war came and went like a rude guest, twice, three times;\nshe swept the glass away and propped again the open door.\n\nWe children slept in a row like folded laundry,\nthe cool night walking in on bare feet through the open door.\n\nNow I live where every lock has a lock of its own.\nI keep a chair beside mine, for her, by an open door.\n\nLeila, what is a home but a promise made to strangers?\nWrite it in salt and thyme above an open door."
+  },
+  {
+   "id": "lullaby-for-a-loud-world",
+   "title": "Lullaby for a Loud World",
+   "poet": "leila-haddad",
+   "category": "Hope",
+   "form": "Rhyme",
+   "date": "2026-10-29",
+   "likes": 55,
+   "views": 640,
+   "body": "Hush now, the sirens are only the city\nsinging too loudly because it can't sleep;\nhush now, the moon has come down out of pity\nto sit on the sill while the shadows grow deep.\n\nHush now, tomorrow is folded and waiting,\npressed like a dress on the back of the chair;\nhush now, the world is still busy creating\na morning with room enough in it to spare."
+  },
+  {
+   "id": "the-engineer",
+   "title": "The Engineer",
+   "poet": "sam-okafor",
+   "category": "Humor",
+   "form": "Limerick",
+   "date": "2026-12-03",
+   "likes": 44,
+   "views": 455,
+   "body": "An engineer living in Lagos\ndesigned a machine to make tacos;\nit folded with grace,\nput cheese on his face,\nand now he's renamed it \"the chaos.\""
+  },
+  {
+   "id": "hope-acrostic",
+   "title": "HOPE",
+   "poet": "sam-okafor",
+   "category": "Inspirational",
+   "form": "Acrostic",
+   "date": "2026-11-18",
+   "likes": 37,
+   "views": 350,
+   "body": "Hold on to the hour when nothing makes sense,\nOpen the window an inch past the fence,\nPlant something small that you won't live to see,\nExpect it to grow, the way you grew in me."
+  }
+ ],
+ "contests": [
+  {
+   "id": "winter-light",
+   "title": "Winter Light Poetry Contest",
+   "deadline": "2026-12-31",
+   "opens": "2026-11-15",
+   "prize": "$100 + Featured on homepage",
+   "judge": "Mara Ellison",
+   "forms": "Any form",
+   "maxLines": 40,
+   "entries": 212,
+   "desc": "Write about light in the dark season: candles, streetlamps, kitchen windows, the sun at four o'clock. Any style or form, up to 40 lines."
+  },
+  {
+   "id": "sonnet-december",
+   "title": "December Sonnet Challenge",
+   "deadline": "2026-12-20",
+   "opens": "2026-12-01",
+   "prize": "$50",
+   "judge": "Tobias Reed",
+   "forms": "Sonnet",
+   "maxLines": 14,
+   "entries": 87,
+   "desc": "Petrarchan, Shakespearean, Spenserian or a modern variation — but it must be 14 lines. Judged on music, turn (volta) and image."
+  },
+  {
+   "id": "haiku-moment",
+   "title": "Haiku Moment",
+   "deadline": "2027-01-10",
+   "opens": "2026-12-01",
+   "prize": "Book bundle",
+   "judge": "Ana Ilie",
+   "forms": "Haiku, Senryu",
+   "maxLines": 3,
+   "entries": 156,
+   "desc": "One haiku or senryu capturing a single moment of attention. Seasonal reference encouraged but not required."
+  },
+  {
+   "id": "letters-home",
+   "title": "Letters Home",
+   "deadline": "2027-01-25",
+   "opens": "2026-12-15",
+   "prize": "$75",
+   "judge": "Leila Haddad",
+   "forms": "Any form",
+   "maxLines": 50,
+   "entries": 0,
+   "desc": "A poem written as a letter to a person, a place or a former self. Epistolary poems of any form."
+  },
+  {
+   "id": "funny-bone",
+   "title": "Funny Bone Limerick Contest",
+   "deadline": "2027-02-01",
+   "opens": "2026-12-20",
+   "prize": "Bragging rights + badge",
+   "judge": "Sam Okafor",
+   "forms": "Limerick",
+   "maxLines": 5,
+   "entries": 0,
+   "desc": "Five lines, AABBA, and at least one laugh. Clean humor only, please."
+  },
+  {
+   "id": "autumn-leaves",
+   "title": "Autumn Leaves",
+   "deadline": "2026-11-30",
+   "opens": "2026-10-01",
+   "prize": "$100",
+   "judge": "Mara Ellison",
+   "forms": "Any form",
+   "maxLines": 30,
+   "entries": 341,
+   "desc": "Poems of falling, turning and letting go.",
+   "winners": [
+    "harbour-sonnet",
+    "rain-in-a-language",
+    "kitchen-light"
+   ]
+  },
+  {
+   "id": "city-voices",
+   "title": "City Voices",
+   "deadline": "2026-11-10",
+   "opens": "2026-10-01",
+   "prize": "$50",
+   "judge": "Jonah Park",
+   "forms": "Free Verse",
+   "maxLines": 30,
+   "entries": 198,
+   "desc": "Streets, trains, rooftops, crowds — the poetry of urban life.",
+   "winners": [
+    "crosswalk",
+    "night-shift"
+   ]
+  }
+ ],
+ "comments": {
+  "first-snow-on-main-street": [
+   {
+    "name": "Ana Ilie",
+    "text": "\"like a held breath let go\" — beautiful ending.",
+    "date": "2026-12-05"
+   },
+   {
+    "name": "Tobias Reed",
+    "text": "Mrs. Alder deserves her own poem.",
+    "date": "2026-12-05"
+   }
+  ],
+  "harbour-sonnet": [
+   {
+    "name": "Leila Haddad",
+    "text": "That final line repeats like the tide itself. Wonderful.",
+    "date": "2026-12-01"
+   }
+  ],
+  "ghazal-of-the-door": [
+   {
+    "name": "Mara Ellison",
+    "text": "The radif carries so much weight here. Gave me chills.",
+    "date": "2026-11-29"
+   },
+   {
+    "name": "Jonah Park",
+    "text": "\"like folded laundry\" — perfect.",
+    "date": "2026-11-30"
+   }
+  ],
+  "the-engineer": [
+   {
+    "name": "Jonah Park",
+    "text": "Laughed out loud on the bus.",
+    "date": "2026-12-03"
+   }
+  ],
+  "the-road-not-taken": [
+   {
+    "name": "Sam Okafor",
+    "text": "Read it at my graduation. Still hits.",
+    "date": "2026-11-20"
+   }
+  ]
+ }
+}

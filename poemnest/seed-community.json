@@ -1,0 +1,98 @@
+{
+ "staff": {"slug":"poetio","pen_name":"POETIO","bio":"The POETIO team: editors, moderators and contest organisers.","bio_ro":"Echipa POETIO: editori, moderatori și organizatori de concursuri."},
+ "famousPoets": [
+  {"id":"mihai-eminescu","name":"Mihai Eminescu","years":"1850 – 1889","country":"Romania",
+   "bio":"Mihai Eminescu is the national poet of Romania. His lyric poetry, rooted in Romanticism, shaped the modern Romanian literary language.",
+   "bio_ro":"Mihai Eminescu este poetul național al României. Lirica sa romantică a modelat limba literară română modernă."}
+ ],
+ "famousBiosRo": {
+  "emily-dickinson":"Emily Dickinson a trăit mai toată viața în Amherst, Massachusetts, și a scris aproape 1.800 de poezii, puține publicate în timpul vieții. Versurile scurte, rimele imperfecte și celebrele linii de pauză o fac una dintre cele mai originale voci ale poeziei americane.",
+  "robert-frost":"Robert Frost a pornit de la viața rurală din Noua Anglie pentru a pune mari întrebări într-un limbaj simplu. A câștigat de patru ori Premiul Pulitzer.",
+  "william-shakespeare":"Dramaturg și poet, Shakespeare a publicat 154 de sonete în 1609. Ele vorbesc despre iubire, frumusețe, timp și moarte și au fixat modelul sonetului englez.",
+  "william-blake":"Poet, pictor și gravor, Blake și-a gravat și ilustrat singur cărțile, între care Cântecele inocenței și ale experienței.",
+  "john-keats":"Figură centrală a romantismului englez, Keats și-a scris marile ode și sonete în câțiva ani, înainte de a muri de tuberculoză la douăzeci și cinci de ani.",
+  "christina-rossetti":"Christina Rossetti a scris lirică, poezie religioasă, versuri pentru copii și poemul narativ Goblin Market, remarcabil prin muzicalitate.",
+  "william-wordsworth":"Împreună cu Coleridge, Wordsworth a publicat Balade lirice (1798), deschizând drumul romantismului englez. A scris despre natură, memorie și viața interioară.",
+  "sara-teasdale":"Sara Teasdale a scris o lirică limpede și muzicală și a primit în 1918 primul premiu pentru poezie, precursorul Premiului Pulitzer.",
+  "wb-yeats":"Poet și dramaturg irlandez, Yeats a trecut de la lirica visătoare a tinereții la poemele vizionare ale maturității. A primit Premiul Nobel pentru Literatură în 1923."
+ },
+ "poems": [
+  {"id":"somnoroase-pasarele","title":"Somnoroase păsărele","poet":"mihai-eminescu","category":"Night","form":"Rhyme","lang":"ro","date":"1883-01-01","likes":1920,"views":30411,
+   "body":"Somnoroase păsărele\nPe la cuiburi se adună,\nSe ascund în rămurele -\nNoapte bună!\n\nDoar izvoarele suspină,\nPe când codrul negru tace;\nDorm și florile-n grădină -\nDormi în pace!\n\nTrece lebăda pe ape\nÎntre trestii să se culce -\nFie-ți îngerii aproape,\nSomnul dulce!\n\nPeste-a nopții feerie\nSe ridică mândra lună,\nTotu-i vis și armonie -\nNoapte bună!"},
+  {"id":"si-daca","title":"Și dacă...","poet":"mihai-eminescu","category":"Love","form":"Rhyme","lang":"ro","date":"1883-01-02","likes":1655,"views":26120,
+   "body":"Și dacă ramuri bat în geam\nȘi se cutremur plopii,\nE ca în minte să te am\nȘi-ncet să te apropii.\n\nȘi dacă stele bat în lac\nAdâncu-i luminându-l,\nE ca durerea mea s-o-mpac\nÎnseninându-mi gândul.\n\nȘi dacă norii deși se duc\nDe iese-n luciu luna,\nE ca aminte să-mi aduc\nDe tine-ntotdeauna."},
+  {"id":"ceai-de-tei","title":"Ceai de tei","poet":"ana-ilie","category":"Family","form":"Free Verse","lang":"ro","date":"2026-12-01","likes":71,"views":690,
+   "body":"Bunica punea flori de tei\nla uscat pe ziarele de ieri,\niar vestea zilei\nse umplea de miros galben.\n\nIarna, când tușeam,\ndeschidea o pagină veche de vară\nși o turna în cană.\n\nAcum știu:\nnu ceaiul vindeca,\nci mâna care ținea cana\npână se răcea."},
+  {"id":"haiku-de-noiembrie","title":"Haiku de noiembrie","poet":"ana-ilie","category":"Seasons","form":"Haiku","lang":"ro","date":"2026-11-24","likes":42,"views":388,
+   "body":"ceață pe Someș—\nun pescar își aruncă\nundița în nor\n\nfrunze pe tramvai\ntoată ziua orașul\npoartă rugină"}
+ ],
+ "featured": ["harbour-sonnet","ghazal-of-the-door","kitchen-light","rain-in-a-language","ceai-de-tei","first-snow-on-main-street"],
+ "contestsRo": {
+  "winter-light":["Concursul „Lumină de iarnă”","Scrie despre lumina din anotimpul întunecat: lumânări, felinare, ferestre de bucătărie, soarele de la ora patru. Orice stil sau formă, maximum 40 de versuri."],
+  "sonnet-december":["Provocarea sonetului de decembrie","Petrarchian, shakespearian, spenserian sau o variantă modernă — dar obligatoriu 14 versuri. Jurizare după muzicalitate, volta și imagine."],
+  "haiku-moment":["Momentul haiku","Un singur haiku sau senryu care surprinde un moment de atenție. Referința la anotimp e binevenită, dar nu obligatorie."],
+  "letters-home":["Scrisori acasă","Un poem scris ca o scrisoare către o persoană, un loc sau un sine de altădată. Poeme epistolare în orice formă."],
+  "funny-bone":["Concursul de limerick „Os de râs”","Cinci versuri, AABBA, și cel puțin un zâmbet. Doar umor decent, vă rugăm."],
+  "autumn-leaves":["Frunze de toamnă","Poeme despre cădere, schimbare și desprindere."],
+  "city-voices":["Vocile orașului","Străzi, trenuri, acoperișuri, mulțimi — poezia vieții urbane."]
+ },
+ "prompts": [
+  ["The window","Fereastra","Write about something you see every day through the same window.","Scrie despre ceva ce vezi în fiecare zi prin aceeași fereastră."],
+  ["An object that outlived its owner","Un obiect care și-a supraviețuit stăpânului","A watch, a coat, a chipped cup: give it a voice.","Un ceas, o haină, o cană ciobită: dă-i o voce."],
+  ["Letter to your younger self","Scrisoare către tine, cel de altădată","What would you tell them, and what would you keep secret?","Ce i-ai spune și ce ai păstra secret?"],
+  ["The sound of your city","Sunetul orașului tău","Build a poem only from what you hear.","Construiește un poem doar din ce auzi."],
+  ["Six words","Șase cuvinte","Write a poem in which every line has exactly six words.","Scrie un poem în care fiecare vers are exact șase cuvinte."],
+  ["A recipe","O rețetă","Write a poem as a recipe for something that cannot be cooked.","Scrie un poem ca o rețetă pentru ceva ce nu se poate găti."],
+  ["Night shift","Tura de noapte","Who is awake while everyone sleeps?","Cine e treaz când toată lumea doarme?"],
+  ["Weather report","Buletin meteo","Describe a feeling as if it were a weather forecast.","Descrie un sentiment ca pe o prognoză meteo."],
+  ["Inherited words","Cuvinte moștenite","Use a word or saying from a grandparent.","Folosește un cuvânt sau o vorbă de la bunici."],
+  ["The last page","Ultima pagină","Write the last page of a story that was never written.","Scrie ultima pagină a unei povești nescrise."],
+  ["Map of a small place","Harta unui loc mic","A kitchen, a bus stop, a pocket: map it in verse.","O bucătărie, o stație de autobuz, un buzunar: fă-i harta în versuri."],
+  ["What the river knows","Ce știe râul","Let a river, street or road tell what it has seen.","Lasă un râu, o stradă sau un drum să spună ce a văzut."]
+ ],
+ "threads": [
+  {"cat":"workshop","by":"jonah-park","title":"Feedback wanted: is my ending too neat?","date":"2026-12-03",
+   "body":"I posted \"Crosswalk\" this week. Some friends say the last line wraps things up too neatly. Would love honest thoughts on whether the scatter image works or if I should end earlier.",
+   "replies":[["mara-ellison","2026-12-03","I like it! But try ending on \"a direction\" and see how it feels — the scatter might be implied."],["tobias-reed","2026-12-04","Disagree with Mara, respectfully: \"forty separate afternoons\" is the best phrase in the poem. Keep it."]]},
+  {"cat":"craft","by":"tobias-reed","title":"Petrarchan vs. Shakespearean: where do you put the turn?","date":"2026-11-29",
+   "body":"Working on the December sonnet challenge. I always put the volta at line 9 out of habit. Does anyone deliberately delay it to the final couplet? Examples welcome.",
+   "replies":[["leila-haddad","2026-11-30","Shakespeare does both — Sonnet 18 turns at line 9 and again in the couplet. I like a late turn when the poem is an argument."]]},
+  {"cat":"general","by":"ana-ilie","title":"Salut! Cine mai scrie în română aici?","date":"2026-12-02",
+   "body":"Bună tuturor! Am început să public și poeme în română. Aș fi bucuroasă să citesc și alți autori români — lăsați un link la poemele voastre.",
+   "replies":[["leila-haddad","2026-12-02","I don't read Romanian yet, but \"Ceai de tei\" through a translator was lovely. Please keep posting both!"]]},
+  {"cat":"reading","by":"leila-haddad","title":"What are you reading this winter?","date":"2026-11-25",
+   "body":"I'm rereading Christina Rossetti and a new anthology of Arabic poetry in translation. Share your winter reading list!",
+   "replies":[["sam-okafor","2026-11-26","Limericks of Edward Lear, obviously. And some Wordsworth to feel sophisticated."],["mara-ellison","2026-11-27","Emily Dickinson, as every December."]]},
+  {"cat":"cafe","by":"sam-okafor","title":"Coffee or tea while writing?","date":"2026-11-20",
+   "body":"Settle this once and for all.",
+   "replies":[["ana-ilie","2026-11-20","Ceai de tei, evident."],["jonah-park","2026-11-21","Whatever the café downstairs is selling at 2 a.m."]]}
+ ],
+ "posts": [
+  {"slug":"welcome-to-poetio","date":"2026-12-05",
+   "title":"Welcome to POETIO","title_ro":"Bun venit pe POETIO",
+   "body":"POETIO is a home for poets and readers from everywhere. You can publish poems in any language, follow the poets you love and talk about craft in the forum.\n\nEvery week there is a new writing challenge, and every month new contests open. Our library collects members' books and anthologies curated by the editors.\n\nThe interface is available in English and Romanian — switch at the top of any page. Welcome, and happy writing!",
+   "body_ro":"POETIO este o casă pentru poeți și cititori de pretutindeni. Poți publica poeme în orice limbă, îi poți urmări pe poeții preferați și poți discuta despre meșteșug pe forum.\n\nÎn fiecare săptămână apare o nouă provocare de scris, iar în fiecare lună se deschid concursuri noi. Biblioteca adună cărțile membrilor și antologiile alcătuite de editori.\n\nInterfața este disponibilă în română și engleză — schimbi limba din partea de sus a oricărei pagini. Bun venit și spor la scris!"},
+  {"slug":"how-to-give-useful-feedback","date":"2026-11-28",
+   "title":"How to give useful feedback on a poem","title_ro":"Cum să oferi un feedback util unui poem",
+   "body":"Start with what works. Quote the line that stayed with you and say why.\n\nBe specific about what doesn't. \"The second stanza loses me\" helps more than \"I didn't like it\".\n\nAsk questions instead of rewriting. The poem belongs to its author.\n\nRead it aloud before you comment. Many problems — and many beauties — are only audible.",
+   "body_ro":"Începe cu ce funcționează. Citează versul care ți-a rămas în minte și spune de ce.\n\nFii concret despre ce nu merge. „A doua strofă mă pierde” ajută mai mult decât „Nu mi-a plăcut”.\n\nPune întrebări în loc să rescrii. Poemul îi aparține autorului.\n\nCitește-l cu voce tare înainte să comentezi. Multe probleme — și multe frumuseți — se aud doar așa."},
+  {"slug":"five-forms-for-winter","date":"2026-11-15",
+   "title":"Five forms to try this winter","title_ro":"Cinci forme de încercat iarna aceasta",
+   "body":"Haiku — for the single sharp moment: breath on a window, a crow on snow.\n\nVillanelle — its returning lines suit long nights and obsessive thoughts.\n\nGhazal — independent couplets bound by a refrain, perfect for longing.\n\nCinquain — five short lines, like five breaths.\n\nSonnet — fourteen lines to argue with the cold. Our December Sonnet Challenge is open now.",
+   "body_ro":"Haiku — pentru momentul unic și ascuțit: respirația pe geam, o cioară pe zăpadă.\n\nVilanela — versurile care revin se potrivesc nopților lungi și gândurilor obsedante.\n\nGhazelul — distihuri independente legate de un refren, perfect pentru dor.\n\nCinquain — cinci versuri scurte, ca cinci respirații.\n\nSonetul — paisprezece versuri ca să te cerți cu frigul. Provocarea sonetului de decembrie este deschisă acum."}
+ ],
+ "books": [
+  {"slug":"classics-of-world-poetry","kind":"anthology","by":"poetio","date":"2026-12-01",
+   "title":"Classics of World Poetry","title_ro":"Clasici ai poeziei universale",
+   "description":"A first anthology of public-domain poems every reader should know.","description_ro":"O primă antologie de poeme din domeniul public pe care orice cititor ar trebui să le cunoască.",
+   "poems":["sonnet-18","the-tyger","i-wandered-lonely-as-a-cloud","hope-is-the-thing-with-feathers","when-you-are-old","the-road-not-taken","si-daca","somnoroase-pasarele"]},
+  {"slug":"voices-of-the-cold-season","kind":"anthology","by":"poetio","date":"2026-12-04",
+   "title":"Voices of the Cold Season","title_ro":"Vocile anotimpului rece",
+   "description":"Members' poems about winter, light and home, chosen by the editors.","description_ro":"Poeme ale membrilor despre iarnă, lumină și acasă, alese de editori.",
+   "poems":["first-snow-on-main-street","kitchen-light","ceai-de-tei","morning-haiku-sequence","lullaby-for-a-loud-world"]},
+  {"slug":"salt-hours","kind":"book","by":"tobias-reed","date":"2026-11-30",
+   "title":"Salt Hours","title_ro":null,
+   "description":"Sea poems from a life spent on trawlers and quays.","description_ro":null,
+   "poems":["harbour-sonnet","compass"]}
+ ]
+}

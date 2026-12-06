@@ -1,0 +1,280 @@
+/* POETIO core: i18n, API client, layout, router, shared fragments. Page modules register into P.pages. */
+(function(){
+"use strict";
+const P = window.P = { pages:{} };
+const $ = P.$ = (s, r=document) => r.querySelector(s);
+const $$ = P.$$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+/* ---------------- i18n ---------------- */
+const LKEY = "poetio_lang";
+P.lang = localStorage.getItem(LKEY) || ((navigator.language||"").toLowerCase().startsWith("ro") ? "ro" : "en");
+function fill(s, p){ return p ? String(s).replace(/\{(\w+)\}/g, (m,k) => k in p ? p[k] : m) : s; }
+const escHtml = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Trusted HTML for t() params: t("{name} joined", {name: P.html(`<a …>${esc(name)}</a>`)}) */
+P.html = s => ({__html: String(s)});
+function tr(s, p, escape){
+  let str = (P.lang==="ro" && window.RO && RO[s]) || s;
+  if (p) { const q={};
+    for (const k in p) { let v=p[k];
+      if (v && typeof v==="object" && "__html" in v) v=v.__html;
+      else { if (typeof v==="string" && P.lang==="ro" && window.RO && RO[v]) v=RO[v]; if (escape) v=escHtml(v); }
+      q[k]=v; }
+    str = fill(str, q); }
+  return str;
+}
+/* t("English text", {params}) — English is the key; Romanian comes from window.RO (js/i18n.js).
+   Output is meant for innerHTML: string params are HTML-escaped (wrap trusted markup with P.html).
+   P.tText is the same without escaping, for textContent / toasts / prompt() / confirm(). */
+P.t = (s, p) => tr(s, p, true);
+P.tText = (s, p) => tr(s, p, false);
+/* plural helper: tn(n, "{n} poem", "{n} poems") — Romanian: 1 / 2–19 / 20+ ("de") */
+P.tn = (n, one, many) => {
+  if (P.lang==="ro") {
+    const ro1 = RO[one]||one, roMany = RO[many]||many;
+    if (n===1) return fill(ro1,{n});
+    const de = n>=20 && (n%100===0 || n%100>=20);   // 20 de poezii, 100 de poezii; 0/1–19/101 fără „de”
+    return fill(de ? roMany.replace("{n} ", "{n} de ") : roMany, {n});
+  }
+  return fill(n===1?one:many, {n});
+};
+/* L(obj,"title") picks the Romanian variant (title_ro) when the UI is Romanian, with fallback */
+P.L = (o, f) => o ? (P.lang==="ro" ? (o[f+"_ro"] || o[f]) : (o[f] || o[f+"_ro"])) || "" : "";
+P.setLang = l => { P.lang = l; localStorage.setItem(LKEY, l); document.documentElement.lang = l; renderChrome(); route(); };
+const t = P.t, tn = P.tn, L = P.L;
+P.formName = n => { const f = PN.forms.find(x=>x.name===n); return f ? L(f,"name") : n; };
+P.catName = c => t(c);
+P.langName = l => t({en:"English",ro:"Romanian",fr:"French",de:"German",es:"Spanish",it:"Italian",other:"Other language"}[l]||l);
+
+/* ---------------- API ---------------- */
+P.api = async (method, path, body) => {
+  const opt = {method, credentials:"same-origin", headers:{"X-PN":"1"}};
+  if (body!==undefined) { opt.headers["Content-Type"]="application/json"; opt.body=JSON.stringify(body); }
+  let res;
+  try { res = await fetch("/api"+path, opt); } catch(e) { throw new Error(t("Network error — check your connection.")); }
+  let data = {}; try { data = await res.json(); } catch(e) {}
+  if (!res.ok) { const err = new Error(data.key ? P.tText(data.key, data.params) : (data.error || P.tText("Request failed ({n})",{n:res.status}))); err.status = res.status; throw err; }
+  return data;
+};
+const api = P.api;
+P.ME = null;
+P.isStaff = () => !!P.ME && (P.ME.role==="editor"||P.ME.role==="admin");
+P.isAdmin = () => !!P.ME && P.ME.role==="admin";
+let sideCache=null, sideAt=0;
+P.invalidate = () => { sideCache=null; };
+
+/* ---------------- helpers ---------------- */
+const esc = P.esc = escHtml;
+const enc = P.enc = encodeURIComponent;
+P.fmtDate = d => d ? new Date(String(d).slice(0,10)+"T12:00:00").toLocaleDateString(P.lang==="ro"?"ro-RO":"en-US",{year:"numeric",month:"short",day:"numeric"}) : "";
+P.fmtDateTime = d => d ? new Date(String(d).replace(" ","T")+"Z").toLocaleString(P.lang==="ro"?"ro-RO":"en-US",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+P.today = () => new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Bucharest"});   // same calendar as the server (contest deadlines)
+P.daysBetween = (a,b) => Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/864e5);
+function hue(str){ let h=0; for(const c of String(str)) h=(h*31+c.charCodeAt(0))%360; return h; }
+P.hue = hue;
+P.avatar = (name, cls="") => { const ini = String(name).split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase(); return `<span class="avatar ${cls}" style="background:hsl(${hue(name)},38%,42%)">${esc(ini)}</span>`; };
+P.toast = msg => { let el=$(".toast"); if(!el){ el=document.createElement("div"); el.className="toast"; el.setAttribute("role","status"); document.body.appendChild(el);} el.textContent=msg; el.classList.add("show"); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove("show"),2800); };
+P.excerpt = (body, lines=4) => { const ls=String(body).split("\n").filter(l=>l.trim()!==""); return ls.slice(0,lines).join("\n") + (ls.length>lines?"\n…":""); };
+P.busy = (btn, on) => { if(!btn) return; btn.disabled=on; btn.style.opacity=on?.6:1; };
+P.loginLink = next => `#/join?next=${enc(next)}`;
+P.here = () => location.pathname + location.search;   // current route, e.g. "/poem/x?y=1"
+P.paras = s => String(s||"").split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
+P.formSlug = name => (PN.forms.find(f=>f.name===name)||{}).id || String(name).toLowerCase().replace(/[^a-z0-9]+/g,"-");
+P.statusInfo = (status, opens, deadline) => {
+  if (status==="soon") return {key:"soon", label:t("Opens {date}",{date:P.fmtDate(opens)})};
+  if (status==="closed") return {key:"closed", label:t("Closed")};
+  const d=Math.max(0,P.daysBetween(P.today(),deadline));
+  return {key:"open", label: d===0 ? t("Closes today") : tn(d,"{n} day left","{n} days left")};
+};
+P.premiumBadge = on => on ? `<span class="badge-premium" title="Premium">★</span>` : "";
+P.sampleBadge = on => on ? ` <span class="tag tag-sample" title="${esc(t("Sample content created by the POETIO team to show how the site works."))}">${t("Sample")}</span>` : "";
+P.roleBadge = r => r==="admin" ? `<span class="badge-role">${t("Admin")}</span>` : r==="editor" ? `<span class="badge-role">${t("Editor")}</span>` : "";
+/* Asks for a reason and files a report. */
+P.report = async (kind, target) => {
+  if (!P.ME) { location.hash = P.loginLink(P.here()); return; }
+  const reason = prompt(t("Why are you reporting this? (the moderators will see your message)"));
+  if (!reason || !reason.trim()) return;
+  try { await api("POST","/reports",{kind,target,reason}); P.toast(t("Thank you — the moderators will review it.")); } catch(e) { P.toast(e.message); }
+};
+P.confirmDo = async (question, fn) => { if (!confirm(question)) return; try { await fn(); } catch(e) { P.toast(e.message); } };
+
+/* ---------------- shared fragments ---------------- */
+P.poemCard = (p, opts={}) => `<article class="card poem-card">
+    <h3><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a>${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}</h3>
+    <div class="meta"><a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>${P.premiumBadge(p.poet_premium)}${P.sampleBadge(p.poet_sample)}${p.famous?`<span class="tag">${t("Classic")}</span>`:`<span>${P.fmtDate(p.date)}</span>`}${p.lang&&p.lang!==(P.lang)?`<span class="lang-tag">${esc(p.lang.toUpperCase())}</span>`:""}</div>
+    <div class="poem-excerpt" lang="${esc(p.lang||"")}">${esc(P.excerpt(p.body, opts.lines||4))}</div>
+    <div class="meta"><a class="tag" href="#/poems?cat=${enc(p.category)}">${esc(P.catName(p.category))}</a><a class="tag" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a><span title="${esc(t("Likes"))}">♥ ${p.likes}</span><span title="${esc(t("Comments"))}">💬 ${p.comments}</span></div>
+  </article>`;
+P.poemRow = p => `<div class="list-row">${P.avatar(p.poet_name)}<div class="grow"><a class="title" href="#/poem/${esc(p.id)}">${esc(p.title)}</a><div class="small muted">${t("by")} <a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a> · ${esc(P.formName(p.form))}</div></div><span class="small muted">♥ ${p.likes}</span></div>`;
+P.contestRow = c => { const st=P.statusInfo(c.status,c.opens,c.deadline); return `<div class="list-row"><div class="grow"><a class="title" href="#/contest/${esc(c.id)}">${esc(L(c,"title"))}</a><div class="small muted">${esc(P.formsLabel(c.forms))} · ${esc(P.tText(c.prize))}</div></div><span class="status ${st.key}">${esc(st.label)}</span></div>`; };
+P.formsLabel = forms => /any form/i.test(forms) ? t("Any form") : forms.split(",").map(s=>P.formName(s.trim())).join(", ");
+P.poetCard = p => `<div class="card"><div class="byline">${P.avatar(p.name)}<div><a href="#/poet/${esc(p.id)}"><b>${esc(p.name)}</b></a>${P.premiumBadge(p.premium)}${P.roleBadge(p.role)}${P.sampleBadge(p.sample)}<div class="small muted">${p.famous?esc(p.years):t("Member since {date}",{date:P.fmtDate(p.joined)})}</div></div></div><p class="small muted" style="margin:.4em 0">${esc((L(p,"bio")||"").slice(0,110))}${(L(p,"bio")||"").length>110?"…":""}</p><div class="small">${tn(p.poems,"{n} poem","{n} poems")}${p.country?" · "+esc(p.country):""}</div></div>`;
+P.challengeBox = c => c ? `<div class="card challenge-box"><div class="label">${t("Weekly challenge")} · ${P.fmtDate(c.starts)} – ${P.fmtDate(c.ends)}</div><h3 style="margin:.3em 0"><a href="#/challenge/${c.id}">${esc(L(c,"title"))}</a></h3><p class="small">${esc(L(c,"prompt"))}</p><div class="meta"><span>✍ ${tn(c.entries,"{n} answer","{n} answers")}</span><a class="btn btn-sm" href="#/write?challenge=${c.id}">${t("Answer the challenge")}</a></div></div>` : "";
+P.quoteOfDay = () => PN.quotes[Math.floor(Date.now()/864e5) % PN.quotes.length];
+P.sidebar = async () => {
+  if (!sideCache || Date.now()-sideAt>60e3) { sideCache = await api("GET","/sidebar"); sideAt=Date.now(); }
+  const q=P.quoteOfDay(), s=sideCache, c=s.comment;
+  const hot = n => n>=2 ? `<span class="hot" title="${esc(t("Popular discussion"))}">🔥</span> ` : "";
+  return `<aside class="side">
+    ${c?`<section class="side-box"><h3>${t("Random Community Comment")}</h3><blockquote class="rc">${esc(c.text)}</blockquote>
+      <p class="small">${t("Comment by")} <a href="#/poet/${esc(c.poet)}">${esc(c.name)}</a> ${t("on")} <a href="#/poem/${esc(c.poem)}"><i>${esc(c.title)}</i></a></p></section>`:""}
+    ${s.challenge?`<section class="side-box"><h3>${t("Weekly challenge")}</h3><p><a href="#/challenge/${s.challenge.id}"><b>${esc(L(s.challenge,"title"))}</b></a></p><p class="small">${esc(L(s.challenge,"prompt"))}</p><p><a class="btn btn-sm btn-orange" href="#/write?challenge=${s.challenge.id}">${t("Answer the challenge")}</a></p></section>`:""}
+    <section class="side-box"><h3>${t("Recent Blog Posts")}</h3>${s.posts.map(po=>`<div class="side-item"><a href="#/post/${esc(po.id)}">${esc(L(po,"title"))}</a><div class="by">${t("by")} <i>${esc(po.name)}</i></div></div>`).join("")||`<p class="muted">${t("No posts yet.")}</p>`}</section>
+    <section class="side-box"><h3>${t("In the Forum")}</h3>${s.threads.map(th=>`<div class="side-item">${hot(th.replies)}<a href="#/thread/${th.id}">${esc(th.title)}</a><div class="by">${t("by")} <i>${esc(th.name)}</i></div></div>`).join("")||`<p class="muted">${t("No discussions yet.")}</p>`}</section>
+    <section class="side-box"><h3>${t("Open Contests")}</h3>${s.openContests.map(P.contestRow).join("")||`<p class="muted">${t("No open contests.")}</p>`}<p class="small"><a href="#/contests">${t("All contests")} →</a></p></section>
+    <section class="side-box"><h3>${t("Most Liked Poems")}</h3>${s.topPoems.map(p=>`<div class="side-item"><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a> <span class="small muted">♥ ${p.likes}</span><div class="by">${t("by")} <i>${esc(p.poet_name)}</i></div></div>`).join("")}</section>
+    <section class="side-box"><h3>${t("Quote of the Day")}</h3><blockquote class="rc">${esc(L(q,"text"))}</blockquote><p class="small">— ${esc(q.by)}, <i>${esc(q.src)}</i></p></section>
+    <section class="side-box"><h3>${t("Browse by Category")}</h3><div class="pill-row">${PN.categories.map(c=>`<a class="tag" href="#/poems?cat=${enc(c)}">${esc(P.catName(c))}</a>`).join("")}</div></section>
+  </aside>`;
+};
+P.notFound = msg => `<div class="empty"><h1>${t("Page not found")}</h1><p>${esc(msg||t("That page may have wandered off."))} <a href="#/">${t("Go home")}</a></p></div>`;
+P.needLogin = next => { location.hash = P.loginLink(next); return null; };
+
+/* comment list + form, shared by poems and blog posts */
+P.commentsBlock = (comments, {canPost, next, delPath, reportKind}) => `
+  <div id="comments">${comments.map(c=>`<div class="comment"><a href="#/poet/${esc(c.poet)}"><b>${esc(c.name)}</b></a>${P.premiumBadge(c.premium)}${P.sampleBadge(c.sample)} <span class="small muted">· ${P.fmtDate(c.date)}</span>
+    <span class="comment-actions">${c.canDelete?`<button class="linkish del-comment" data-path="${esc(delPath+c.id)}">${t("Delete")}</button>`:""}${P.ME&&!c.canDelete?`<button class="linkish report-btn" data-kind="${reportKind}" data-target="${c.id}">${t("Report")}</button>`:""}</span>
+    <div style="white-space:pre-line">${esc(c.text)}</div></div>`).join("")||`<p class="muted">${t("Be the first to comment.")}</p>`}</div>
+  ${canPost?`<form id="comment-form"><label for="c-text">${t("Leave a comment as {name}",{name:P.ME.name})}</label><textarea id="c-text" class="short" maxlength="2000" required></textarea><p><button>${t("Post Comment")}</button></p></form>`
+    :`<p class="notice"><a href="${P.loginLink(next)}">${t("Sign in or join")}</a> ${t("to like poems and leave comments.")}</p>`}`;
+P.bindComments = (postPath) => {
+  $$(".del-comment").forEach(b=>b.onclick=()=>P.confirmDo(t("Delete this comment?"), async()=>{ await api("DELETE",b.dataset.path); route({keepScroll:true}); }));
+  P.bindReports();
+  const f=$("#comment-form");
+  if (f) f.onsubmit=async e=>{ e.preventDefault(); const txt=$("#c-text").value.trim(); if(!txt) return; const btn=$("button",f); P.busy(btn,true);
+    try { await api("POST",postPath,{text:txt}); P.toast(t("Comment posted")); route({keepScroll:true}); } catch(err) { P.toast(err.message); P.busy(btn,false); } };
+};
+P.bindReports = () => $$(".report-btn").forEach(b=>b.onclick=()=>P.report(b.dataset.kind, b.dataset.target));
+
+/* ---------------- layout ---------------- */
+const NAV = [
+  ["home","#/","Home"],["poems","#/poems","Poems"],["poets","#/poets","Poets"],["contests","#/contests","Contests"],
+  ["library","#/library","Library"],["forum","#/forum","Forum"],["blog","#/blog","Blog"],["community","#/community","Community"],["tools","#/tools","Tools & Games"],
+];
+const NAV_ALIAS = {poem:"poems",poet:"poets",contest:"contests",challenge:"contests",challenges:"contests",book:"library",books:"library",thread:"forum",post:"blog",form:"tools",forms:"tools",quotes:"tools",game:"tools",tool:"tools"};
+const NAV2 = [
+  ["forms","#/forms","Poetic Forms"],["","#/library?kind=book","Books"],["tools","#/tools","Resources"],["blog","#/blog","Blog"],
+  ["","#/tools/syllables","Syllable Counter"],["","#/tools/rhymes","Rhyme Finder"],["forum","#/forum","Forum"],["challenges","#/challenges","Weekly Challenges"],
+  ["","#/poems?type=member","New Poems"],["","#/library?kind=anthology","Anthologies"],["quotes","#/quotes","Quotes"],["community","#/community","Community"],["premium","#/premium","Premium"],
+];
+const USER_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path fill="currentColor" d="M3.5 21c.6-4.6 4-7 8.5-7s7.9 2.4 8.5 7z"/></svg>`;
+function renderChrome(){
+  document.documentElement.lang = P.lang;
+  $("#site-header").innerHTML = `
+  <div class="masthead"><div class="wrap header-main">
+    <a href="#/" class="logo" aria-label="POETIO"><span class="logo-word">Poet<i>io</i></span><span class="logo-tag">${t("An international home for poets and poetry lovers")}</span></a>
+    <div class="head-right">
+      <form class="search" id="search-form" role="search"><input type="search" id="search-input" placeholder="${esc(t("Search…"))}" aria-label="${esc(t("Search"))}"><button type="submit" aria-label="${esc(t("Search"))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></form>
+      <div class="head-meta"><span id="user-area"></span><span class="lang-switch" role="group" aria-label="${esc(t("Language"))}"><button data-lang="ro" class="${P.lang==="ro"?"on":""}">RO</button><button data-lang="en" class="${P.lang==="en"?"on":""}">EN</button></span></div>
+    </div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="${esc(t("Menu"))}" aria-expanded="false" aria-controls="mainnav">☰</button>
+  </div></div>
+  <nav class="mainnav" id="mainnav"><div class="wrap">
+    <div class="nav-row">
+      <a href="#/" data-nav="home" class="nb-home" aria-label="${esc(t("Home"))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a>
+      <a href="#/write" data-nav="write" class="nb-green">${t("Submit")}</a>
+      <span id="user-tabs"></span>
+      <a href="#/contests" data-nav="contests" class="nb-orange">${t("Contests")}</a>
+      <a href="#/poems?sort=featured" class="nb-sky">${t("Recommended")}</a>
+      <a href="#/tools" class="nb-orange">${t("Fun & Games")}</a>
+      <a href="#/poems" data-nav="poems">${t("Poems")}</a>
+      <a href="#/poets" data-nav="poets">${t("Poets")}</a>
+      <a href="#/poems?type=famous">${t("Classic Poems")}</a>
+      <a href="#/poets?type=famous">${t("Classic Poets")}</a>
+      <a href="#/library" data-nav="library">${t("Library")}</a>
+    </div>
+    <div class="nav-row">${NAV2.map(([k,h,l])=>`<a href="${h}"${k?` data-nav="${k}"`:""}>${t(l)}</a>`).join("")}</div>
+  </div></nav>`;
+  const links = ls => ls.map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join("");
+  const T = ls => ls.map(([h,l])=>[h,t(l)]);
+  const y = new Date().getFullYear();
+  $("#site-footer").innerHTML = `
+  <div class="foot-bar"><div class="wrap">
+    ${T([["#/about","About Us"],["#/premium","Premium"],["#/forum","Forum"],["#/blog","Blog"],["#/forms","Poetic Forms"],["#/quotes","Poetry Quotes"],["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact"]]).map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join(" | ")} |
+    ${t("Poems are © {year} of their respective authors.",{year:y})} © ${y} POETIO. ${t("Classic poems are in the public domain.")}
+  </div></div>
+  <div class="wrap footer-grid">
+    <div><h4>${t("Member Area")}</h4>${links(T([["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
+    <div><h4>${t("Member Poems")}</h4>${links(T([["#/poems?sort=featured","Recommended Poems"],["#/poems?type=member","New Poems"],["#/poems?sort=liked","Most Liked Poems"]]))}
+      <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member","Member Poets"],["#/poets","All Poets"],["#/community","Community Activity"]]))}</div>
+    <div><h4>${t("Poems by Topic")}</h4>${links(PN.categories.slice(0,12).map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}</div>
+    <div><h4>${t("Poetry Resources")}</h4>${links(T([["#/forms","Poetic Forms"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],["#/tools/analysis","Poem Analysis"],["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"]]))}</div>
+  </div>`;
+  $$(".lang-switch button").forEach(b=>b.onclick=()=>P.setLang(b.dataset.lang));
+  $("#search-form").addEventListener("submit",e=>{ e.preventDefault(); location.hash="#/search?q="+enc($("#search-input").value.trim()); });
+  $("#menu-toggle").addEventListener("click",e=>{ const open=$("#mainnav").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded",String(open)); });
+  renderUser();
+}
+function renderUser(){
+  const el=$("#user-area"), tabs=$("#user-tabs"); if(!el) return;
+  el.innerHTML = P.ME
+    ? `${t("Hi")}, <a href="#/poet/me">${esc(P.ME.name)}</a>${P.premiumBadge(P.ME.premium)}`
+    : `<a href="#/join">${t("Sign in")}</a> · <a href="#/join?mode=register">${t("Join Free")}</a>`;
+  if (!tabs) return;
+  tabs.innerHTML = P.ME
+    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/account" data-nav="account" class="nb-sky" aria-label="${esc(t("Account"))}" title="${esc(t("Account"))}">${USER_ICON}</a>`
+    : `<a href="#/join" data-nav="join" class="nb-orange">${t("Sign in")}</a><a href="#/join?mode=register" class="nb-grey">${t("Join Free")}</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
+  const so=$("#nav-signout");
+  if (so) so.onclick=async e=>{ e.preventDefault(); try{ await api("POST","/logout"); }catch(err){} P.ME=null; renderUser(); if(P.invalidate) P.invalidate(); if(location.hash==="#/"||location.hash==="") route(); else location.hash="#/"; };
+}
+P.renderUser = renderUser;
+
+/* ---------------- router ----------------
+   Routes are real paths (/poem/slug) so search engines and link previews see every page; the server renders the
+   shell for any path. Templates still write href="#/…": those links are rewritten to "/…" as they enter the page,
+   and any navigation to "#/…" (old bookmarks, location.hash = "#/…") is turned into the matching path. */
+const isRouteHash = h => /^#\//.test(h);
+function normalizeHash(){ if (isRouteHash(location.hash)) { history.replaceState(null, "", location.hash.slice(1)); return true; } return false; }
+P.go = (to, opts={}) => { const url = to.startsWith("#/") ? to.slice(1) : to;
+  if (url === P.here() + location.hash) return route(opts);
+  history.pushState(null, "", url); route(opts); };
+const fixLinks = root => { if (!root || root.nodeType!==1) return;
+  if (root.matches('a[href^="#/"]')) root.setAttribute("href", root.getAttribute("href").slice(1));
+  root.querySelectorAll('a[href^="#/"]').forEach(a=>a.setAttribute("href", a.getAttribute("href").slice(1))); };
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fixLinks))).observe(document.body, {childList:true, subtree:true});
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
+  const href = a.getAttribute("href");
+  if (isRouteHash(href)) { e.preventDefault(); P.go(href); return; }
+  if (!href.startsWith("/") || href.startsWith("//") || href.startsWith("/api/") || /\.\w{2,5}(\?|$)/.test(href.split("#")[0])) return;
+  e.preventDefault(); P.go(href);
+});
+let seq=0, lastPath=null;
+async function route(opts={}){
+  normalizeHash();
+  const my=++seq;
+  const app=$("#app");
+  lastPath = P.here();
+  let parts; try { parts=location.pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch(e) { parts=["404"]; }
+  const name=parts[0]||"home";
+  const params=new URLSearchParams(location.search);
+  const page=P.pages[name];
+  const y=window.scrollY;
+  $$("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(NAV_ALIAS[name]||name)));
+  $("#mainnav").classList.remove("open"); const mt=$("#menu-toggle"); if(mt) mt.setAttribute("aria-expanded","false");
+  const slow=setTimeout(()=>{ if(my===seq && P.booted) app.innerHTML=`<div class="empty">${t("Loading…")}</div>`; },150);   // first load keeps the server-rendered content
+  let html, failed=!page;
+  try { html = page ? await page(params, parts[1], parts[2]) : P.notFound(); }
+  catch(e) { failed=true; html = e.status===404 ? P.notFound(e.message) : `<div class="empty"><h1>${t("Something went wrong")}</h1><p>${esc(e.message)}</p><p><button id="reload-btn">${t("Try again")}</button></p></div>`; }
+  clearTimeout(slow);
+  if (my!==seq || html===null) return;   // a newer navigation started, or the page redirected
+  app.innerHTML = html;
+  const rb=$("#reload-btn",app); if(rb) rb.onclick=()=>location.reload();
+  if (!failed && page.after) { try { page.after(params, parts[1], parts[2]); } catch(e) { console.error(e); } }
+  const h1=$("h1",app);
+  document.title = name==="home" ? t("POETIO – Poems, Poets, Contests & Community") : (h1 ? h1.textContent.trim()+" – POETIO" : "POETIO");
+  const anchor = location.hash && !isRouteHash(location.hash) ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (anchor) anchor.scrollIntoView(); else window.scrollTo(0, opts.keepScroll?y:0);
+  if (!opts.keepScroll && opts.focus!==false && P.booted) app.focus({preventScroll:true});   // screen readers: announce the new page
+  P.booted = true;
+}
+P.route = route;
+P.boot = () => {
+  normalizeHash();   // old links such as /#/poem/x become /poem/x
+  renderChrome();
+  // popstate: back/forward, and also fires for location.hash = "#/…"; a change of the in-page #anchor alone is not a new page
+  window.addEventListener("popstate",()=>{ if (normalizeHash() || P.here()!==lastPath) route(); });
+  window.addEventListener("hashchange",()=>{ if (isRouteHash(location.hash)) route(); });
+  api("GET","/me").then(r=>{ P.ME=r.user; }).catch(()=>{}).finally(()=>{ renderUser(); route(); });
+};
+})();
