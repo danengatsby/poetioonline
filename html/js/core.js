@@ -145,11 +145,11 @@ P.notFound = msg => `<div class="empty"><h1>${t("Page not found")}</h1><p>${esc(
 P.needLogin = next => { location.hash = P.loginLink(next); return null; };
 
 /* comment list + form, shared by poems and blog posts */
-P.commentsBlock = (comments, {canPost, next, delPath, reportKind}) => `
+P.commentsBlock = (comments, {canPost, next, delPath, reportKind, closed}) => `
   <div id="comments">${comments.map(c=>`<div class="comment"><a href="#/poet/${esc(c.poet)}"><b>${esc(c.name)}</b></a>${P.premiumBadge(c.premium)}${P.sampleBadge(c.sample)} <span class="small muted">· ${P.fmtDate(c.date)}</span>
     <span class="comment-actions">${c.canDelete?`<button class="linkish del-comment" data-path="${esc(delPath+c.id)}">${t("Delete")}</button>`:""}${P.ME&&!c.canDelete?`<button class="linkish report-btn" data-kind="${reportKind}" data-target="${c.id}">${t("Report")}</button>`:""}</span>
     <div style="white-space:pre-line">${esc(c.text)}</div></div>`).join("")||`<p class="muted">${t("Be the first to comment.")}</p>`}</div>
-  ${canPost?`<form id="comment-form"><label for="c-text">${t("Leave a comment as {name}",{name:P.ME.name})}</label><textarea id="c-text" class="short" maxlength="2000" required></textarea><p><button>${t("Post Comment")}</button></p></form>`
+  ${closed?`<p class="notice">${t("The author has turned off comments on this poem.")}</p>`:canPost?`<form id="comment-form"><label for="c-text">${t("Leave a comment as {name}",{name:P.ME.name})}</label><textarea id="c-text" class="short" maxlength="2000" required></textarea><p><button>${t("Post Comment")}</button></p></form>`
     :`<p class="notice"><a href="${P.loginLink(next)}">${t("Sign in or join")}</a> ${t("to like poems and leave comments.")}</p>`}`;
 P.bindComments = (postPath) => {
   $$(".del-comment").forEach(b=>b.onclick=()=>P.confirmDo(t("Delete this comment?"), async()=>{ await api("DELETE",b.dataset.path); route({keepScroll:true}); }));

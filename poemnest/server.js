@@ -317,8 +317,9 @@ CREATE INDEX IF NOT EXISTS notifications_actor ON notifications(actor_id);
 `);
 function notify(to, actor, kind, target, title, extra) {
   if (!to || to === actor) return;
-  const r = q1('SELECT username, banned FROM users WHERE id=?', to);
+  const r = q1('SELECT username, banned, notify_comments, notify_replies FROM users WHERE id=?', to);
   if (!r || !r.username || r.banned) return;   // classic poets and sample members cannot sign in
+  if ((kind === 'comment' && r.notify_comments === 0) || (kind === 'reply' && r.notify_replies === 0)) return;   // turned off in Profile & Settings
   // one unread notification per actor + kind + target: a second comment or a re-like refreshes it instead of piling up
   run('DELETE FROM notifications WHERE user_id=? AND actor_id IS ? AND kind=? AND target=? AND read_at IS NULL', to, actor || null, kind, String(target));
   run('INSERT INTO notifications(user_id, actor_id, kind, target, title, extra) VALUES (?,?,?,?,?,?)',
@@ -333,7 +334,11 @@ setInterval(() => run("DELETE FROM notifications WHERE created_at < datetime('no
 addCol('users', 'photo', 'TEXT');
 addCol('users', 'email', 'TEXT');          // optional, never public; only to help the member recover the account
 addCol('users', 'sec_q', 'TEXT');          // security question written by the member
-addCol('users', 'sec_a_hash', 'TEXT');     // its answer, normalised (lower case, single spaces) and scrypt-hashed
+addCol('users', 'sec_a_hash', 'TEXT');
+addCol('users', 'notify_comments', 'INTEGER NOT NULL DEFAULT 1');   // in-site notification when someone comments on my poems
+addCol('users', 'notify_replies', 'INTEGER NOT NULL DEFAULT 1');    // ... when someone replies in a forum topic I wrote in
+addCol('users', 'hide_dir', 'INTEGER NOT NULL DEFAULT 0');          // 1 = not listed in the member directory (poet lists, home faces)
+addCol('users', 'allow_comments', 'INTEGER NOT NULL DEFAULT 1');    // Premium: 0 = no new comments on my poems     // its answer, normalised (lower case, single spaces) and scrypt-hashed
 // submission form (2026-12-06): extra categories, keywords, notes from the poet, "show first on my page"
 addCol('poems', 'cats', 'TEXT');        // all chosen categories as |Love|Nature| (category = the first one)
 addCol('poems', 'keywords', 'TEXT');    // comma-separated, at most 7
@@ -604,7 +609,10 @@ route('GET', '/api/health', () => ({ ok: true }));
 
 /* ---------- auth ---------- */
 route('GET', '/api/me', ({ user }) => ({ user: publicUser(user), unread: user ? unreadCount(user.id) : 0,
-  recovery: user ? { email: user.email || '', question: user.sec_q || '' } : null }));
+  recovery: user ? { email: user.email || '', question: user.sec_q || '' } : null, settings: user ? settingsOut(user) : null }));
+const settingsOut = u => ({ notifyComments: u.notify_comments !== 0, notifyReplies: u.notify_replies !== 0,
+  showInDirectory: u.hide_dir !== 1, allowComments: u.allow_comments !== 0 });
+const commentsClosed = u => !!(u && u.premium && u.allow_comments === 0);   // a Premium feature: lapses with Premium
 
 /* account recovery helpers */
 const secAnswer = v => String(v == null ? '' : v).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -714,7 +722,15 @@ route('PUT', '/api/me', (ctx) => {
   const u = needUser(ctx), b = ctx.body;
   const name = penName(b.name);
   run('UPDATE users SET pen_name=?, country=?, bio=? WHERE id=?', name, text(b.country, 'Country', { max: 40 }), text(b.bio, 'Bio', { max: 300 }), u.id);
-  return { user: publicUser(q1('SELECT * FROM users WHERE id=?', u.id)) };
+  const st = b.settings;
+  if (st && typeof st === 'object') {
+    const yes = (v, cur) => v === undefined ? cur : (bool(v) ? 1 : 0);
+    run('UPDATE users SET notify_comments=?, notify_replies=?, hide_dir=? WHERE id=?',
+      yes(st.notifyComments, u.notify_comments), yes(st.notifyReplies, u.notify_replies), st.showInDirectory === undefined ? u.hide_dir : (bool(st.showInDirectory) ? 0 : 1), u.id);
+    if (st.allowComments !== undefined && (u.premium || isStaff(u))) run('UPDATE users SET allow_comments=? WHERE id=?', bool(st.allowComments) ? 1 : 0, u.id);
+  }
+  const nu = q1('SELECT * FROM users WHERE id=?', u.id);
+  return { user: publicUser(nu), settings: settingsOut(nu) };
 });
 
 route('PUT', '/api/me/recovery', async (ctx) => {
@@ -835,7 +851,7 @@ route('GET', '/api/home', ({ uid }) => {
         ${REPLY_COUNT} AS replies FROM threads t JOIN users u ON u.id=t.user_id WHERE u.banned=0 ORDER BY t.last_at DESC LIMIT 5`),
     posts: qa('SELECT slug AS id, title, title_ro, substr(created_at,1,10) AS date FROM posts ORDER BY created_at DESC LIMIT 3'),
     // members with a profile photo first, then the other members, then classic poets
-    faces: qa('SELECT slug, pen_name, photo, banned FROM users WHERE banned=0 ORDER BY photo IS NULL, famous, created_at DESC, id DESC LIMIT 28')
+    faces: qa('SELECT slug, pen_name, photo, banned FROM users WHERE banned=0 AND hide_dir=0 ORDER BY photo IS NULL, famous, created_at DESC, id DESC LIMIT 28')
       .map(u => ({ id: u.slug, name: u.pen_name, photo: photoUrl(u) })),
     winners: qa('SELECT * FROM contests WHERE winners IS NOT NULL ORDER BY deadline DESC LIMIT 6').flatMap(c =>
       JSON.parse(c.winners).map((slug, i) => {
@@ -916,7 +932,7 @@ route('GET', '/api/poems/:slug', ({ uid, user, params, ip, req }) => {
   const contests = qa('SELECT c.slug AS id, c.title, c.title_ro FROM entries e JOIN contests c ON c.id=e.contest_id WHERE e.poem_id=?', poemId);
   const challenges = qa('SELECT c.id, c.title, c.title_ro FROM challenge_entries e JOIN challenges c ON c.id=e.challenge_id WHERE e.poem_id=?', poemId);
   const books = qa('SELECT b.slug AS id, b.title, b.title_ro, b.kind FROM book_poems bp JOIN books b ON b.id=bp.book_id WHERE bp.poem_id=?', poemId);
-  return { poem, poet: poetOut(author), comments, related, contests, challenges, books, canModerate: !!staff };
+  return { poem, poet: poetOut(author), comments, related, contests, challenges, books, canModerate: !!staff, commentsOff: commentsClosed(author) };
 });
 
 const MAX_CATS = 6, MAX_KEYWORDS = 7, POEMS_PER_DAY = 5;
@@ -997,8 +1013,9 @@ route('POST', '/api/poems/:slug/like', (ctx) => {
 route('POST', '/api/poems/:slug/comments', (ctx) => {
   const u = needUser(ctx);
   limit('comment:' + u.id, 60, 3600e3);
-  const p = q1(`SELECT p.id, p.user_id, p.slug, p.title FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`, ctx.params.slug);
+  const p = q1(`SELECT p.id, p.user_id, p.slug, p.title, u.premium, u.allow_comments FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`, ctx.params.slug);
   if (!p) throw new HttpError(404, 'Poem not found.');
+  if (commentsClosed(p) && p.user_id !== u.id && !isStaff(u)) throw new HttpError(403, 'The author has turned off comments on this poem.');
   run('INSERT INTO comments(poem_id, user_id, body) VALUES (?,?,?)', p.id, u.id, text(ctx.body.text, 'Comment', { required: true, max: 2000, multiline: true }));
   notify(p.user_id, u.id, 'comment', p.slug, p.title);
   return { ok: true };
@@ -1039,7 +1056,7 @@ route('GET', '/api/poets', ({ query }) => {
     : sort === 'liked' ? '(SELECT COUNT(*) FROM likes l JOIN poems p ON p.id=l.poem_id WHERE p.user_id=u.id AND l.user_id<>u.id) DESC, n DESC, u.id'
     : sort === 'active' ? '((SELECT COUNT(*) FROM comments c WHERE c.user_id=u.id) + (SELECT COUNT(*) FROM replies r WHERE r.user_id=u.id)) DESC, n DESC, u.id'
     : sort === 'poems' ? 'n DESC, u.id' : 'u.famous DESC, n DESC, u.id';
-  const cond = `${where.join(' AND ')} AND u.banned=0 AND (u.famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`;
+  const cond = `${where.join(' AND ')} AND u.banned=0 AND u.hide_dir=0 AND (u.famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`;
   const lim = Math.min(300, Math.max(1, parseInt(query.get('limit'), 10) || 300)), off = Math.max(0, parseInt(query.get('offset'), 10) || 0);
   const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u WHERE ${cond} ORDER BY ${order} LIMIT ? OFFSET ?`, ...args, lim, off);
   return { items: rows.map(poetOut), total: q1(`SELECT COUNT(*) n FROM users u WHERE ${cond}`, ...args).n };
@@ -1047,7 +1064,7 @@ route('GET', '/api/poets', ({ query }) => {
 /* member poets per country (for the poets hub table), and how many of them are real members, not samples */
 route('GET', '/api/poet-countries', () => {
   const rows = qa(`SELECT u.country, COUNT(*) n, SUM(CASE WHEN ${SAMPLE_SQL('u')} THEN 0 ELSE 1 END) nreal FROM users u
-     WHERE u.famous=0 AND u.banned=0 AND EXISTS(SELECT 1 FROM poems WHERE user_id=u.id) GROUP BY u.country`);
+     WHERE u.famous=0 AND u.banned=0 AND u.hide_dir=0 AND EXISTS(SELECT 1 FROM poems WHERE user_id=u.id) GROUP BY u.country`);
   return { countries: Object.fromEntries(rows.filter(r => r.country).map(r => [r.country, r.n])), real: rows.reduce((a, r) => a + r.nreal, 0) };
 });
 function poetBySlug(ctx) {
@@ -1367,9 +1384,9 @@ route('GET', '/api/community', () => {
       UNION ALL SELECT 'book', b.slug, b.title, u.slug, u.pen_name, b.created_at
         FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0
       UNION ALL SELECT 'join', u.slug, '', u.slug, u.pen_name, u.created_at
-        FROM users u WHERE u.famous=0 AND u.username IS NOT NULL AND u.banned=0
+        FROM users u WHERE u.famous=0 AND u.username IS NOT NULL AND u.banned=0 AND u.hide_dir=0
     ) ORDER BY at DESC LIMIT 40`).map(a => ({ ...a, at: a.at.slice(0, 10) }));
-  const newest = qa('SELECT * FROM users WHERE famous=0 AND banned=0 AND username IS NOT NULL ORDER BY created_at DESC LIMIT 8').map(poetOut);
+  const newest = qa('SELECT * FROM users WHERE famous=0 AND banned=0 AND hide_dir=0 AND username IS NOT NULL ORDER BY created_at DESC LIMIT 8').map(poetOut);
   const topPoets = qa(`SELECT u.*, COALESCE((SELECT SUM(${LIKES_EXPR}) FROM poems p WHERE p.user_id=u.id),0) AS score FROM users u
       WHERE u.famous=0 AND u.banned=0 ORDER BY score DESC LIMIT 8`).map(u => ({ ...poetOut(u), likes: u.score }));
   return {

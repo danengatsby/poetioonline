@@ -214,7 +214,7 @@ pages.poem = async (params, id) => {
         ${P.ME&&!p.mine?`<button class="btn-ghost report-btn" data-kind="poem" data-target="${esc(p.id)}">⚑ ${t("Report")}</button>`:""}
       </div>
       <h3>${t("Comments")} (${d.comments.length})</h3>
-      ${P.commentsBlock(d.comments,{canPost:!!P.ME,next:"/poem/"+p.id,delPath:"/comments/",reportKind:"comment"})}
+      ${P.commentsBlock(d.comments,{canPost:!!P.ME,next:"/poem/"+p.id,delPath:"/comments/",reportKind:"comment",closed:!!d.commentsOff&&!(P.ME&&(P.ME.id===d.poet.id||d.canModerate))})}
     </article>
   </div><aside class="side stack">
     <div class="card"><h3>${t("About the poet")}</h3><div class="byline">${P.avatar(poet.name)}<a href="#/poet/${esc(poet.id)}"><b>${esc(poet.name)}</b></a></div><p class="small">${esc(L(poet,"bio"))}</p><p class="small muted">${tn(poet.poems,"{n} poem","{n} poems")}</p></div>
@@ -728,51 +728,92 @@ pages.my.after = () => {
   document.querySelectorAll(".snip-copy").forEach(b=>b.onclick=()=>{ const ta=$("#"+b.dataset.for); ta.select(); copy(ta.value); });
   document.querySelectorAll(".snip textarea").forEach(ta=>ta.onfocus=()=>ta.select());
 };
+/* ---------- Profile & Settings (reference layout: links, peach Profile box, Yes/No settings, Premium box, sidebar) ---------- */
 pages.account = async () => {
   if(!P.ME) return P.needLogin("/account");
-  const me=P.ME, rec=(await api("GET","/me")).recovery||{email:"",question:""};
-  return `<div class="narrow stack">
-  <div class="card"><h1>${t("Your Profile")}</h1><p class="muted small">${t("Signed in as {user}",{user:me.username})} ${P.premiumBadge(me.premium)}${P.roleBadge(me.role)} · <a href="#/poet/me">${t("View my page")}</a></p>
+  const [r, side]=await Promise.all([api("GET","/me"), P.sidebar()]);
+  const me=r.user||P.ME, rec=r.recovery||{email:"",question:""}, st=r.settings||{};
+  const premium=me.premium||me.role==="admin"||me.role==="editor";
+  const jump=(id,l)=>`<a href="#/account" data-jump="${id}">${l}</a>`;
+  const yn=(name,on,label,note="",dis=false)=>`<div class="set-row"><div class="set-label">${label}</div>
+    <label class="set-radio"><input type="radio" name="${name}" value="1"${on?" checked":""}${dis?" disabled":""}> ${t("Yes")}</label>
+    <label class="set-radio"><input type="radio" name="${name}" value="0"${on?"":" checked"}${dis?" disabled":""}> ${t("No")}</label>
+    ${note?`<div class="set-note">${note}</div>`:""}</div>`;
+  const link=`${location.origin}/poet/${me.id}`;
+  return `<div class="grid"><div><div class="acct-box">
+    <h1 class="reg-title">${t("Profile & Settings")}</h1>
+    <p>${t("Manage your POETIO settings and personal information on this page.")} ${P.premiumBadge(me.premium)}${P.roleBadge(me.role)}</p>
+    <p class="acct-links">${jump("photo",t("Change Profile Photo"))}<br>${jump("password",t("Change Password"))}<br>${jump("recovery",t("Change Email Address"))}<br>${jump("recovery",t("Change Security Question and Answer"))}</p>
+    <p class="acct-tabs">${jump("profile",t("Profile"))} | ${jump("settings",t("Settings"))} | ${jump("data",t("Your data"))} <b class="acct-req">${t("Fields marked * are required.")}</b></p>
     <form id="prof-form">
-      <label for="p-name">${t("Pen name")}</label><input id="p-name" required minlength="2" maxlength="40" value="${esc(me.name)}">
-      <label for="p-country">${t("Country")}</label><select id="p-country">${P.countryOptions(me.country)}</select>
-      <label for="p-bio">${t("Short bio")}</label><textarea id="p-bio" class="short" maxlength="300">${esc(me.bio)}</textarea>
-      <p style="margin-top:16px"><button>${t("Save Profile")}</button></p>
-    </form></div>
-  <div class="card" id="photo"><h2>${t("Profile photo")}</h2>
+    <h2 id="profile" class="acct-h">${t("Profile")}</h2>
+    <div class="acct-peach">
+      <label for="p-name">${t("Pen Name:")}<span class="req">*</span></label><input id="p-name" required minlength="2" maxlength="40" value="${esc(me.name)}">
+      <span class="set-note">${t("Shown on your poems and comments.")}</span>
+      <div class="acct-field"><b>${t("Link to Your Poems:")}</b><br><a href="#/poet/${esc(me.id)}">${esc(link)}</a>
+        <span class="set-note">${t("User name: {user}. User names cannot be changed.",{user:me.username})}</span></div>
+      <label for="p-email-ro">${t("E-mail:")}</label>
+      <div class="acct-inline"><input id="p-email-ro" class="acct-ro" readonly tabindex="-1" value="${esc(rec.email||"")}" placeholder="${esc(t("(none)"))}"> ${jump("recovery",t("Update Email"))}</div>
+      <label for="p-country">${t("Country:")}</label><select id="p-country">${P.countryOptions(me.country)}</select>
+      <label for="p-bio">${t("Short bio:")}</label><textarea id="p-bio" class="short" maxlength="300">${esc(me.bio)}</textarea>
+    </div>
+    <h2 id="settings" class="acct-h">${t("Settings")}</h2>
+    ${yn("s-nc",st.notifyComments!==false,t("Comment Notifications:"),t("Notify me (in My Member Area) when someone comments on my poetry."))}
+    ${yn("s-nr",st.notifyReplies!==false,t("Reply Notifications:"),t("Notify me when someone replies in a forum topic I wrote in."))}
+    ${yn("s-dir",st.showInDirectory!==false,t("Show Me in the Member Directory:"),t("When set to No, you are left out of the poet lists and the member faces on the home page. Your poems and your poet page stay public."))}
+    <div class="acct-peach acct-prem">
+      <h3><a href="#/premium">${t("Premium Member Features")}</a></h3>
+      ${yn("s-ac",st.allowComments!==false,t("Allow Commenting on My Poetry:"),premium?t("When set to No, nobody can leave new comments on your poems."):t("This is a {premium} feature.",{premium:P.html(`<a href="#/premium">${t("Premium")}</a>`)}),!premium)}
+    </div>
+    <hr class="acct-hr">
+    <p class="acct-btns"><button class="reg-btn">${t("Submit")}</button> <button type="button" class="reg-btn" id="prof-cancel">${t("Cancel")}</button></p>
+    </form>
+
+    <h2 id="photo" class="acct-h">${t("Profile photo")}</h2>
     <div class="photo-row">${P.avatar(me.name,"avatar-lg",me.photo)}<div class="grow">
       <p class="small muted">${t("JPG, PNG or WebP. It appears on your poet page and next to your name. Use a photo of yourself or an image you have the right to use.")}</p>
       <label for="ph-file" class="sr-only">${t("Choose a photo")}</label><input type="file" id="ph-file" accept="image/jpeg,image/png,image/webp">
-      <p class="mt-sm"><button type="button" id="ph-up">${t("Upload photo")}</button> ${me.photo?`<button type="button" class="btn-ghost" id="ph-del">${t("Remove photo")}</button>`:""}</p>
-    </div></div></div>
-  <div class="card"><h2>${t("Premium")}</h2>${me.premium?`<p>★ ${t("Your account is Premium.")} <a href="#/stats">${t("See your statistics")}</a></p>`:`<p class="muted">${t("Unlimited books, statistics and advanced tools.")} <a href="#/premium">${t("Learn more")}</a></p>`}</div>
-  <div class="card" id="recovery"><h2>${t("Account recovery")}</h2>
+      <p class="mt-sm"><button type="button" class="reg-btn" id="ph-up">${t("Upload photo")}</button> ${me.photo?`<button type="button" class="btn-ghost" id="ph-del">${t("Remove photo")}</button>`:""}</p>
+    </div></div>
+
+    <h2 id="password" class="acct-h">${t("Change password")}</h2>
+    <form id="pw-form" class="acct-form">
+      <label for="pw-cur">${t("Current password")}</label><input id="pw-cur" type="password" autocomplete="current-password" required>
+      <label for="pw-new">${t("New password")}</label><input id="pw-new" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+      <p class="mt-sm"><button class="reg-btn">${t("Change Password")}</button></p>
+    </form>
+
+    <h2 id="recovery" class="acct-h">${t("E-mail and Security Question")}</h2>
     <p class="small muted">${t("If you forget your password, you can set a new one by answering your security question. Your e-mail address is optional and never shown publicly.")}</p>
     ${rec.question?"":`<p class="warn-line">${t("Your account has no security question yet: add one so you can recover it.")}</p>`}
-    <form id="rec-form">
+    <form id="rec-form" class="acct-form">
       <label for="rc-email">${t("E-mail (optional)")}</label><input id="rc-email" type="email" maxlength="120" value="${esc(rec.email)}">
       <label for="rc-q">${t("Security question")}</label><input id="rc-q" ${rec.question?"":"required "}minlength="5" maxlength="120" value="${esc(rec.question)}">
       <label for="rc-a">${t("Answer")} ${rec.question?`<span class="muted small">(${t("leave empty to keep the current answer")})</span>`:""}</label><input id="rc-a" ${rec.question?"":"required "}minlength="2" maxlength="80" autocomplete="off">
       <label for="rc-pw">${t("Current password")}</label><input id="rc-pw" type="password" autocomplete="current-password" required>
-      <p style="margin-top:16px"><button>${t("Save")}</button></p>
-    </form></div>
-  <div class="card"><h2>${t("Change password")}</h2>
-    <form id="pw-form">
-      <label for="pw-cur">${t("Current password")}</label><input id="pw-cur" type="password" autocomplete="current-password" required>
-      <label for="pw-new">${t("New password")}</label><input id="pw-new" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
-      <p style="margin-top:16px"><button>${t("Change Password")}</button></p>
-    </form></div>
-  <div class="card"><h2>${t("Your data")}</h2><p class="small muted">${t("Download a copy of everything POETIO keeps about you, or delete your account and everything you published.")} <a href="#/privacy">${t("Privacy Policy")}</a></p>
+      <p class="mt-sm"><button class="reg-btn">${t("Save")}</button></p>
+    </form>
+
+    <h2 class="acct-h">${t("Premium")}</h2>${me.premium?`<p>★ ${t("Your account is Premium.")} <a href="#/stats">${t("See your statistics")}</a></p>`:`<p class="muted">${t("Unlimited books, statistics and advanced tools.")} <a href="#/premium">${t("Learn more")}</a></p>`}
+
+    <h2 id="data" class="acct-h">${t("Your data")}</h2><p class="small muted">${t("Download a copy of everything POETIO keeps about you, or delete your account and everything you published.")} <a href="#/privacy">${t("Privacy Policy")}</a></p>
     <p><button class="btn-ghost" id="export-btn">⬇ ${t("Download my data")}</button></p>
-    <form id="del-form"><label for="del-pw">${t("Delete my account — type your password to confirm")}</label><input id="del-pw" type="password" autocomplete="current-password" required>
-      <p style="margin-top:12px"><button class="btn-danger">${t("Delete my account")}</button></p></form></div>
-  <div class="card"><button class="btn-ghost" id="signout">${t("Sign out")}</button></div></div>`;
+    <form id="del-form" class="acct-form"><label for="del-pw">${t("Delete my account — type your password to confirm")}</label><input id="del-pw" type="password" autocomplete="current-password" required>
+      <p class="mt-sm"><button class="btn-danger">${t("Delete my account")}</button></p></form>
+    <hr class="acct-hr">
+    <p><button class="btn-ghost" id="signout">${t("Sign out")}</button></p>
+  </div></div>${side}</div>`;
 };
 pages.account.after = () => {
   const pf=$("#prof-form"); if(!pf) return;
+  $$("[data-jump]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const el=document.getElementById(a.dataset.jump); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); });
+  const radio=n=>{ const x=$(`input[name="${n}"]:checked`); return x?x.value==="1":undefined; };
   pf.onsubmit=async e=>{ e.preventDefault(); const b=$("button",pf); P.busy(b,true);
-    try{ const r=await api("PUT","/me",{name:$("#p-name").value,country:$("#p-country").value,bio:$("#p-bio").value}); P.ME=r.user; P.renderUser(); P.invalidate(); P.toast(t("Profile saved")); }
+    try{ const settings={notifyComments:radio("s-nc"),notifyReplies:radio("s-nr"),showInDirectory:radio("s-dir")};
+      if(!$('input[name="s-ac"]').disabled) settings.allowComments=radio("s-ac");
+      const r=await api("PUT","/me",{name:$("#p-name").value,country:$("#p-country").value,bio:$("#p-bio").value,settings}); P.ME=r.user; P.renderUser(); P.invalidate(); P.toast(t("Profile saved")); }
     catch(err){ P.toast(err.message); } finally{ P.busy(b,false); } };
+  $("#prof-cancel").onclick=()=>P.route({keepScroll:true});   // drops the unsaved changes
   const up=$("#ph-up"), del=$("#ph-del");
   up.onclick=async()=>{ const f=$("#ph-file").files[0]; if(!f){ P.toast(t("Choose a photo first.")); return; } P.busy(up,true);
     try{ const data=await shrinkPhoto(f); const r=await api("PUT","/me/photo",{data}); P.ME=r.user; P.renderUser(); P.invalidate(); P.toast(t("Photo saved")); P.route({keepScroll:true}); }
