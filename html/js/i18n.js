@@ -445,5 +445,7 @@ Object.assign(window.RO, {
 "Short":"Scurte",
 "Copyright Information":"Drepturi de autor",
 "Most Poems":"Cele mai multe poezii",
-"Poetry Challenges":"Provocări de poezie"
+"Poetry Challenges":"Provocări de poezie",
+"Privacy and cookie settings":"Setări de confidențialitate și cookie-uri",
+"POETIO uses one necessary sign-in cookie. No ads, no tracking, no third-party cookies.":"POETIO folosește un singur cookie, necesar pentru autentificare. Fără reclame, fără urmărire, fără cookie-uri de la terți."
 });

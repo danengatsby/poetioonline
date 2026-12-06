@@ -229,7 +229,9 @@ function renderChrome(){
         ...["Sonnet","Ballad"].map(f=>["#/poems?type=famous&form="+enc(f),`${cl} - ${P.formName(f)}`]),["#/poems?type=famous&sort=short",`${cl} - ${t("Short")}`]])}</div>
     <div><h4>${cp}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],["#/poets?type=famous&sort=liked",`${cp} - ${t("Most Liked")}`],["#/poets?type=famous&sort=poems",`${cp} - ${t("Most Poems")}`],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${cp} - ${t(c)}`])])}</div>
     <div><h4>${t("Poetry Resources")}</h4>${links(resources)}</div>
-  </div>`;
+  </div>
+  <div class="foot-consent"><a href="#/privacy#cookies">${t("Privacy and cookie settings")}</a>
+    <div>${t("POETIO uses one necessary sign-in cookie. No ads, no tracking, no third-party cookies.")}</div></div>`;
   $$(".lang-switch button").forEach(b=>b.onclick=()=>P.setLang(b.dataset.lang));
   $("#search-form").addEventListener("submit",e=>{ e.preventDefault(); location.hash="#/search?q="+enc($("#search-input").value.trim()); });
   $("#menu-toggle").addEventListener("click",e=>{ const open=$("#mainnav").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded",String(open)); });

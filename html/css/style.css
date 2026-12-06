@@ -830,3 +830,10 @@ input.acct-ro{background:#e4e4e4!important;max-width:240px!important}
 .site-footer .footer-grid a{font-size:.65rem;line-height:1.35;padding:4px 0;color:#f6dfb8}
 .site-footer .footer-grid a:hover{color:#fff;text-decoration:underline}
 @media (max-width:640px){ .site-footer .footer-grid a{font-size:.8rem;padding:5px 0} .site-footer h4{font-size:.95rem} }
+
+/* bottom strip under the footer (reference: white, centred, blue link and one small line) */
+.site-footer{padding-bottom:0}
+.footer-grid{padding-bottom:30px}
+.foot-consent{background:#fff;color:#222;text-align:center;font-size:.8rem;line-height:1.4;padding:10px 12px 14px;border-top:1px solid #ddd}
+.foot-consent a{color:#1a62d6;font-size:.95rem;text-decoration:none}
+.foot-consent a:hover{text-decoration:underline}
