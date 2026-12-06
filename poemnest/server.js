@@ -887,10 +887,18 @@ route('POST', '/api/reports', (ctx) => {
 
 /* ---------- poets ---------- */
 route('GET', '/api/poets', ({ query }) => {
-  const type = query.get('type'), country = String(query.get('country') || '').slice(0, 60);
+  const type = query.get('type'), country = String(query.get('country') || '').slice(0, 60), q = String(query.get('q') || '').trim().slice(0, 60);
   const where = [type === 'famous' ? 'u.famous=1' : type === 'member' ? 'u.famous=0' : '1'], args = [];
-  if (country) { where.push('u.country=?'); args.push(country); }
-  const order = query.get('sort') === 'new' ? 'u.famous, u.created_at DESC, u.id DESC' : 'u.famous DESC, n DESC, u.id';   // new = newest members first
+  if (country) {   // classic poets from England/Scotland/Wales also count as United Kingdom
+    if (country === 'United Kingdom') where.push(`u.country IN ('United Kingdom','England','Scotland','Wales','Northern Ireland')`);
+    else { where.push('u.country=?'); args.push(country); }
+  }
+  if (q) { where.push(`u.pen_name LIKE ? ESCAPE '\\'`); args.push(likeEsc(q)); }
+  const sort = query.get('sort');
+  const order = sort === 'new' ? 'u.famous, u.created_at DESC, u.id DESC'   // newest members first
+    : sort === 'liked' ? '(SELECT COUNT(*) FROM likes l JOIN poems p ON p.id=l.poem_id WHERE p.user_id=u.id AND l.user_id<>u.id) DESC, n DESC, u.id'
+    : sort === 'active' ? '((SELECT COUNT(*) FROM comments c WHERE c.user_id=u.id) + (SELECT COUNT(*) FROM replies r WHERE r.user_id=u.id)) DESC, n DESC, u.id'
+    : sort === 'poems' ? 'n DESC, u.id' : 'u.famous DESC, n DESC, u.id';
   const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u
      WHERE ${where.join(' AND ')} AND u.banned=0 AND (u.famous=1 OR (SELECT COUNT(*) FROM poems WHERE user_id=u.id) > 0)
      ORDER BY ${order} LIMIT 300`, ...args);

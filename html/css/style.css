@@ -593,3 +593,23 @@ label.check input{width:auto;margin-top:.35em}
 .related li{padding:3px 0}
 .search-sum{background:#f3f6fa;border:1px solid #d6dbe3;border-radius:6px;padding:8px 12px;font-size:.92rem}
 @media (max-width:640px){.ps-row input{min-width:0;width:100%}}
+
+/* poets hub, flags */
+.flag{font-family:"Twemoji Country Flags","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:1.45rem;line-height:1;vertical-align:-.15em}
+.poets-hub h1{color:#2c3a6b;line-height:1.15}
+.poets-hub h2{color:#4a4a4a;font-size:1.4rem;margin:22px 0 10px}
+.poets-hub hr{border:0;border-top:1px solid #d6dbe3;margin:18px 0}
+.poets-banner{display:flex;align-items:center;gap:18px;border-radius:10px;padding:26px 28px;margin:12px 0;color:#fff;
+  background:linear-gradient(120deg,#0f2f57,#245c8f 55%,#c9973f)}
+.poets-banner span:first-child{font-size:3.6rem}
+.pb-text{font-family:Lora,Georgia,serif;font-size:1.6rem;font-style:italic}
+.poet-search{display:flex;gap:8px;max-width:440px}
+.poet-search input{margin:0}
+.plain-links{list-style:none;margin:0;padding:0}
+.plain-links li{padding:2px 0}
+.poet-quote{font-size:2.4rem;text-align:center;background:#f6f1e6;border-radius:10px;padding:16px;margin:6px 0 12px}
+.country-table td,.country-table th{padding:7px 10px}
+.country-table th{background:#0f4c81;color:#fff}
+.country-table tbody tr:nth-child(odd){background:#f2f2f2}
+.country-table .center{text-align:center;width:90px}
+.country-table .num{width:80px}

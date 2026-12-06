@@ -239,17 +239,49 @@ pages.poem.after = (params, id) => {
 
 /* ---------- poets ---------- */
 pages.poets = async (params) => {
-  const type=params.get("type")||"all", country=params.get("country")||"", sort=params.get("sort")==="new"?"new":"";
-  const q=new URLSearchParams({type}); if(country) q.set("country",country); if(sort) q.set("sort",sort);
+  if(!["type","country","sort","q"].some(k=>params.has(k))) return poetsHub();   // bare /poets: the poets hub
+  const type=params.get("type")||"all", country=params.get("country")||"", sort=POET_SORTS[params.get("sort")]?params.get("sort"):"", search=(params.get("q")||"").trim();
+  const q=new URLSearchParams({type}); if(country) q.set("country",country); if(sort) q.set("sort",sort); if(search) q.set("q",search);
   const r=await api("GET","/poets?"+q);
-  const plain=!country&&!sort;
-  const tab=(k,l)=>`<a href="#/poets${k==="all"?"":"?type="+k}" class="${plain&&type===k?"active":""}">${l}</a>`;
-  const title = country ? `${type==="famous"?t("Classic Poets"):t("Poets")} – ${t(country)}` : sort ? t("New Poets") : t("Poets");
+  const plain=!country&&!sort&&!search;
+  const tab=(k,l)=>`<a href="#/poets?type=${k}" class="${plain&&type===k?"active":""}">${l}</a>`;
+  const title = search ? t("Poets matching “{q}”",{q:search}) : country ? `${type==="famous"?t("Classic Poets"):type==="member"?t("Member Poets"):t("Poets")} – ${P.countryName(country)}` : sort ? t(POET_SORTS[sort]) : t("Poets");
   return `<h1>${esc(title)}</h1><p class="muted">${t("Discover classic poets and the members writing today.")}</p>
-  <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}<a href="#/poets?type=member&sort=new" class="${sort&&!country?"active":""}">${t("New Poets")}</a>${tab("famous",t("Classic Poets"))}</div>
+  <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}<a href="#/poets?type=member&sort=new" class="${sort==="new"&&!country&&!search?"active":""}">${t("New Poets")}</a>${tab("famous",t("Classic Poets"))}</div>
   <div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("No poets yet.")}</p>`}</div>`;
 };
+pages.poets.after = () => {
+  const f=$("#poet-search"); if(f) f.onsubmit=e=>{ e.preventDefault(); const q=$("#poet-q").value.trim(); location.hash=q?"#/poets?q="+enc(q):"#/poets?type=member"; };
+};
 const POET_PAGE = 30;
+const POET_SORTS = {new:"New Poets", poems:"Poets with the Most Poems", liked:"Most Liked Poets", active:"Most Active in the Community"};
+async function poetsHub(){
+  const [members, side] = await Promise.all([api("GET","/poets?type=member"), P.sidebar()]);
+  const counts=new Map(); members.items.forEach(p=>{ const c=P.countryCode(p.country); if(c) counts.set(c,(counts.get(c)||0)+1); });
+  const rows=P.COUNTRIES.map(([c,n])=>({c,n,label:P.countryName(n),k:counts.get(c)||0})).sort((a,b)=>a.label.localeCompare(b.label,P.lang));
+  return `<div class="grid"><div class="poets-hub">
+    <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » ${t("Poets")}</div>
+    <h1>${t("Discover POETIO Member Poets | International & Contemporary Poets")}</h1>
+    <p>${t("Search and find the contemporary poets who publish on POETIO, read their poems and follow the ones you like. You can also browse poets by country.")}</p>
+    <div class="poets-banner" aria-hidden="true"><span>🌍</span><span class="pb-text">${t("Poets from every country, one community")}</span></div>
+    <p>${t("POETIO is a young international community: {n} member poets so far, writing in Romanian, English and many other languages. Search for a poet by name, look through the lists below, or see the poets of each country.",{n:members.items.length})}</p>
+    <form id="poet-search" class="poet-search" role="search"><input id="poet-q" type="search" maxlength="60" placeholder="${esc(t("Search for a poet…"))}" aria-label="${esc(t("Search for a poet…"))}"><button class="btn-post">${t("Search")}</button></form>
+    <hr>
+    <h2>${t("Member Poets")}</h2>
+    <ul class="plain-links">${[["#/poets?type=member&sort=new","New Poets"],["#/poets?type=member&sort=poems","Poets with the Most Poems"],["#/poets?type=member&sort=liked","Most Liked Poets"],["#/poets?type=member&sort=active","Most Active in the Community"],["#/poets?type=member","All Member Poets"],["#/contests","Contest Winners"]].map(([h,l])=>`<li><a href="${h}">${t(l)}</a></li>`).join("")}</ul>
+    <h2>${t("Classic Poets")}</h2>
+    <ul class="plain-links"><li><a href="#/poets?type=famous">${t("All Classic Poets")}</a></li><li><a href="#/links">${t("Classic Poets by Country")}</a></li></ul>
+    <h2>${t("What is a Poet?")}</h2>
+    <div class="poet-quote" aria-hidden="true">✒️</div>
+    <p>${t("A poet is someone who pays close attention to the world and to words, and who tries to put into lines what is hard to say any other way. Some poets write every day; others write a few poems in a lifetime. Some publish books; most write for themselves, for the people they love, or for a reader they will never meet.")}</p>
+    <p>${t("What poets share is the work: listening to the sound of a line, choosing one word over another, cutting what does not belong, and trusting a single image to carry a feeling. Anyone who does that work is a poet, whatever their age, country or language. On POETIO, every member who publishes a poem has a poet page.")}</p>
+    <h2 id="countries">${t("Member Poets by Country")}</h2>
+    <div class="table-wrap"><table class="data country-table"><thead><tr><th>${t("Country")}</th><th class="num">${t("Poets")}</th><th class="center">${t("Flag")}</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td><a href="#/poets?type=member&country=${enc(r.n)}">${esc(r.label)}</a></td><td class="num">${r.k||""}</td><td class="center">${P.flag(r.n)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="small muted">${t("Flags: Twemoji, licensed CC BY 4.0.")}</p>
+  </div>${side}</div>`;
+}
 const SORTS = {date:"Date", title:"Title", views:"Views", liked:"Likes"};
 pages.poet = async (params, id, rel) => {
   if(id==="me"&&!P.ME) return P.needLogin("/poet/me");
@@ -292,7 +324,7 @@ pages.poet = async (params, id, rel) => {
   const bioTab = `<div class="card">${L(poet,"bio")?P.paras(L(poet,"bio")):`<p class="muted">${poet.me?t("You have not written a bio yet."):t("This poet has not written a bio yet.")}</p>`}
       ${poet.me?`<p><a class="btn btn-sm btn-ghost" href="#/account">${t("Edit profile")}</a></p>`:""}
       <table class="kv">${poet.famous?(poet.years?`<tr><th>${t("Years")}</th><td>${esc(poet.years)}</td></tr>`:""):`<tr><th>${t("Member since")}</th><td>${P.fmtDate(poet.joined)}</td></tr>`}
-        ${poet.country?`<tr><th>${t("Country")}</th><td>${esc(poet.country)}</td></tr>`:""}
+        ${poet.country?`<tr><th>${t("Country")}</th><td>${P.flag(poet.country)} ${esc(P.countryName(poet.country))}</td></tr>`:""}
         <tr><th>${t("Poems")}</th><td>${poet.poems}</td></tr><tr><th>${t("Likes received")}</th><td>${poet.likes}</td></tr></table></div>
     ${books}`;
 
@@ -467,7 +499,7 @@ pages.join = (params) => {
       <label for="a-user">${t("Username")} <span class="muted small">(${t("3–24 letters, numbers or _ — used to sign in and in your profile link")})</span></label><input id="a-user" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}">
       <label for="a-name">${t("Pen name")} <span class="muted small">(${t("shown on your poems")})</span></label><input id="a-name" required minlength="2" maxlength="40">
       <label for="a-pass">${t("Password")} <span class="muted small">(${t("at least 8 characters")})</span></label><input id="a-pass" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
-      <label for="a-country">${t("Country (optional)")}</label><input id="a-country" maxlength="40">
+      <label for="a-country">${t("Country (optional)")}</label><select id="a-country">${P.countryOptions("")}</select>
       <label for="a-bio">${t("Short bio (optional)")}</label><textarea id="a-bio" class="short" maxlength="300"></textarea>
       <div class="hp" aria-hidden="true"><label for="a-web">Website</label><input id="a-web" tabindex="-1" autocomplete="off"></div>
       <label class="inline check"><input type="checkbox" id="a-accept" required> <span>${t("I am at least 16 and I accept {terms} and {privacy}.",{terms:P.html(`<a href="#/terms" target="_blank">${t("the Terms of Use")}</a>`),privacy:P.html(`<a href="#/privacy" target="_blank">${t("the Privacy Policy")}</a>`)})}</span></label>
@@ -629,7 +661,7 @@ pages.account = () => {
   <div class="card"><h1>${t("Your Profile")}</h1><p class="muted small">${t("Signed in as {user}",{user:me.username})} ${P.premiumBadge(me.premium)}${P.roleBadge(me.role)} · <a href="#/poet/me">${t("View my page")}</a></p>
     <form id="prof-form">
       <label for="p-name">${t("Pen name")}</label><input id="p-name" required minlength="2" maxlength="40" value="${esc(me.name)}">
-      <label for="p-country">${t("Country")}</label><input id="p-country" maxlength="40" value="${esc(me.country)}">
+      <label for="p-country">${t("Country")}</label><select id="p-country">${P.countryOptions(me.country)}</select>
       <label for="p-bio">${t("Short bio")}</label><textarea id="p-bio" class="short" maxlength="300">${esc(me.bio)}</textarea>
       <p style="margin-top:16px"><button>${t("Save Profile")}</button></p>
     </form></div>
