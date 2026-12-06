@@ -188,7 +188,7 @@ function renderChrome(){
   </div></div>
   <nav class="mainnav" id="mainnav"><div class="wrap">
     <div class="nav-row">
-      <a href="#/" data-nav="home" class="nb-home" aria-label="${esc(t("Home"))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></a>
+      <a href="#/" data-nav="home" class="nb-home" aria-label="${esc(t("Home"))}"><svg viewBox="0 0 14 15" width="14" height="15" aria-hidden="true"><path fill="currentColor" d="M7 0 0 6.6h1.8V15h3.7v-4.6h3V15h3.7V6.6H14z"/></svg></a>
       <a href="#/write" data-nav="write" class="nb-green"${navTip("Submit")}>Submit</a>
       <span id="user-tabs"></span>
       <a href="#/contests" data-nav="contests" class="nb-orange"${navTip("Contests")}>Contests</a>

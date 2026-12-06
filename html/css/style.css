@@ -657,6 +657,7 @@ table.data.choose-table th{background:var(--nav-d,#0d3b66);color:#fff;text-trans
 .mainnav a.nb-orange,.mainnav a.nb-orange.active{background:#cc7722}
 .mainnav a.nb-grey,.mainnav a.nb-grey.active{background:#696969}
 .mainnav a.nb-sky,.mainnav a.nb-sky.active{background:#4682b4}
-.mainnav a.nb-home{padding:10px 5px}
+.mainnav a.nb-home{padding:10px 8.5px}
 .mainnav a.nb-sky[href="#/my"],.mainnav a.nb-sky[href="#/join"],.mainnav a#nav-bell{padding-left:11px;padding-right:11px}
 .mainnav a.nb-sky:has(> svg){padding-left:11px;padding-right:11px}
+.mainnav .nb-home svg{width:14px;height:15px}
