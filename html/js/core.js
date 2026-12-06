@@ -161,6 +161,7 @@ const NAV2 = [
 ];
 const BELL_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.6-1.6-1.7V10a5.4 5.4 0 0 0-4.2-5.3V4a1.2 1.2 0 0 0-2.4 0v.7A5.4 5.4 0 0 0 6.6 10v4.7L5 16.4v1h14z"/></svg>`;
 const USER_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path fill="currentColor" d="M3.5 21c.6-4.6 4-7 8.5-7s7.9 2.4 8.5 7z"/></svg>`;
+const FOOT_COUNTRIES = ["Romania","Moldova","England","Scotland","Ireland","United States","Canada","France","Germany","Austria","Spain","Italy"];
 function renderChrome(){
   document.documentElement.lang = P.lang;
   $("#site-header").innerHTML = `
@@ -178,7 +179,7 @@ function renderChrome(){
       <a href="#/write" data-nav="write" class="nb-green">${t("Submit")}</a>
       <span id="user-tabs"></span>
       <a href="#/contests" data-nav="contests" class="nb-orange">${t("Contests")}</a>
-      <a href="#/poems?sort=featured" class="nb-sky">${t("Recommended")}</a>
+      <a href="#/featured" data-nav="featured" class="nb-sky">${t("Recommended")}</a>
       <a href="#/tools" class="nb-orange">${t("Fun & Games")}</a>
       <a href="#/poems" data-nav="poems">${t("Poems")}</a>
       <a href="#/poets" data-nav="poets">${t("Poets")}</a>
@@ -198,9 +199,11 @@ function renderChrome(){
   </div></div>
   <div class="wrap footer-grid">
     <div><h4>${t("Member Area")}</h4>${links(T([["#/my","My Member Area"],["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
-    <div><h4>${t("Member Poems")}</h4>${links(T([["#/poems?sort=featured","Recommended Poems"],["#/poems?type=member","New Poems"],["#/poems?sort=liked","Most Liked Poems"]]))}
-      <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member","Member Poets"],["#/poets","All Poets"],["#/community","Community Activity"]]))}</div>
-    <div><h4>${t("Poems by Topic")}</h4>${links(PN.categories.slice(0,12).map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}</div>
+    <div><h4>${t("Member Poems")}</h4>${links(T([["#/featured","Recommended Poems of the Week"],["#/poems?type=member","New Poems"],["#/poems?type=member&sort=liked","Most Liked Poems"],["#/poems?type=member&sort=views","Most Read Poems"]]))}
+      <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member","Member Poets"],["#/poets?type=member&sort=new","New Poets"],["#/poets","All Poets"],["#/community","Community Activity"]]))}
+      <h4>${t("Classic Poems")}</h4>${links([["#/poems?type=famous",t("All Classic Poems")],...["ro","en","fr","de","es","it"].map(l=>["#/poems?type=famous&lang="+l,`${t("Classic Poems")} – ${P.langName(l)}`])])}</div>
+    <div><h4>${t("Classic Poets")}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${t("Classic Poets")} – ${t(c)}`])])}
+      <h4>${t("Poems by Topic")}</h4>${links(PN.categories.map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}</div>
     <div><h4>${t("Poetry Resources")}</h4>${links(T([["#/forms","Poetic Forms"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],["#/tools/analysis","Poem Analysis"],["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"]]))}</div>
   </div>`;
   $$(".lang-switch button").forEach(b=>b.onclick=()=>P.setLang(b.dataset.lang));

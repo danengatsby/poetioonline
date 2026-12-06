@@ -303,6 +303,7 @@ addCol('poems', 'cats', 'TEXT');        // all chosen categories as |Love|Nature
 addCol('poems', 'keywords', 'TEXT');    // comma-separated, at most 7
 addCol('poems', 'notes', 'TEXT');
 addCol('poems', 'pinned', 'INTEGER NOT NULL DEFAULT 0');
+addCol('poems', 'featured_at', 'TEXT');   // when an editor recommended it (Recommended Poems page shows the newest first)
 const AVATAR_DIR = path.join(DATA_DIR, 'media', 'avatars');
 fs.mkdirSync(AVATAR_DIR, { recursive: true, mode: 0o700 });
 const AVATAR_RE = /^[a-z0-9_-]{1,60}-[a-f0-9]{16}\.(jpg|png|webp)$/;
@@ -439,7 +440,7 @@ const publicUser = u => u && ({
 
 /* ================================================================== poems */
 const POEM_COLS = `p.id AS _id, p.user_id AS _uid, p.slug AS id, p.title, p.body, p.category, p.form, p.lang, p.featured,
-  p.cats AS _cats, p.keywords AS _kw, p.notes, p.pinned,
+  p.cats AS _cats, p.keywords AS _kw, p.notes, p.pinned, CASE WHEN u.banned=0 THEN u.photo END AS _photo,
   substr(p.created_at,1,10) AS date, p.views,
   u.slug AS poet, u.pen_name AS poet_name, u.famous, u.years, u.premium AS poet_premium, ${SAMPLE_SQL('u')} AS poet_sample,
   p.base_likes + (SELECT COUNT(*) FROM likes l WHERE l.poem_id=p.id) AS likes,
@@ -464,7 +465,8 @@ const plainPoem = s => String(s).replace(/<\/?(?:b|i|center)>/g, '');
 function clip(body, n = 14) { const l = body.split('\n'); return l.length > n ? l.slice(0, n).join('\n') + '\n…' : body; }
 function poemOut(r, full = false) {
   if (!r) return r;
-  const { _id, _uid, _cats, _kw, ...o } = r;
+  const { _id, _uid, _cats, _kw, _photo, ...o } = r;
+  o.poet_photo = _photo ? '/media/avatars/' + _photo : null;
   for (const k of ['famous', 'liked', 'mine', 'featured', 'pinned', 'poet_premium', 'poet_sample']) o[k] = !!o[k];
   o.categories = _cats ? _cats.split('|').filter(Boolean) : [o.category];
   o.keywords = _kw ? _kw.split(',') : [];
@@ -484,7 +486,7 @@ function listPoems(uid, f = {}) {
   if (f.lang) { where.push('p.lang=?'); args.push(f.lang); }
   if (f.poet) { where.push('u.slug=?'); args.push(f.poet); }
   if (f.exclude) { where.push('p.slug<>?'); args.push(f.exclude); }
-  if (bool(f.featured) || f.sort === 'featured') where.push('p.featured=1');
+  if (bool(f.featured) || f.sort === 'featured' || f.sort === 'recommended') where.push('p.featured=1');
   if (bool(f.following)) { where.push('p.user_id IN (SELECT followee_id FROM follows WHERE follower_id=?)'); args.push(uid); }
   if (f.q) {
     const l = likeEsc(String(f.q).slice(0, 100));
@@ -492,7 +494,8 @@ function listPoems(uid, f = {}) {
     args.push(l, l, l, l, l, l);
   }
   const W = where.length ? 'WHERE ' + where.join(' AND ') : '';
-  const order = f.sort === 'liked' ? `${LIKES_EXPR} DESC, p.id DESC` : f.sort === 'title' ? 'p.title COLLATE NOCASE' : f.sort === 'views' ? 'p.views DESC'
+  const order = f.sort === 'recommended' ? 'p.featured_at IS NULL, p.featured_at DESC, p.created_at DESC, p.id DESC'   // newest recommendations first
+    : f.sort === 'liked' ? `${LIKES_EXPR} DESC, p.id DESC` : f.sort === 'title' ? 'p.title COLLATE NOCASE' : f.sort === 'views' ? 'p.views DESC'
     : (f.poet ? 'p.pinned DESC, ' : '') + 'p.created_at DESC, p.id DESC';   // on a poet's own list, poems they chose to show first
   const lim = Math.min(Math.max(parseInt(f.limit, 10) || 24, 1), 60), offset = Math.max(parseInt(f.offset, 10) || 0, 0);
   const total = q1(`SELECT COUNT(*) n FROM poems p JOIN users u ON u.id=p.user_id ${W}`, ...args).n;
@@ -1390,7 +1393,8 @@ route('POST', '/api/admin/users/:slug/password', async (ctx) => {
 route('GET', '/api/admin/poems', (ctx) => { needStaff(ctx); return listPoems(ctx.uid, { q: ctx.query.get('q') || '', featured: ctx.query.get('featured'), limit: 60, offset: ctx.query.get('offset'), includeBanned: true }); });
 route('PUT', '/api/admin/poems/:slug', (ctx) => {
   needStaff(ctx);
-  if (!run('UPDATE poems SET featured=? WHERE slug=?', bool(ctx.body.featured) ? 1 : 0, ctx.params.slug).changes) throw new HttpError(404, 'Poem not found.');
+  const on = bool(ctx.body.featured);
+  if (!run(`UPDATE poems SET featured=?, featured_at=${on ? "datetime('now')" : 'NULL'} WHERE slug=?`, on ? 1 : 0, ctx.params.slug).changes) throw new HttpError(404, 'Poem not found.');
   return { ok: true };
 });
 route('GET', '/api/admin/comments', (ctx) => {
@@ -1517,7 +1521,7 @@ function getShell() {
 }
 const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
-  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my']);
+  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured']);
 const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books', 'notifications', 'my']);
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
@@ -1539,6 +1543,9 @@ const GENERIC = {
   privacy: ['Privacy Policy', 'Politica de confidențialitate', 'What personal data POETIO keeps and your rights.', 'Ce date personale păstrează POETIO și drepturile tale.'],
   terms: ['Terms of Use', 'Termeni de utilizare', 'The rules of the POETIO community.', 'Regulile comunității POETIO.'],
   contact: ['Contact', 'Contact', 'Write to the POETIO team.', 'Scrie echipei POETIO.'],
+  featured: ['Recommended Poems of the Week', 'Poeziile recomandate ale săptămânii',
+    'Poems by POETIO members chosen by the editors for their craft, originality and feeling.',
+    'Poezii ale membrilor POETIO alese de editori pentru meșteșug, originalitate și emoție.'],
   links: ['Site Links', 'Linkuri', 'Every section of POETIO on one page: member area, poems, poets, classics, resources and games.',
     'Toate secțiunile POETIO pe o singură pagină: zona membrilor, poezii, poeți, clasici, resurse și jocuri.'],
 };
@@ -1596,6 +1603,10 @@ function pageFor(parts, ro) {
   if (name === '' || name === 'poems') {   // a crawlable list of recent poems
     const recent = qa('SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 ORDER BY p.created_at DESC LIMIT 40');
     base.html = `<h1>${he(name ? base.title : 'POETIO')}</h1><p>${he(base.desc)}</p>${linkList(recent.map(p => ['/poem/' + p.slug, `${p.title} – ${p.pen_name}`]))}`;
+  } else if (name === 'featured') {
+    const rec = qa(`SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND p.featured=1
+      ORDER BY p.featured_at IS NULL, p.featured_at DESC, p.created_at DESC LIMIT 60`);
+    base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList(rec.map(p => ['/poem/' + p.slug, `${p.title} – ${p.pen_name}`]))}`;
   } else base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>`;
   return base;
 }
@@ -1639,7 +1650,7 @@ function serveAvatar(req, res, name) {
 }
 
 function sendSitemap(res) {
-  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links'].map(p => ['/' + p, null])];
+  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links', 'featured'].map(p => ['/' + p, null])];
   for (const p of qa('SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 ORDER BY p.id')) rows.push(['/poem/' + p.slug, p.d]);
   for (const u of qa('SELECT slug FROM users u WHERE banned=0 AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))')) rows.push(['/poet/' + u.slug, null]);
   for (const b of qa('SELECT b.slug, COALESCE(b.updated_at, b.created_at) AS d FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0')) rows.push(['/book/' + b.slug, b.d]);

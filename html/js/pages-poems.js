@@ -24,7 +24,7 @@ pages.home = async () => {
       <div class="stat-strip"><span><b>${h.stats.poems}</b> ${t("Poems")}</span><span><b>${h.stats.members}</b> ${t("Member Poets")}</span><span><b>${h.stats.contests}</b> ${t("Active Contests")}</span><span><b>${h.stats.books}</b> ${t("Books & Anthologies")}</span></div>
       <div class="note-green">🏅 <a href="#/community">${t("Community Activity Board")}</a></div>
 
-      ${banner("#/poems?sort=featured", t("Recommended Poems of the Week"), "👉 "+t("Click here to discover the outstanding poems chosen by our editors")+" 👈")}
+      ${banner("#/featured", t("Recommended Poems of the Week"), "👉 "+t("Click here to discover the outstanding poems chosen by our editors")+" 👈")}
       <div class="cards">${h.featured.map(x=>P.poemCard(x)).join("")}</div>
 
       ${banner("#/premium", "★ "+t("POETIO Premium Members"))}
@@ -437,6 +437,65 @@ async function shrinkPhoto(file){
   for (const q of [0.86,0.76,0.66,0.56]) { const d=c.toDataURL("image/jpeg",q); if (d.length*0.75 < 590*1024) return d; }
   throw new Error(t("That image is too large."));
 }
+/* ---------- recommended poems of the week: full poems, 10 per page ---------- */
+const FEAT_PAGE = 10;
+pages.featured = async (params) => {
+  const page=Math.max(1, parseInt(params.get("page"),10)||1);
+  const [r, side]=await Promise.all([api("GET",`/poems?sort=recommended&full=1&limit=${FEAT_PAGE}&offset=${(page-1)*FEAT_PAGE}`), P.sidebar()]);
+  const pages_=Math.max(1, Math.ceil(r.total/FEAT_PAGE));
+  if(page>pages_&&r.total) { location.hash="#/featured"; return null; }
+  const href=n=>`#/featured${n>1?"?page="+n:""}`;
+  const pager=()=>{ if(pages_<2) return "";
+    const from=Math.max(1,Math.min(page-2,pages_-4)), to=Math.min(pages_,from+4), nums=[];
+    for(let i=from;i<=to;i++) nums.push(i===page?`<span class="gp-cur" aria-current="page">${i}</span>`:`<a class="gp" href="${href(i)}">${i}</a>`);
+    return `<nav class="green-pager" aria-label="${esc(t("Pages"))}">${page>1?`<a class="gp" href="${href(page-1)}">${t("Previous")}</a>`:""}${nums.join("")}${to<pages_?`<a class="gp" href="${href(Math.min(pages_,to+1))}">…</a>`:""}${page<pages_?`<a class="gp" href="${href(page+1)}">${t("Next")}</a>`:""}</nav>`; };
+  const card=p=>{
+    const year=String(p.date||"").slice(0,4);
+    const tags=[...p.categories.map(c=>[`#/poems?cat=${enc(c)}`,P.catName(c)]),...p.keywords.map(k=>[`#/search?q=${enc(k)}`,k]),[`#/form/${esc(P.formSlug(p.form))}`,P.formName(p.form)]];
+    return `<article class="feat-poem" lang="${esc(p.lang)}">
+      <div class="feat-bar">${P.avatar(p.poet_name,"",p.poet_photo)}
+        <a class="fb-btn" href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>${P.premiumBadge(p.poet_premium)}${P.sampleBadge(p.poet_sample)}
+        <a class="fb-btn" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a>
+        <a class="fb-btn" href="#/poem/${esc(p.id)}#comments" title="${esc(t("Comments"))}">💬 ${p.comments}</a>
+        <button class="fb-btn feat-like ${p.liked?"on":""}" data-id="${esc(p.id)}" title="${esc(t("Like"))}" aria-pressed="${p.liked}">♥ <span>${p.likes}</span></button>
+        <button class="fb-btn feat-link" data-id="${esc(p.id)}" title="${esc(t("Copy link"))}" aria-label="${esc(t("Copy link"))}">🔗</button>
+      </div>
+      <div class="feat-body">
+        <h2><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a></h2>
+        <div class="poem-full">${P.poemHtml(p.body)}</div>
+        <p class="feat-copy">${p.famous?`${t("Public domain")} · <a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>`:`${t("Copyright ©")} <a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a> | ${t("Year posted {year}",{year})}`}</p>
+        <div class="feat-tags">${tags.map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join("")}</div>
+      </div>
+    </article>`; };
+  return `<div class="grid"><div class="featured-page">
+    <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » ${t("Recommended Poems")}</div>
+    <h1>${t("Recommended Poems of the Week")}</h1>
+    <p>${t("POETIO's editors read the poems our members publish and recommend the ones that stay with them. The newest recommendations come first.")}</p>
+    <p>${t("You will find love poems and nature poems, free verse and sonnets, humour and grief, written in many languages by poets just starting out and by poets with years of practice.")}</p>
+    <p>${t("Read them slowly, discover new poets, and leave a comment: specific, kind words help every poet grow.")}</p>
+    <p><a href="#why">${t("Why these poems were recommended")}</a> | <a href="#join-us">${t("Become part of the POETIO community")}</a></p>
+    <hr>
+    ${pager()}
+    ${r.items.length?`<p><b>${t("Updated by the editors:")}</b> ${t("new recommendations are added as the editors read new poems. Page {page} of {total}.",{page,total:pages_})}</p>${r.items.map(card).join("")}`:`<p class="muted">${t("No recommended poems yet.")}</p>`}
+    ${pager()}
+    <hr>
+    <h2 id="why">${t("Why these poems were recommended")}</h2>
+    <p>${t("The editors look for craft, originality, emotional truth and the ability to reach a reader. A recommendation is not a prize: it is an invitation to read. Every member's poem can be recommended; there is nothing to pay and nothing to apply for.")}</p>
+    <h2 id="join-us">${t("Become part of the POETIO community")}</h2>
+    <p>${t("Enjoyed these poems? Join POETIO for free: publish your own poems in any language, follow the poets you like, comment, and take part in contests and weekly challenges.")}
+      ${P.ME?`<a href="#/write">${t("Write a Poem")}</a>`:`<a href="#/join?mode=register">${t("Join Free")}</a>`}</p>
+  </div>${side}</div>`;
+};
+pages.featured.after = () => {
+  document.querySelectorAll(".feat-like").forEach(b=>b.onclick=async()=>{
+    if(!P.ME){ location.hash=P.loginLink(P.here()); return; }
+    P.busy(b,true);
+    try{ const r=await api("POST",`/poems/${enc(b.dataset.id)}/like`); b.classList.toggle("on",r.liked); b.setAttribute("aria-pressed",String(r.liked)); b.querySelector("span").textContent=r.likes; P.invalidate(); }
+    catch(e){ P.toast(e.message); } finally{ P.busy(b,false); }
+  });
+  document.querySelectorAll(".feat-link").forEach(b=>b.onclick=()=>{ const u=location.origin+"/poem/"+b.dataset.id;
+    (navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(u):Promise.reject()).then(()=>P.toast(t("Link copied")),()=>prompt(t("Copy this link:"),u)); });
+};
 /* ---------- member home: every setting and personal page in one place ---------- */
 pages.my = async () => {
   if(!P.ME) return P.needLogin("/my");
