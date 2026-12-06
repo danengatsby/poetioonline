@@ -669,49 +669,84 @@ pages.featured.after = () => {
     (navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(u):Promise.reject()).then(()=>P.toast(t("Link copied")),()=>prompt(t("Copy this link:"),u)); });
 };
 /* ---------- member home: every setting and personal page in one place ---------- */
-pages.my = async () => {
-  if(!P.ME) return P.needLogin("/my");
+/* ---------- My Admin Home (reference layout) and its lists: /my/inbox, /my/outbox, /my/favorites, /my/favorited, /my/entries ---------- */
+const MY_PAGE = 30;
+const premiumBox = () => `<div class="my-prem-side">${t("Get more exposure for your poetry and more features with a {premium}.",{premium:P.html(`<a href="#/premium">${t("Premium Membership")}</a>`)})}</div>`;
+const withSideBox = (side, box) => side.replace('<aside class="side">', '<aside class="side">'+box);
+async function myList(sub, params){
+  const page=Math.max(1, parseInt(params.get("page"),10)||1), off=(page-1)*MY_PAGE;
+  const TITLES={inbox:"My Inbox (Comments)",outbox:"My Outbox (Comments)",favorites:"My Favorite Poems",favorited:"My Poems that are Member Favorites",entries:"My Contest Entries"};
+  const INTRO={inbox:"Comments other members left on your poems, newest first.",outbox:"Comments you wrote on other poems, newest first.",
+    favorites:"Poems you liked. Press ♥ on a poem to add it here.",favorited:"Your poems that other members liked, most liked first.",entries:"The poems you entered in contests."};
+  const [r, side]=await Promise.all([
+    sub==="inbox"||sub==="outbox" ? api("GET",`/me/comments?box=${sub==="outbox"?"out":"in"}&offset=${off}`)
+    : sub==="entries" ? api("GET","/me/home").then(h=>({items:h.entries,total:h.entries.length}))
+    : api("GET",`/me/${sub}?offset=${off}`), P.sidebar()]);
+  const pages_=Math.max(1, Math.ceil(r.total/MY_PAGE));
+  const href=n=>`#/my/${sub}${n>1?"?page="+n:""}`;
+  const pager=pages_<2?"":`<nav class="green-pager" aria-label="${esc(t("Pages"))}">${page>1?`<a class="gp" href="${href(page-1)}">${t("Previous")}</a>`:""}<span class="gp-cur" aria-current="page">${page}</span>${page<pages_?`<a class="gp" href="${href(page+1)}">${t("Next")}</a>`:""}</nav>`;
+  let body;
+  if(!r.items.length) body=`<p class="muted">${t("Nothing here yet.")}</p>`;
+  else if(sub==="inbox"||sub==="outbox") body=`<div class="my-comments">${r.items.map(c=>`<div class="comment">
+      ${sub==="inbox"?`<a href="#/poet/${esc(c.poet)}"><b>${esc(c.name)}</b></a> ${t("on")} `:`${t("On")} `}<a href="#/poem/${esc(c.poem)}#comments"><i>${esc(c.poem_title)}</i></a>${sub==="outbox"?` ${t("by")} <a href="#/poet/${esc(c.author)}">${esc(c.author_name)}</a>`:""}
+      <span class="small muted">· ${P.fmtDate(c.date)}</span><div style="white-space:pre-line">${esc(c.text)}</div></div>`).join("")}</div>`;
+  else if(sub==="entries") body=`<ul class="my-links">${r.items.map(e=>`<li><a href="#/poem/${esc(e.poem)}">${esc(e.poem_title)}</a> → <a href="#/contest/${esc(e.contest)}">${esc(L(e,"title"))}</a></li>`).join("")}</ul>`;
+  else body=`<div class="cards">${r.items.map(p=>P.poemCard(p)).join("")}</div>`;
+  return `<div class="grid"><div class="my-page">
+    <p class="small"><a href="#/my">← ${t("My Admin Home")}</a></p>
+    <h1 class="my-title">${t(TITLES[sub])} <span class="muted my-count">(${r.total})</span></h1>
+    <p>${t(INTRO[sub])}</p>${body}${pager}
+  </div>${side}</div>`;
+}
+pages.my = async (params, sub) => {
+  if(!P.ME) return P.needLogin("/my"+(sub?"/"+sub:""));
+  if(sub) { if(["inbox","outbox","favorites","favorited","entries"].includes(sub)) return myList(sub, params); location.hash="#/my"; return null; }
   const [h, side]=await Promise.all([api("GET","/me/home"), P.sidebar()]), me=P.ME;
   const li=(href,label,n)=>`<li><a href="${href}">${esc(label)}</a>${n!=null?` <span class="muted">(${n})</span>`:""}</li>`;
   const ul=items=>`<ul class="my-links">${items.filter(Boolean).join("")}</ul>`;
-  const status = me.premium
-    ? `<div class="my-status ok">★ ${t("You are a Premium member.")} ${t("Premium on POETIO is free and does not expire.")}</div>`
+  const banner = me.premium
+    ? `<div class="my-banner">★ ${t("You are a Premium Member.")} <a href="#/stats">${t("See your statistics")}</a></div>`
     : h.premiumRequest&&h.premiumRequest.status==="pending"
-      ? `<div class="my-status">${t("Your Premium request from {date} is waiting for a decision.",{date:P.fmtDate(h.premiumRequest.date)})}</div>`
-      : `<div class="my-status">${t("You are a free member.")} <a href="#/premium">${t("Premium is free: ask for it on the Premium page.")}</a></div>`;
+      ? `<div class="my-banner">${t("Your Premium request from {date} is waiting for a decision.",{date:P.fmtDate(h.premiumRequest.date)})}</div>`
+      : `<div class="my-banner">${t("Become a {premium} today.",{premium:P.html(`<a href="#/premium">${t("Premium Member")}</a>`)})}</div>`;
   // link texts are plain text (P.tText does not escape); the HTML snippet escapes them once, the page escapes the snippet again
   const snippets=[P.tText("Poems by {name} on POETIO",{name:me.name}), P.tText("Read poetry by {name}",{name:me.name}), P.tText("Read my poetry on POETIO")]
     .map(label=>({ label, html:`<a href="${esc(h.url)}" target="_blank">${esc(label)}</a>` }));
   const admin=P.isAdmin();
+  const feats=[t("Unlimited books in the library (free members: 1)."),t("Poem statistics: views, likes and comments for every poem."),t("Poem analysis: syllables per line, rhyme scheme and likely form."),t("Turn comments on your poems on or off."),t("The ★ Premium badge next to your name.")];
   return `<div class="grid"><div class="my-page">
-    <h1>${t("My Member Area:")} <span class="my-name">${esc(me.name)}</span></h1>
-    <p>${t("All your POETIO settings and pages, in one place.")}</p>
-    ${status}
-    ${P.isStaff()?`<div class="my-status ok">${admin?t("You are an administrator of POETIO."):t("You are an editor of POETIO.")} <a href="#/admin">${t("Administration")}</a></div>`:""}
+    <h1 class="my-title">${t("My Admin Home:")} <span class="my-name">${esc(me.name)}</span></h1>
+    <p>${t("Access all of your POETIO settings and features from this page.")}</p>
     <div class="my-url">
       <p><b>${t("This is the link to your public poetry page on POETIO:")}</b><br><a href="${esc(h.url)}">${esc(h.url)}</a> | <a href="#" id="my-copy" data-copy="${esc(h.url)}">${t("Copy link")}</a></p>
     </div>
+    ${banner}
+    ${P.isStaff()?`<div class="my-status ok">${admin?t("You are an administrator of POETIO."):t("You are an editor of POETIO.")} <a href="#/admin">${t("Administration")}</a></div>`:""}
     <div class="my-cols">
       <div>
         <h2>${t("Personal Profile Links")}</h2>
-        ${ul([li("#/account",t("My Profile & Settings")),li("#/account#photo",t("Change Profile Photo")),li("#/account#prof-form",t("Change Pen Name, Country and Bio")),li("#/account#pw-form",t("Change Password"))])}
+        ${ul([li("#/account",t("My Profile & Settings")),li("#/account#photo",t("Change Profile Photo")),li("#/account#password",t("Change Password")),li("#/account#recovery",t("Change Email Address")),li("#/account#recovery",t("Change Security Question and Answer"))])}
         <h2>${t("My Links")}</h2>
-        ${ul([li("#/poet/me",t("My Poems"),h.poems),li("#/write",t("Write a Poem")),li("#/notifications",t("Notifications"),h.unread||null)])}
+        ${ul([li("#/poet/me",t("My Poems"),h.poems),li("#/write",t("Write a Poem")),li("#/my/inbox",t("My Inbox (Comments)"),h.inbox),li("#/my/outbox",t("My Outbox (Comments)"),h.outbox),li("#/notifications",t("Notifications"),h.unread||null)])}
         <hr>
-        ${ul([h.books?li("#/poet/me?tab=bio#books",t("My Books"),h.books):"",li("#/books/new",t("Publish a Book")),li("#/poet/me/followers",t("My Followers"),h.followers),li("#/poet/me/following",t("Poets I Follow"),h.following),li("#/poems?following=1",t("Poems of Poets I Follow"))])}
+        ${ul([h.books?li("#/poet/me?tab=bio#books",t("My Books"),h.books):"",li("#/books/new",t("Publish a Book"))])}
         <hr>
-        ${ul([li("#/contests",t("Poetry Contests")),li("#/challenges",t("Weekly Challenges"))])}
-        ${h.entries.length?`<p class="small"><b>${t("My contest entries:")}</b></p>${ul(h.entries.map(e=>`<li><a href="#/poem/${esc(e.poem)}">${esc(e.poem_title)}</a> → <a href="#/contest/${esc(e.contest)}">${esc(L(e,"title"))}</a></li>`))}`:""}
+        ${ul([li("#/my/favorites",t("My Favorite Poems"),h.favorites),li("#/poet/me/following",t("My Favorite Poets"),h.following),li("#/poet/me/followers",t("My Followers"),h.followers),li("#/my/entries",t("My Contest Entries"),h.entries.length)])}
+        <hr>
+        ${ul([li("#/my/favorited",t("My Poems that are Member Favorites"),h.favorited),li("#/poems?following=1",t("Poems of Poets I Follow"))])}
         <h2>${t("Other Account Info")}</h2>
-        ${ul([li("#/account#export-btn",t("Download My Data")),li("#/account#del-form",t("Delete / Close My Account"))])}
+        ${ul([li("#/account#data",t("Download My Data")),li("#/account#data",t("Delete / Close My Account"))])}
       </div>
       <div class="stack">
-        <div class="card my-box"><h2>${t("At a glance")}</h2>
-          <div class="my-glance"><span><b>${h.poems}</b> ${t("Poems")}</span><span><b>${h.likes}</b> ${t("Likes received")}</span><span><b>${h.comments}</b> ${t("Comments received")}</span><span><b>${h.followers}</b> ${t("Followers")}</span></div></div>
-        <div class="card my-box"><h2>${t("Premium Member Links")}</h2>
-          ${me.premium?ul([li("#/stats",t("My Poem Statistics")),li("#/tools/analysis",t("Poem Analysis")),li("#/books/new",t("Publish a Book (unlimited)"))])
-            :`<p class="small">${t("Unlimited books, statistics and advanced tools.")}</p>${ul([li("#/premium",t("Become a Premium member"))])}`}</div>
-        ${P.isStaff()?`<div class="card my-box"><h2>${t("POETIO Team Links")}</h2>${ul([li("#/admin/overview",t("Overview")),li("#/admin/reports",t("Reports")),li("#/admin/poems",t("Poems")),li("#/admin/comments",t("Comments")),admin&&li("#/admin/users",t("Users")),admin&&li("#/admin/premium",t("Premium requests")),admin&&li("#/admin/messages",t("Messages"))])}</div>`:""}
+        <div class="my-roundbox"><h2>${t("Premium Member Links")}</h2>
+          ${me.premium?`<p>${t("Thank you for being a Premium Member! Your features:")}</p>`:`<p><a href="#/premium">${t("Get your ★ Premium Membership today")}</a> ${t("and access the GREAT features below.")}</p>`}
+          <ul class="my-feats">${feats.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+          <div class="my-roundbox my-inner"><h3>${t("Premium Member Tools")}</h3>
+            ${me.premium||P.isStaff()?ul([li("#/stats",t("My Poem Statistics")),li("#/tools/analysis",t("Poem Analysis")),li("#/books/new",t("Publish a Book (unlimited)")),li("#/account#settings",t("Allow or turn off comments"))])
+              :`<p class="small muted">${t("Available after you become a Premium Member.")}</p>`}
+          </div>
+        </div>
+        ${P.isStaff()?`<div class="my-roundbox"><h2>${t("POETIO Team Links")}</h2>${ul([li("#/admin/overview",t("Overview")),li("#/admin/reports",t("Reports")),li("#/admin/poems",t("Poems")),li("#/admin/comments",t("Comments")),admin&&li("#/admin/users",t("Users")),admin&&li("#/admin/premium",t("Premium requests")),admin&&li("#/admin/messages",t("Messages"))])}</div>`:""}
         <div class="my-share"><h2>${t("Links to My Poetry")}</h2>
           <p class="small">${t("Put these links on your website or blog so readers can find your poems on POETIO. Copy the HTML from a box and paste it into your page.")}</p>
           ${snippets.map((s,i)=>`<div class="snip"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>
@@ -720,7 +755,7 @@ pages.my = async () => {
         </div>
       </div>
     </div>
-  </div>${side}</div>`;
+  </div>${me.premium?side:withSideBox(side, premiumBox())}</div>`;
 };
 pages.my.after = () => {
   const copy=async(text)=>{ try{ await navigator.clipboard.writeText(text); P.toast(t("Copied")); }catch(e){ P.toast(t("Select the text and copy it with Ctrl+C.")); } };

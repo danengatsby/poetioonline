@@ -739,3 +739,23 @@ input.acct-ro{background:#e4e4e4!important;max-width:240px!important}
 .acct-prem .set-row{border-bottom:0}
 .acct-hr{border:0;border-top:1px solid #ccc;margin:22px 0 18px}
 .acct-btns{display:flex;gap:10px}
+
+/* My Admin Home (reference layout) */
+.my-title{color:#2b3a67;font-size:2.3rem;line-height:1.2;font-weight:700;margin:10px 0 12px}
+.my-title .my-name{color:#2e9a3b}
+.my-title .my-count{font-size:1.2rem;font-weight:400}
+.my-url{background:#fff6dc;border:1px solid #e8c98a;border-radius:12px;padding:10px 20px;color:#7a5200}
+.my-url a{text-decoration:underline}
+.my-banner{background:#029a35;color:#fff;padding:26px 16px;margin:18px 0 10px;font-size:1.02rem}
+.my-banner a{color:#fff;text-decoration:underline}
+.my-page .my-links a{text-decoration:underline}
+.my-roundbox{border:1px solid #d6d6d6;border-radius:14px;padding:16px 20px;background:#fff}
+.my-roundbox h2{margin:6px 0 12px}
+.my-roundbox p a{text-decoration:underline}
+.my-feats{margin:0 0 14px;padding-left:18px;line-height:1.5}
+.my-inner{margin-top:6px}
+.my-inner h3{font-size:1.2rem;color:#4a4a4a;margin:4px 0 10px}
+.my-prem-side{background:#fdebd0;padding:16px 18px;margin:0 0 18px;line-height:1.5}
+.my-prem-side a{text-decoration:underline}
+.my-comments .comment{margin-bottom:10px}
+@media (max-width:640px){ .my-title{font-size:1.7rem} }

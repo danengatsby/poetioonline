@@ -296,7 +296,7 @@ async function route(opts={}){
   catch(e) { failed=true; html = e.status===404 ? P.notFound(e.message) : `<div class="empty"><h1>${t("Something went wrong")}</h1><p>${esc(e.message)}</p><p><button id="reload-btn">${t("Try again")}</button></p></div>`; }
   clearTimeout(slow);
   if (my!==seq || html===null) return;   // a newer navigation started, or the page redirected
-  if (!failed && P.ME && MEMBER_PAGES.has(name)) html = `<a class="member-bar" href="#/my">${t("Member Area")}</a>` + html;   // green bar on the member's own pages
+  if (!failed && P.ME && MEMBER_PAGES.has(name)) html = `<a class="member-bar" href="#/my">${t("Member Admin Area")}</a>` + html;   // green bar on the member's own pages
   app.innerHTML = html;
   const rb=$("#reload-btn",app); if(rb) rb.onclick=()=>location.reload();
   if (!failed && page.after) { try { page.after(params, parts[1], parts[2]); } catch(e) { console.error(e); } }

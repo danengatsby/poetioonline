@@ -519,8 +519,10 @@ function poemOut(r, full = false) {
 const noBody = ({ body, ...p }) => p;
 const likeEsc = s => '%' + s.replace(/[\\%_]/g, m => '\\' + m) + '%';
 
-function listPoems(uid, f = {}) {
+function listPoems(uid, f = {}, x = {}) {
   const where = [], args = [];
+  if (x.likedBy) { where.push('p.id IN (SELECT poem_id FROM likes WHERE user_id=?)'); args.push(x.likedBy); }   // My Favorite Poems
+  if (x.favoritedOf) { where.push('p.user_id=? AND EXISTS(SELECT 1 FROM likes l WHERE l.poem_id=p.id AND l.user_id<>p.user_id)'); args.push(x.favoritedOf); }   // my poems other members liked
   if (!f.includeBanned) where.push('u.banned=0');
   if (f.type === 'member') where.push('u.famous=0');
   if (f.type === 'famous') where.push('u.famous=1');
@@ -1473,6 +1475,26 @@ route('POST', '/api/notifications/read', (ctx) => {
 
 /* ---------- premium ---------- */
 /* member home (/my): counts and lists for the member's own dashboard */
+/* My Favorite Poems (poems I liked) and My Poems that are Member Favorites (my poems liked by others) */
+route('GET', '/api/me/favorites', (ctx) => {
+  const u = needUser(ctx), q = ctx.query;
+  return listPoems(u.id, { limit: 30, offset: q.get('offset') }, { likedBy: u.id });
+});
+route('GET', '/api/me/favorited', (ctx) => {
+  const u = needUser(ctx), q = ctx.query;
+  return listPoems(u.id, { sort: 'liked', limit: 30, offset: q.get('offset'), includeBanned: true }, { favoritedOf: u.id });
+});
+/* My Inbox = comments other members left on my poems; My Outbox = comments I wrote */
+route('GET', '/api/me/comments', (ctx) => {
+  const u = needUser(ctx), out = ctx.query.get('box') === 'out';
+  const lim = 30, off = Math.max(0, parseInt(ctx.query.get('offset'), 10) || 0);
+  const cond = out ? 'c.user_id=? AND a.banned=0' : `p.user_id=? AND c.user_id<>p.user_id AND ${NOT_BANNED('c.user_id')}`;
+  const from = 'FROM comments c JOIN poems p ON p.id=c.poem_id JOIN users w ON w.id=c.user_id JOIN users a ON a.id=p.user_id';
+  const items = qa(`SELECT c.id, c.body AS text, substr(c.created_at,1,10) AS date, p.slug AS poem, p.title AS poem_title,
+      w.slug AS poet, w.pen_name AS name, a.slug AS author, a.pen_name AS author_name ${from} WHERE ${cond} ORDER BY c.created_at DESC, c.id DESC LIMIT ? OFFSET ?`, u.id, lim, off);
+  return { items, total: q1(`SELECT COUNT(*) n ${from} WHERE ${cond}`, u.id).n };
+});
+
 route('GET', '/api/me/home', (ctx) => {
   const u = needUser(ctx), id = u.id;
   const n = (sql, ...a) => q1(sql, ...a).n;
@@ -1488,6 +1510,10 @@ route('GET', '/api/me/home', (ctx) => {
       JOIN contests c ON c.id=e.contest_id JOIN poems p ON p.id=e.poem_id WHERE e.user_id=? ORDER BY c.deadline DESC LIMIT 10`, id),
     premiumRequest: q1('SELECT status, substr(created_at,1,10) AS date FROM premium_requests WHERE user_id=? ORDER BY id DESC LIMIT 1', id) || null,
     unread: unreadCount(id),
+    inbox: n(`SELECT COUNT(*) n FROM comments c JOIN poems p ON p.id=c.poem_id WHERE p.user_id=? AND c.user_id<>? AND ${NOT_BANNED('c.user_id')}`, id, id),
+    outbox: n('SELECT COUNT(*) n FROM comments WHERE user_id=?', id),
+    favorites: n('SELECT COUNT(*) n FROM likes l JOIN poems p ON p.id=l.poem_id JOIN users a ON a.id=p.user_id WHERE l.user_id=? AND a.banned=0', id),
+    favorited: n('SELECT COUNT(*) n FROM poems p WHERE p.user_id=? AND EXISTS(SELECT 1 FROM likes l WHERE l.poem_id=p.id AND l.user_id<>p.user_id)', id),
     url: `${SITE_URL}/poet/${u.slug}`,   // SITE_URL is defined further down; handlers run after load
   };
 });
