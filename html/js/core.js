@@ -165,13 +165,12 @@ const NAV = [
   ["home","#/","Home"],["poems","#/poems","Poems"],["poets","#/poets","Poets"],["contests","#/contests","Contests"],
   ["library","#/library","Library"],["forum","#/forum","Forum"],["blog","#/blog","Blog"],["community","#/community","Community"],["tools","#/tools","Tools & Games"],
 ];
-const NAV_ALIAS = {poem:"poems",poet:"poets",contest:"contests",challenge:"contests",challenges:"contests",book:"library",books:"library",thread:"forum",post:"blog",form:"forms",forms:"forms",quotes:"tools",game:"tools",tool:"tools"};
-const NAV2 = [
+const NAV_ALIAS = {poem:"poems",poet:"poets",contest:"contests",challenge:"challenges",book:"library",books:"library",thread:"forum",post:"blog",form:"forms",forms:"forms",notifications:"my",game:"tools",tool:"tools"};
+const NAV2 = [   // [data-nav, link, label, title]
   ["forms","#/forms","Poem Types"],["","#/library?kind=book","Books"],["tools","#/tools","Resources"],["blog","#/blog","Blog"],
-  ["","#/tools/syllables","Syllable Counter"],["","#/tools/rhymes","Rhyme Finder"],["forum","#/forum","Forum"],["challenges","#/challenges","Weekly Challenges"],
-  ["","#/poems?type=member","New Poems"],["","#/library?kind=anthology","Anthologies"],["quotes","#/quotes","Quotes"],["community","#/community","Community"],["premium","#/premium","Premium"],
+  ["","#/tools/syllables","Syllable Counter"],["challenges","#/challenges","Challenges"],["forum","#/forum","Forum"],["potd","#/potd","POTD","Poem of the Day"],
+  ["","#/poems?sort=new","New Poems"],["","#/library?kind=anthology","Anthologies"],["community","#/community","Community"],["quotes","#/quotes","Quotes"],
 ];
-const BELL_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.6-1.6-1.7V10a5.4 5.4 0 0 0-4.2-5.3V4a1.2 1.2 0 0 0-2.4 0v.7A5.4 5.4 0 0 0 6.6 10v4.7L5 16.4v1h14z"/></svg>`;
 const USER_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path fill="currentColor" d="M3.5 21c.6-4.6 4-7 8.5-7s7.9 2.4 8.5 7z"/></svg>`;
 const FOOT_COUNTRIES = ["Romania","Moldova","England","Scotland","Ireland","United States","Canada","France","Germany","Austria","Spain","Italy"];
 function renderChrome(){
@@ -191,22 +190,22 @@ function renderChrome(){
       <a href="#/write" data-nav="write" class="nb-green">${t("Submit")}</a>
       <span id="user-tabs"></span>
       <a href="#/contests" data-nav="contests" class="nb-orange">${t("Contests")}</a>
-      <a href="#/featured" data-nav="featured" class="nb-sky">${t("Recommended")}</a>
+      <a href="#/featured" data-nav="featured" class="nb-sky">${t("Featured Poems")}</a>
       <a href="#/tools" class="nb-orange">${t("Fun & Games")}</a>
       <a href="#/poems" data-nav="poems">${t("Poems")}</a>
       <a href="#/poets" data-nav="poets">${t("Poets")}</a>
       <a href="#/poems?type=famous">${t("Classic Poems")}</a>
       <a href="#/poets?type=famous">${t("Classic Poets")}</a>
-      <a href="#/library" data-nav="library">${t("Library")}</a>
+      <a href="#/tools/rhymes" title="${esc(t("Rhyme Finder"))}">${t("Dictionary")}</a>
     </div>
-    <div class="nav-row">${NAV2.map(([k,h,l])=>`<a href="${h}"${k?` data-nav="${k}"`:""}>${t(l)}</a>`).join("")}</div>
+    <div class="nav-row">${NAV2.map(([k,h,l,ti])=>`<a href="${h}"${k?` data-nav="${k}"`:""}${ti?` title="${esc(t(ti))}"`:""}>${t(l)}</a>`).join("")}</div>
   </div></nav>`;
   const links = ls => ls.map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join("");
   const T = ls => ls.map(([h,l])=>[h,t(l)]);
   const y = new Date().getFullYear();
   $("#site-footer").innerHTML = `
   <div class="foot-bar"><div class="wrap">
-    ${T([["#/about","About Us"],["#/premium","Premium"],["#/forum","Forum"],["#/blog","Blog"],["#/forms","Poetic Forms"],["#/quotes","Poetry Quotes"],["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact"],["#/links","Site Links"]]).map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join(" | ")} |
+    ${T([["#/about","About Us"],["#/premium","Premium"],["#/forum","Forum"],["#/blog","Blog"],["#/forms","Types of Poems"],["#/quotes","Poetry Quotes"],["#/terms","Terms of Use"],["#/privacy","Privacy Policy"],["#/contact","Contact"],["#/links","Site Links"]]).map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join(" | ")} |
     ${t("Poems are © {year} of their respective authors.",{year:y})} © ${y} POETIO. ${t("Classic poems are in the public domain.")}
   </div></div>
   <div class="wrap footer-grid">
@@ -230,7 +229,7 @@ function renderUser(){
     : `<a href="#/join">${t("Sign in")}</a> · <a href="#/join?mode=register">${t("Join Free")}</a>`;
   if (!tabs) return;
   tabs.innerHTML = P.ME
-    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Sign out")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/notifications" data-nav="notifications" class="nb-sky nb-bell" id="nav-bell">${BELL_ICON}<span class="nbadge" id="nbadge" hidden></span></a><a href="#/my" data-nav="my" class="nb-sky" aria-label="${esc(t("My Member Area"))}" title="${esc(t("My Member Area"))}">${USER_ICON}</a>`
+    ? `<a href="#/" id="nav-signout" class="nb-orange">${t("Logout")}</a><a href="#/links" data-nav="links" class="nb-grey">${t("Links")}</a>${P.isStaff()?`<a href="#/admin" data-nav="admin" class="nb-grey">${t("Admin")}</a>`:""}<a href="#/my" data-nav="my" class="nb-sky nb-bell" id="nav-bell" aria-label="${esc(t("My Member Area"))}" title="${esc(t("My Member Area"))}">${USER_ICON}<span class="nbadge" id="nbadge" hidden></span></a>`
     : `<a href="#/join" data-nav="join" class="nb-orange">${t("Sign in")}</a><a href="#/join?mode=register" class="nb-grey">${t("Join Free")}</a><a href="#/join" class="nb-sky" aria-label="${esc(t("Sign in"))}" title="${esc(t("Sign in"))}">${USER_ICON}</a>`;
   P.setUnread(P.unread);
   const so=$("#nav-signout");
@@ -245,7 +244,7 @@ P.setUnread = n => {
   P.unread = Math.max(0, Number(n)||0);
   const b=$("#nbadge"), bell=$("#nav-bell"); if(!b||!bell) return;
   b.textContent = P.unread>99 ? "99+" : String(P.unread); b.hidden = !P.unread;
-  const label = P.unread ? P.tText("Notifications ({n} unread)",{n:P.unread}) : P.tText("Notifications");
+  const label = P.tText("My Member Area") + (P.unread ? " – " + P.tText("Notifications ({n} unread)",{n:P.unread}) : "");
   bell.setAttribute("aria-label", label); bell.title = label;
 };
 P.refreshUnread = async (force) => {

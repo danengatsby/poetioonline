@@ -639,3 +639,13 @@ table.data.choose-table th{background:var(--nav-d,#0d3b66);color:#fff;text-trans
 .az-list{margin:.4em 0}
 .az-list dt{font-weight:700;margin-top:.5em}
 .az-list dd{margin:0 0 .3em 0;color:var(--text,#333)}
+/* menu like the reference (2026-12-06): compact two rows, smaller type */
+.mainnav a{font-size:.86rem;padding:10px 7.5px;white-space:nowrap}
+.mainnav .nb-home{padding:10px 10px}
+.mainnav .nb-bell .nbadge{position:absolute;top:3px;right:1px;margin:0;padding:2px 5px;font-size:.66rem}
+/* Poem of the Day */
+.potd{padding:20px 24px}
+.potd-date{color:var(--muted);font-size:.92rem;text-transform:capitalize}
+.potd h2{margin:.2em 0 .5em;font-size:1.6rem}
+.potd .byline{margin-bottom:14px}
+.potd .poem-full{font-family:Lora,serif;font-size:1.08rem;line-height:1.7;margin-bottom:16px}

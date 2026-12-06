@@ -790,6 +790,27 @@ function countView(poemId, owner, uid, ip, req) {
   run('UPDATE poems SET views=views+1 WHERE id=?', poemId);
   return true;
 }
+/* Poem of the Day: every recommended poem in turn (a fixed shuffled order, so no poem comes twice in a row);
+   classic poems if nothing is recommended. */
+function potdFor(day) {
+  let pool = qa('SELECT p.slug FROM poems p JOIN users u ON u.id=p.user_id WHERE p.featured=1 AND u.banned=0');
+  if (!pool.length) pool = qa('SELECT p.slug FROM poems p JOIN users u ON u.id=p.user_id WHERE u.famous=1');
+  if (!pool.length) return null;
+  pool.sort((a, b) => sha256(a.slug) < sha256(b.slug) ? -1 : 1);
+  return pool[((day % pool.length) + pool.length) % pool.length].slug;
+}
+route('GET', '/api/potd', ({ uid }) => {
+  const today = Math.floor(Date.now() / 864e5);
+  const iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
+  const slug = potdFor(today);
+  if (!slug) return { date: iso(today), poem: null, previous: [] };
+  const previous = [];
+  for (let d = today - 1; d >= today - 7; d--) {
+    const r = poemRaw(uid, potdFor(d));
+    if (r) previous.push({ date: iso(d), poem: poemOut(r) });
+  }
+  return { date: iso(today), poem: poemOut(poemRaw(uid, slug), true), previous };
+});
 route('GET', '/api/poems/:slug', ({ uid, user, params, ip, req }) => {
   const r = poemRaw(uid, params.slug);
   if (!r) throw new HttpError(404, 'Poem not found.');
@@ -1579,7 +1600,7 @@ function getShell() {
 }
 const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
-  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured']);
+  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured', 'potd']);
 const PRIVATE_PAGES = new Set(['write', 'join', 'account', 'search', 'stats', 'admin', 'books', 'notifications', 'my']);
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
@@ -1606,6 +1627,8 @@ const GENERIC = {
   featured: ['Recommended Poems of the Week', 'Poeziile recomandate ale săptămânii',
     'Poems by POETIO members chosen by the editors for their craft, originality and feeling.',
     'Poezii ale membrilor POETIO alese de editori pentru meșteșug, originalitate și emoție.'],
+  potd: ['Poem of the Day', 'Poezia zilei', 'A poem chosen every day from the poems recommended by the POETIO editors.',
+    'O poezie aleasă în fiecare zi dintre poeziile recomandate de editorii POETIO.'],
   links: ['Site Links', 'Linkuri', 'Every section of POETIO on one page: member area, poems, poets, classics, resources and games.',
     'Toate secțiunile POETIO pe o singură pagină: zona membrilor, poezii, poeți, clasici, resurse și jocuri.'],
 };
@@ -1715,7 +1738,7 @@ function serveAvatar(req, res, name) {
 }
 
 function sendSitemap(res) {
-  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links', 'featured'].map(p => ['/' + p, null])];
+  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links', 'featured', 'potd'].map(p => ['/' + p, null])];
   for (const p of qa(`SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND NOT ${SAMPLE_SQL('u')} ORDER BY p.id`)) rows.push(['/poem/' + p.slug, p.d]);
   for (const u of qa(`SELECT slug FROM users u WHERE banned=0 AND NOT ${SAMPLE_SQL('u')} AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`)) rows.push(['/poet/' + u.slug, null]);
   for (const b of qa('SELECT b.slug, COALESCE(b.updated_at, b.created_at) AS d FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0')) rows.push(['/book/' + b.slug, b.d]);

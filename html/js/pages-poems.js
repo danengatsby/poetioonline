@@ -820,6 +820,28 @@ pages.form = async (params, id) => {
     ${list.items.length?`<div class="cards">${list.items.map(p=>P.poemCard(p)).join("")}</div>`:`<div class="empty card">${t("No poems in this form yet.")}</div>`}
   </div>${side}</div>`;
 };
+/* ---------- Poem of the Day (/potd): one recommended poem a day, and the last week's ---------- */
+pages.potd = async () => {
+  const [r, side] = await Promise.all([api("GET","/potd"), P.sidebar()]);
+  const day = d => new Date(d+"T12:00:00Z").toLocaleDateString(P.lang==="ro"?"ro-RO":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const p = r.poem;
+  return `<div class="grid"><div class="potd-page">
+    <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » <a href="#/poems">${t("Poems")}</a> » ${t("Poem of the Day")}</div>
+    <h1>${t("Poem of the Day")}</h1>
+    <p>${t("Every day POETIO shows one of the poems recommended by its editors. Read it slowly, then tell the poet what stayed with you.")}</p>
+    ${p?`<article class="potd card" lang="${esc(p.lang)}">
+      <div class="potd-date">${esc(day(r.date))}</div>
+      <h2><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a></h2>
+      <div class="byline">${P.avatar(p.poet_name,"",p.poet_photo)}<div><a href="#/poet/${esc(p.poet)}"><b>${esc(p.poet_name)}</b></a>${P.premiumBadge(p.poet_premium)}${P.sampleBadge(p.poet_sample)}<div class="small muted">${esc(P.formName(p.form))} · ${esc(P.catName(p.category))}</div></div></div>
+      <div class="poem-full">${P.poemHtml(p.body)}</div>
+      <p><a class="btn" href="#/poem/${esc(p.id)}#comments">${t("Read and comment")}</a> <a class="linkish" href="#/featured">${t("All recommended poems")}</a></p>
+    </article>`:`<div class="empty card">${t("No poem today yet.")}</div>`}
+    ${r.previous.length?`<h2 class="mt">${t("Previous Poems of the Day")}</h2>
+    <div class="table-wrap"><table class="data"><thead><tr><th>${t("Date")}</th><th>${t("Poem")}</th><th>${t("Poet")}</th></tr></thead><tbody>
+      ${r.previous.map(x=>`<tr><td class="nowrap">${P.fmtDate(x.date)}</td><td><a href="#/poem/${esc(x.poem.id)}">${esc(x.poem.title)}</a></td><td><a href="#/poet/${esc(x.poem.poet)}">${esc(x.poem.poet_name)}</a>${P.sampleBadge(x.poem.poet_sample)}</td></tr>`).join("")}
+    </tbody></table></div>`:""}
+  </div>${side}</div>`;
+};
 pages.quotes = (params) => {
   const tp=params.get("topic")||"";
   const topics=[...new Set(PN.quotes.map(q=>q.topic))];
