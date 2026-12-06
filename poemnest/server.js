@@ -27,7 +27,11 @@ const SEED2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-community.js
 const SEED_CLASSICS = path.join(__dirname, 'seed-classics.json');   // public-domain texts from Wikisource (v4)
 const SEED_SAMPLES = path.join(__dirname, 'seed-samples.json');     // invented sample poets, two per country (v5)
 const CATEGORIES = new Set(SEED.categories);
-const FORMS = new Set(SEED.forms);
+// forms added with the Types of Poems page (2026-12-06); the browser has their definitions in js/data.js
+const MORE_FORMS = ['Quatrain', 'Lyric', 'Narrative', 'Epic', 'Blank Verse', 'Epigram', 'Concrete', 'Diamante', 'Prose Poetry', 'Found Poetry',
+  'Spoken Word', 'Sestina', 'Pantoum', 'Ekphrasis', 'Pastoral', 'Rubaiyat'];
+const FORMS = new Set([...SEED.forms, ...MORE_FORMS]);
+const formSlug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');   // same as P.formSlug in core.js
 const LANGS = ['en', 'ro', 'fr', 'de', 'es', 'it', 'other'];
 const ROLES = ['member', 'editor', 'admin'];
 const FORUM = [
@@ -1590,7 +1594,9 @@ const GENERIC = {
   blog: ['Blog', 'Blog', 'News, craft notes and announcements from the POETIO team.', 'Noutăți, note de tehnică și anunțuri de la echipa POETIO.'],
   community: ['Community', 'Comunitate', "What's happening on POETIO right now.", 'Ce se întâmplă acum pe POETIO.'],
   tools: ['Tools & Games', 'Unelte și jocuri', 'Syllable counter, rhyme finder, writing prompts and poetry games.', 'Numărător de silabe, căutător de rime, idei de scris și jocuri.'],
-  forms: ['Poetic Forms', 'Forme poetice', 'Definitions and examples of popular poetic forms.', 'Definiții și exemple de forme poetice.'],
+  forms: ['Types of Poems: 30 Popular Poetry Forms With Examples', 'Tipuri de poezii: 30 de forme poetice populare, cu exemple',
+    'The main types of poems and poetic forms, from haiku and sonnet to sestina and free verse: definition, length, rhyme scheme or meter and a famous example for each, plus an A–Z guide.',
+    'Principalele tipuri de poezii și forme poetice, de la haiku și sonet la sestină și vers liber: definiție, lungime, schemă de rimă sau metru și un exemplu celebru pentru fiecare, plus un ghid de la A la Z.'],
   quotes: ['Poetry Quotes', 'Citate despre poezie', 'What poets have said about poetry.', 'Ce au spus poeții despre poezie.'],
   about: ['About POETIO', 'Despre POETIO', 'An international home for poets and poetry readers.', 'O casă internațională pentru poeți și cititori de poezie.'],
   premium: ['POETIO Premium', 'POETIO Premium', 'Unlimited books, statistics and the poem analysis tool.', 'Cărți nelimitate, statistici și analiza poeziei.'],
@@ -1651,7 +1657,10 @@ function pageFor(parts, ro) {
     if (!t || t.banned) return null;
     return { title: t.title, desc: snippet(t.body), html: `<h1>${he(t.title)}</h1>${paras(t.body)}` };
   }
-  if (name === 'form' && a) return { title: a.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), desc: GENERIC.forms[ro ? 3 : 2], html: '' };
+  if (name === 'form' && a) {
+    const f = [...FORMS].find(x => formSlug(x) === a);
+    return f ? { title: f, desc: GENERIC.forms[ro ? 3 : 2], html: `<h1>${he(f)}</h1><p><a href="/forms">${ro ? 'Tipuri de poezii' : 'Types of Poems'}</a></p>` } : null;
+  }
   const g = GENERIC[name];
   const base = { title: g ? g[ro ? 1 : 0] : 'POETIO', desc: g ? g[ro ? 3 : 2] : GENERIC[''][ro ? 3 : 2], noindex: PRIVATE_PAGES.has(name) };
   if (name === '' || name === 'poems') {   // a crawlable list of recent poems
@@ -1661,6 +1670,8 @@ function pageFor(parts, ro) {
     const rec = qa(`SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND p.featured=1
       ORDER BY p.featured_at IS NULL, p.featured_at DESC, p.created_at DESC LIMIT 60`);
     base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList(rec.map(p => ['/poem/' + p.slug, `${p.title} – ${p.pen_name}`]))}`;
+  } else if (name === 'forms') {
+    base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList([...FORMS].map(f => ['/form/' + formSlug(f), f]))}`;
   } else base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>`;
   return base;
 }
@@ -1708,6 +1719,7 @@ function sendSitemap(res) {
   for (const p of qa(`SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND NOT ${SAMPLE_SQL('u')} ORDER BY p.id`)) rows.push(['/poem/' + p.slug, p.d]);
   for (const u of qa(`SELECT slug FROM users u WHERE banned=0 AND NOT ${SAMPLE_SQL('u')} AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`)) rows.push(['/poet/' + u.slug, null]);
   for (const b of qa('SELECT b.slug, COALESCE(b.updated_at, b.created_at) AS d FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0')) rows.push(['/book/' + b.slug, b.d]);
+  for (const f of FORMS) rows.push(['/form/' + formSlug(f), null]);
   for (const c of qa('SELECT slug FROM contests')) rows.push(['/contest/' + c.slug, null]);
   for (const p of qa('SELECT slug, COALESCE(updated_at, created_at) AS d FROM posts')) rows.push(['/post/' + p.slug, p.d]);
   for (const t of qa(`SELECT id, last_at AS d FROM threads WHERE ${NOT_BANNED('user_id')}`)) rows.push(['/thread/' + t.id, t.d]);

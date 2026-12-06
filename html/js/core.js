@@ -165,9 +165,9 @@ const NAV = [
   ["home","#/","Home"],["poems","#/poems","Poems"],["poets","#/poets","Poets"],["contests","#/contests","Contests"],
   ["library","#/library","Library"],["forum","#/forum","Forum"],["blog","#/blog","Blog"],["community","#/community","Community"],["tools","#/tools","Tools & Games"],
 ];
-const NAV_ALIAS = {poem:"poems",poet:"poets",contest:"contests",challenge:"contests",challenges:"contests",book:"library",books:"library",thread:"forum",post:"blog",form:"tools",forms:"tools",quotes:"tools",game:"tools",tool:"tools"};
+const NAV_ALIAS = {poem:"poems",poet:"poets",contest:"contests",challenge:"contests",challenges:"contests",book:"library",books:"library",thread:"forum",post:"blog",form:"forms",forms:"forms",quotes:"tools",game:"tools",tool:"tools"};
 const NAV2 = [
-  ["forms","#/forms","Poetic Forms"],["","#/library?kind=book","Books"],["tools","#/tools","Resources"],["blog","#/blog","Blog"],
+  ["forms","#/forms","Poem Types"],["","#/library?kind=book","Books"],["tools","#/tools","Resources"],["blog","#/blog","Blog"],
   ["","#/tools/syllables","Syllable Counter"],["","#/tools/rhymes","Rhyme Finder"],["forum","#/forum","Forum"],["challenges","#/challenges","Weekly Challenges"],
   ["","#/poems?type=member","New Poems"],["","#/library?kind=anthology","Anthologies"],["quotes","#/quotes","Quotes"],["community","#/community","Community"],["premium","#/premium","Premium"],
 ];
@@ -216,7 +216,7 @@ function renderChrome(){
       <h4>${t("Classic Poems")}</h4>${links([["#/poems?type=famous",t("All Classic Poems")],...["ro","en","fr","de","es","it"].map(l=>["#/poems?type=famous&lang="+l,`${t("Classic Poems")} – ${P.langName(l)}`])])}</div>
     <div><h4>${t("Classic Poets")}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${t("Classic Poets")} – ${t(c)}`])])}
       <h4>${t("Poems by Topic")}</h4>${links(PN.categories.map(c=>["#/poems?cat="+enc(c),P.catName(c)]))}</div>
-    <div><h4>${t("Poetry Resources")}</h4>${links(T([["#/forms","Poetic Forms"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],["#/tools/analysis","Poem Analysis"],["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"]]))}</div>
+    <div><h4>${t("Poetry Resources")}</h4>${links(T([["#/forms","Types of Poems"],["#/tools/syllables","Syllable Counter"],["#/tools/rhymes","Rhyme Finder"],["#/tools/prompts","Writing Prompts"],["#/tools/analysis","Poem Analysis"],["#/game/verse","Complete the verse"],["#/game/author","Who wrote it?"],["#/game/magnetic","Magnetic poetry"],["#/quotes","Poetry Quotes"],["#/library","Library"],["#/poems?type=famous","Classic Poems"]]))}</div>
   </div>`;
   $$(".lang-switch button").forEach(b=>b.onclick=()=>P.setLang(b.dataset.lang));
   $("#search-form").addEventListener("submit",e=>{ e.preventDefault(); location.hash="#/search?q="+enc($("#search-input").value.trim()); });

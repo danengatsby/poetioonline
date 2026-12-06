@@ -141,7 +141,8 @@ pages.poems.after = (params) => {
 
 /* ---------- poems hub (/poems): search box, poem types, related pages ---------- */
 const TYPE_ICONS = {Love:"❤️",Nature:"🌿",Life:"🌱",Death:"🕯️",Hope:"🌅",Friendship:"🤝",Loss:"🥀",Seasons:"🍂",Family:"👪",Inspirational:"✨",Night:"🌙",City:"🏙️",Humor:"😄",Time:"⏳",
-  Sonnet:"📜",Haiku:"🌸","Free Verse":"🕊️",Limerick:"🎩",Villanelle:"🔁",Acrostic:"🔠",Cinquain:"🖐️",Tanka:"🎋",Ghazal:"🌹",Ode:"🏛️",Elegy:"🖤",Ballad:"🎻",Couplet:"👥",Rhyme:"🎵",Senryu:"🙂"};
+  Sonnet:"📜",Haiku:"🌸","Free Verse":"🕊️",Limerick:"🎩",Villanelle:"🔁",Acrostic:"🔠",Cinquain:"🖐️",Tanka:"🎋",Ghazal:"🌹",Ode:"🏛️",Elegy:"🖤",Ballad:"🎻",Couplet:"👥",Rhyme:"🎵",Senryu:"🙂",
+  Quatrain:"🍀",Lyric:"🎶",Narrative:"📖",Epic:"⚔️","Blank Verse":"🎭",Epigram:"💡",Concrete:"🔷",Diamante:"💎","Prose Poetry":"📝","Found Poetry":"✂️","Spoken Word":"🎤",Sestina:"🎲",Pantoum:"🧶",Ekphrasis:"🖼️",Pastoral:"🐑",Rubaiyat:"🍷"};
 const LEN_MIN=[1,4,8,10,14,20,30,50], LEN_MAX=[4,8,10,14,20,30,50,100];
 const SORT_OPTS=[["new","Newest first"],["liked","Most liked"],["views","Most read"],["short","Shortest first"],["long","Longest first"],["title","Title A–Z"],["random","Random"]];
 async function poemsHub(){
@@ -738,15 +739,83 @@ pages.search = async (params) => {
 };
 
 /* ---------- forms & quotes ---------- */
-pages.forms = () => `<div class="breadcrumb"><a href="#/tools">${t("Tools & Games")}</a></div><h1>${t("Poetic Forms")}</h1><p class="muted">${t("Definitions and examples of the most popular poetry forms. Pick one and try it today.")}</p>
-  <div class="cards">${PN.forms.map(f=>`<div class="card"><h3><a href="#/form/${f.id}">${esc(L(f,"name"))}</a></h3><div class="small muted">${esc(L(f,"lines"))}</div><p class="small">${esc(L(f,"def").slice(0,140))}…</p></div>`).join("")}</div>`;
+const CHOOSE_FORMS = [
+  ["A short, focused poem", ["haiku","tanka","cinquain","epigram"], "Small forms make every word count and keep the poem on one image, one moment or one idea."],
+  ["A poem that rhymes", ["limerick","sonnet","villanelle","ballad"], "Their rhyme schemes give the poem a clear structure and a music the reader can hear."],
+  ["A poem without required rhyme", ["free-verse","prose-poetry","found-poetry"], "You can give all your attention to images, voice and meaning, without fitting a rhyme scheme."],
+  ["A poem that tells a story", ["narrative","ballad","epic"], "They have room for characters, places, conflict and events, and carry the reader from beginning to end."],
+  ["A personal or emotional poem", ["lyric","elegy","ode"], "They are made for expressing feelings, honouring someone or something and thinking about what matters."],
+  ["A poem for live performance", ["spoken-word","ballad"], "Voice, rhythm, pace and contact with the audience are at the centre of these forms."],
+  ["A visually creative poem", ["concrete","diamante","acrostic"], "Shape, layout or hidden letters become part of what the poem says."],
+  ["A challenging formal poem", ["sestina","villanelle","pantoum","ghazal"], "Repeated lines, returning end-words and strict rhymes turn structure into a puzzle worth solving."],
+  ["A beginner-friendly poem", ["acrostic","couplet","cinquain","free-verse"], "They give you a simple frame, or enough freedom, to start writing without complicated rules."],
+];
+const formById = id => PN.forms.find(f=>f.id===id);
+const formLink = id => { const f=formById(id); return f?`<a href="#/form/${f.id}">${esc(L(f,"name"))}</a>`:""; };
+/* the famous example (or a POETIO example) of a form, as HTML */
+function formExample(g){
+  const ex=g.ex; if(!ex) return "";
+  if(ex.none) return `<p class="small"><i>${esc(L(ex,"note"))}</i></p>`;
+  const body=`<div class="fx-lines${ex.center?" center":""}">${esc(ex.own?L(ex,"lines"):ex.lines)}</div>`;
+  const head=ex.own ? `<div class="small"><i>${t("Example written by the POETIO team")}</i></div>` : `<div><i>${esc(L(ex,"t"))}</i> ${t("by")} ${esc(L(ex,"by"))}</div>`;
+  return `${head}${body}${!ex.own&&ex.note?`<div class="small muted fx-note">${esc(L(ex,"note"))}</div>`:""}`;
+}
+pages.forms = async () => {
+  const side = await P.sidebar();
+  const guide = PN.formGuide.filter(g=>formById(g.id));
+  const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const az = [...PN.forms.map(f=>{ const g=PN.formGuide.find(x=>x.id===f.id); return {name:L(f,"name"), def:g?L(g,"d"):L(f,"def"), id:f.id}; }),
+    ...PN.formsAZ.map(([n,nro,d,dro])=>({name:P.lang==="ro"?nro:n, def:P.lang==="ro"?dro:d}))]
+    .sort((a,b)=>a.name.localeCompare(b.name,P.lang));
+  const byLetter = new Map(); az.forEach(x=>{ const k=fold(x.name)[0].toUpperCase(); if(!byLetter.has(k)) byLetter.set(k,[]); byLetter.get(k).push(x); });
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const fl = id => formLink(id);
+  return `<div class="grid"><div class="types-page">
+    <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » <a href="#/poems">${t("Poems")}</a> » ${t("Types of Poems")}</div>
+    <h1>${t("Types of Poems: 30 Popular Poetry Forms With Examples")}</h1>
+    <p>${t("Discover the main types of poems and poetic forms, each with a clear definition and an example. Read about popular forms such as")} ${fl("acrostic")}, ${fl("haiku")}, ${fl("lyric")}, ${fl("narrative")} ${t("and")} ${fl("sonnet")}, ${t("and learn how each one works: its length, its rhyme scheme or meter and the way it shapes a poem, so you can recognise every major form and try writing it yourself.")}</p>
+    <p><b>${t("See also:")}</b></p>
+    <ul class="see-also">${[["art-form","Poetry as a Literary Art Form"],["top-30","30 Popular Forms of Poetry"],["choose","Choose a Poetry Form"],["understanding","Understanding the Types of Poetry"],["a-z","Complete A–Z Guide"]].map(([a,l])=>`<li><a href="#${a}">${t(l)}</a></li>`).join("")}<li><a href="#/tools/syllables">${t("Syllable Counter")}</a></li><li><a href="#/tools/rhymes">${t("Rhyme Finder")}</a></li></ul>
+    <h2 id="art-form">${t("Poetry as a Literary Art Form")}</h2>
+    <p>${t("Poetry is the art of using language for its sound and shape as much as for its meaning. Through rhythm, rhyme, imagery and the length of the line, a poem says in a few words what prose would need pages for. It is one of the oldest arts: people sang, prayed and told their history in verse long before they wrote it down, and every culture has its own forms.")}</p>
+    <p>${t("Knowing the types of poetry, its forms and its genres helps readers notice how a poem is built, and helps writers choose the shape that suits what they want to say. A form is not a cage: it is a tool, and the best poets know when to keep its rules and when to break them.")}</p>
+    <h2 id="top-30">${t("30 Popular Forms of Poetry")}</h2>
+    <p>${t("Poetry takes many forms, each offering a different way to shape ideas, images, stories and feelings. Below are 30 of the forms most often read, taught and written today, from strict forms such as the sonnet and the villanelle to the open field of free verse. For each one you will find its definition, its length, its rhyme scheme or meter and a famous example. Follow a form's name to read POETIO members' poems in that form, or to write your own.")}</p>
+    <div class="table-wrap"><table class="data forms-table"><thead><tr><th class="num">${t("No.")}</th><th>${t("Form")}</th></tr></thead><tbody>
+    ${guide.map((g,i)=>{ const f=formById(g.id); return `<tr id="f-${f.id}"><td class="num">${i+1}</td><td>
+      <h3><a href="#/form/${f.id}">${esc(L(f,"name"))}</a></h3>
+      <h4>${t("Definition")}</h4><p>${esc(L(g,"d"))}</p>
+      <p><a href="#/form/${f.id}">${t("Full definition and {form} poems",{form:L(f,"name")})}</a></p>
+      <h4>${t("Length")}</h4><p>${esc(L(g,"len"))}</p>
+      <h4>${t("Rhyme Scheme or Meter")}</h4><p>${esc(L(g,"rm"))}</p>
+      <h4>${g.ex&&g.ex.own?t("Example"):t("Famous Example or Excerpt")}</h4>${formExample(g)}
+    </td></tr>`; }).join("")}
+    </tbody></table></div>
+    <h2 id="choose">${t("Choose a Poetry Form")}</h2>
+    <p>${t("The best form depends on what you want to say and how much structure you enjoy. Some forms set firm rules for rhyme, meter and line length; others leave you almost free. Use this table to find a form that fits your subject, your experience and your style.")}</p>
+    <div class="table-wrap"><table class="data choose-table"><thead><tr><th>${t("What Do You Want to Write?")}</th><th>${t("Forms to Consider")}</th><th>${t("Why They Fit")}</th></tr></thead><tbody>
+      ${CHOOSE_FORMS.map(([w,ids,why])=>`<tr><td>${t(w)}</td><td>${ids.map(fl).join(", ")}</td><td>${t(why)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p>${t("Forms often overlap, so there is no single right choice. Try more than one and notice how each structure changes the rhythm, the emphasis and the meaning of your poem.")}</p>
+    <h2 id="understanding">${t("Understanding the Types of Poetry")}</h2>
+    <p>${t("People use several words for the kinds of poems. A form is a set of rules about lines, rhyme or meter, like the sonnet or the haiku. A type or genre describes what a poem does: it tells a story (narrative, epic, ballad), expresses a feeling (lyric, elegy, ode) or plays with how it looks or sounds (concrete, spoken word). A poem can belong to several at once: a ballad is a form and a story, an elegy can be a sonnet.")}</p>
+    <p>${t("Learning the types of poetry deepens the pleasure of reading and gives writers more tools. Read the examples aloud, then try writing a few lines in a form you have never used: the limits of a form often lead to words you would not have found otherwise.")}</p>
+    <h2 id="a-z">${t("Complete A–Z Guide")}</h2>
+    <p class="az-letters">${letters.map(l=>byLetter.has(l)?`<a href="#az-${l}">${l}</a>`:`<span class="muted">${l}</span>`).join(" ")}</p>
+    <p>${t("Poetry goes far beyond the best-known forms. Use this A–Z guide to explore traditional, modern and experimental forms from around the world. Choose a letter to see each form's definition; forms with a link have their own page with poems by POETIO members.")}</p>
+    ${letters.filter(l=>byLetter.has(l)).map(l=>`<h3 id="az-${l}" class="az-head">${l}</h3><dl class="az-list">${byLetter.get(l).map(x=>`<dt>${x.id?`<a href="#/form/${x.id}">${esc(x.name)}</a>`:esc(x.name)}</dt><dd>${esc(x.def)}</dd>`).join("")}</dl>`).join("")}
+  </div>${side}</div>`;
+};
 pages.form = async (params, id) => {
   const f=PN.forms.find(x=>x.id===id); if(!f) return P.notFound();
+  const g=PN.formGuide.find(x=>x.id===id);
   const [list, side] = await Promise.all([api("GET","/poems?limit=24&sort=liked&form="+enc(f.name)), P.sidebar()]);
   return `<div class="grid"><div>
-    <div class="breadcrumb"><a href="#/forms">${t("Poetic Forms")}</a> › ${esc(L(f,"name"))}</div>
-    <div class="card"><h1>${esc(L(f,"name"))}</h1><div class="muted small">${esc(L(f,"lines"))}</div><p>${esc(L(f,"def"))}</p><h3>${t("Example")}</h3><div class="form-example">${esc(L(f,"example"))}</div>
-    <p style="margin-top:16px"><a class="btn" href="#/write?form=${enc(f.name)}">${t("Write a {form}",{form:L(f,"name")})}</a></p></div>
+    <div class="breadcrumb"><a href="#/forms">${t("Types of Poems")}</a> › ${esc(L(f,"name"))}</div>
+    <div class="card"><h1>${esc(L(f,"name"))}</h1><div class="muted small">${esc(L(f,"lines"))}</div><p>${esc(L(f,"def"))}</p>
+    ${g?`<h3>${t("Length")}</h3><p>${esc(L(g,"len"))}</p><h3>${t("Rhyme Scheme or Meter")}</h3><p>${esc(L(g,"rm"))}</p><h3>${g.ex&&g.ex.own?t("Example"):t("Famous Example or Excerpt")}</h3><div class="form-ex">${formExample(g)}</div>`
+       :`<h3>${t("Example")}</h3><div class="form-example">${esc(L(f,"example"))}</div>`}
+    <p style="margin-top:16px"><a class="btn" href="#/write?form=${enc(f.name)}">${t("Write a {form}",{form:L(f,"name")})}</a> <a class="linkish" href="#/forms#f-${f.id}">${t("All types of poems")}</a></p></div>
     <div class="section-head mt"><h2>${t("{form} Poems",{form:L(f,"name")})}</h2>${list.total>list.items.length?`<a href="#/poems?form=${enc(f.name)}">${t("See all")}</a>`:""}</div>
     ${list.items.length?`<div class="cards">${list.items.map(p=>P.poemCard(p)).join("")}</div>`:`<div class="empty card">${t("No poems in this form yet.")}</div>`}
   </div>${side}</div>`;
