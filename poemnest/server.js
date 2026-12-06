@@ -886,6 +886,23 @@ route('GET', '/api/sidebar', ({ uid }) => ({
 seedSamples();   // after the poems columns above exist
 for (const r of qa('SELECT id, body FROM poems WHERE lines IS NULL')) run('UPDATE poems SET lines=? WHERE id=?', lineCount(plainPoem(r.body)), r.id);
 route('GET', '/api/poems', ({ uid, query }) => listPoems(uid, Object.fromEntries(query)));
+/* Top 100 lists ("100 Best New Poems" and "Top 100 Poems All-time"): member poems ranked by what members did with them:
+   likes first, then comments, then reads, then the newest. "New" means posted in the last TOP_NEW_DAYS days. */
+const TOP_NEW_DAYS = 14;
+function topPoems(period, noSamples = false) {
+  const where = ['u.famous=0', 'u.banned=0'];
+  if (period === 'new') where.push(`p.created_at >= datetime('now', '-${TOP_NEW_DAYS} days')`);
+  if (noSamples) where.push(`NOT ${SAMPLE_SQL('u')}`);
+  return qa(`SELECT p.slug AS id, p.title, u.slug AS poet, u.pen_name AS poet_name, ${SAMPLE_SQL('u')} AS sample, ${LIKES_EXPR} AS likes,
+      (SELECT COUNT(*) FROM comments c WHERE c.poem_id=p.id AND c.user_id NOT IN (SELECT id FROM users WHERE banned=1)) AS comments, p.views
+    FROM poems p JOIN users u ON u.id=p.user_id WHERE ${where.join(' AND ')}
+    ORDER BY likes DESC, comments DESC, p.views DESC, p.created_at DESC, p.id DESC LIMIT 100`)
+    .map((r, i) => ({ rank: i + 1, ...r, sample: !!r.sample }));
+}
+route('GET', '/api/top', ({ query }) => {
+  const period = query.get('period') === 'all' ? 'all' : 'new';
+  return { period, days: TOP_NEW_DAYS, items: topPoems(period) };
+});
 
 const seen = new Map();   // "poemId:viewer" -> last counted view (ms)
 setInterval(() => { const now = Date.now(); for (const [k, t] of seen) if (now - t > 6 * 3600e3) seen.delete(k); }, 600e3).unref();
@@ -1767,7 +1784,7 @@ function getShell() {
 }
 const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
-  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured', 'potd', 'recover']);
+  'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured', 'potd', 'recover', 'top']);
 const PRIVATE_PAGES = new Set(['write', 'join', 'recover', 'account', 'search', 'stats', 'admin', 'books', 'notifications', 'my']);
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
@@ -1851,6 +1868,15 @@ function pageFor(parts, ro) {
     const f = [...FORMS].find(x => formSlug(x) === a);
     return f ? { title: f, desc: GENERIC.forms[ro ? 3 : 2], html: `<h1>${he(f)}</h1><p><a href="/forms">${ro ? 'Tipuri de poezii' : 'Types of Poems'}</a></p>` } : null;
   }
+  if (name === 'top') {   // /top/new (also /top) and /top/all-time
+    const all = a === 'all-time';
+    if (a && !all && a !== 'new') return null;
+    const title = all ? (ro ? 'Top 100 poezii din toate timpurile' : 'Top 100 Poems All-time') : (ro ? 'Cele mai bune 100 de poezii noi' : '100 Best New Poems');
+    const desc = all ? (ro ? 'Cele mai apreciate, comentate și citite 100 de poezii publicate vreodată de membrii POETIO.' : 'The 100 most liked, commented and read poems ever posted by POETIO members.')
+      : (ro ? `Cele mai apreciate, comentate și citite 100 de poezii publicate pe POETIO în ultimele ${TOP_NEW_DAYS / 7} săptămâni.` : `The 100 most liked, commented and read poems posted on POETIO in the past ${TOP_NEW_DAYS / 7} weeks.`);
+    const list = topPoems(all ? 'all' : 'new', true);
+    return { title, desc, html: `<h1>${he(title)}</h1><p>${he(desc)}</p>${linkList(list.map(p => ['/poem/' + p.id, `${p.title} – ${p.poet_name}`]))}` };
+  }
   const g = GENERIC[name];
   const base = { title: g ? g[ro ? 1 : 0] : 'POETIO', desc: g ? g[ro ? 3 : 2] : GENERIC[''][ro ? 3 : 2], noindex: PRIVATE_PAGES.has(name) };
   if (name === '' || name === 'poems') {   // a crawlable list of recent poems
@@ -1905,7 +1931,7 @@ function serveAvatar(req, res, name) {
 }
 
 function sendSitemap(res) {
-  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links', 'featured', 'potd'].map(p => ['/' + p, null])];
+  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links', 'featured', 'potd', 'top/new', 'top/all-time'].map(p => ['/' + p, null])];
   for (const p of qa(`SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND NOT ${SAMPLE_SQL('u')} ORDER BY p.id`)) rows.push(['/poem/' + p.slug, p.d]);
   for (const u of qa(`SELECT slug FROM users u WHERE banned=0 AND NOT ${SAMPLE_SQL('u')} AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`)) rows.push(['/poet/' + u.slug, null]);
   for (const b of qa('SELECT b.slug, COALESCE(b.updated_at, b.created_at) AS d FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0')) rows.push(['/book/' + b.slug, b.d]);

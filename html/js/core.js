@@ -210,7 +210,7 @@ function renderChrome(){
   </div></div>
   <div class="wrap footer-grid">
     <div><h4>${t("Member Area")}</h4>${links(T([["#/my","My Member Area"],["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"]]))}</div>
-    <div><h4>${t("Member Poems")}</h4>${links(T([["#/featured","Recommended Poems of the Week"],["#/poems?type=member","New Poems"],["#/poems?type=member&sort=liked","Most Liked Poems"],["#/poems?type=member&sort=views","Most Read Poems"]]))}
+    <div><h4>${t("Member Poems")}</h4>${links(T([["#/featured","Recommended Poems of the Week"],["#/top/new","Poems - Top 100 New"],["#/top/all-time","Poems - Top 100 All-Time"],["#/poems?type=member","New Poems"],["#/poems?type=member&sort=liked","Most Liked Poems"],["#/poems?type=member&sort=views","Most Read Poems"]]))}
       <h4>${t("Member Poets")}</h4>${links(T([["#/poets?type=member","Member Poets"],["#/poets?type=member&sort=new","New Poets"],["#/poets","All Poets"],["#/community","Community Activity"]]))}
       <h4>${t("Classic Poems")}</h4>${links([["#/poems?type=famous",t("All Classic Poems")],...["ro","en","fr","de","es","it"].map(l=>["#/poems?type=famous&lang="+l,`${t("Classic Poems")} – ${P.langName(l)}`])])}</div>
     <div><h4>${t("Classic Poets")}</h4>${links([["#/poets?type=famous",t("All Classic Poets")],...FOOT_COUNTRIES.map(c=>["#/poets?type=famous&country="+enc(c),`${t("Classic Poets")} – ${t(c)}`])])}

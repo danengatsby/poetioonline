@@ -324,7 +324,7 @@ pages.links = async () => {
     <div class="links-col">
       ${sec(t("Member Area"),T([["#/poet/me","My Profile"],["#/account","Profile and Settings"],["#/write","Write a Poem"],["#/poet/me#poems-list","Edit My Poems"],["#/notifications","Notifications"],["#/poet/me/followers","Followers"],["#/poems?following=1","Poems of Poets I Follow"],["#/books/new","Publish a Book"],["#/stats","Poem Statistics"],["#/contests","Poetry Contests"],["#/challenges","Weekly Challenges"],["#/premium","Premium"],P.isStaff()&&["#/admin","Admin"]]))}
       ${sec(t("Community"),T([["#/forum","Poetry Forum"],["#/blog","Blog"],["#/community","Community Activity"],["#/about","About Us"],["#/contact","Contact"]]))}
-      ${sec(t("Member Poems"),T([["#/featured","Recommended Poems of the Week"],["#/poems?type=member","New Poems"],["#/poems?type=member&sort=liked","Most Liked Poems"],["#/poems?type=member&sort=views","Most Read Poems"],["#/library?kind=book","Member Books"],["#/library?kind=anthology","Anthologies"]]))}
+      ${sec(t("Member Poems"),T([["#/featured","Recommended Poems of the Week"],["#/top/new","Poems - Top 100 New"],["#/top/all-time","Poems - Top 100 All-Time"],["#/poems?type=member","New Poems"],["#/poems?type=member&sort=liked","Most Liked Poems"],["#/poems?type=member&sort=views","Most Read Poems"],["#/library?kind=book","Member Books"],["#/library?kind=anthology","Anthologies"]]))}
       ${sec(t("Member Poets"),T([["#/poets?type=member","Member Poets"],["#/poets?type=member&sort=new","New Poets"],["#/poets","All Poets"]]))}
     </div>
     <div class="links-col">

@@ -668,6 +668,38 @@ pages.featured.after = () => {
   document.querySelectorAll(".feat-link").forEach(b=>b.onclick=()=>{ const u=location.origin+"/poem/"+b.dataset.id;
     (navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(u):Promise.reject()).then(()=>P.toast(t("Link copied")),()=>prompt(t("Copy this link:"),u)); });
 };
+/* ---------- Top 100 lists (reference: "100 Best New Poems" / "Top 100 Poems All-time"):
+   member poems ranked by likes, then comments, then reads; the PoemTitle and Poet headers re-sort the 100 rows ---------- */
+pages.top = async (params, sub) => {
+  const all = sub==="all-time", sort = params.get("sort")||"";
+  const [r, side] = await Promise.all([api("GET",`/top?period=${all?"all":"new"}`), P.sidebar()]);
+  const coll = (a,b)=>a.localeCompare(b, P.lang, {sensitivity:"base"});
+  const items = [...r.items];
+  if (sort==="title") items.sort((a,b)=>coll(a.title,b.title)||a.rank-b.rank);
+  else if (sort==="poet") items.sort((a,b)=>coll(a.poet_name,b.poet_name)||a.rank-b.rank);
+  const base = all ? "#/top/all-time" : "#/top/new";
+  const th = (key,label)=>{ const on = key===(sort==="title"||sort==="poet"?sort:"rank");
+    return `<th${on?' aria-sort="ascending"':""}><a href="${base}${key==="rank"?"":"?sort="+key}">${label}</a></th>`; };
+  const weeks = P.html(`<b>${t("{n} weeks",{n:r.days/7})}</b>`);
+  const seeAlso = (all ? [["#/top/new",t("100 Best New Poems")],["#/poems?type=member",t("New Poems - All")],["#/featured",t("Recommended Poems of the Week")]]
+    : [["#/poems?type=member",t("New Poems - All")],["#/top/all-time",t("Top 100 Poems All-time")]]).map(([h,l])=>`<li><a href="${h}">${l}</a></li>`).join("");
+  const rows = items.map(p=>`<tr><td class="top-rank">${p.rank}</td>
+    <td><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a></td>
+    <td><a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>${P.sampleBadge(p.sample)}</td>
+    <td class="top-num" title="${esc(t("Likes"))}">♥ ${p.likes}</td>
+    <td class="top-num"><a href="#/poem/${esc(p.id)}#comments" class="mp-com" title="${esc(t("Comments"))}">💬 ${p.comments}</a></td></tr>`).join("");
+  return `<div class="grid"><div class="top-page">
+    <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » <a href="#/poems">${t("Poems")}</a> » ${all?t("Top 100 All-time"):t("Best New Poems")}</div>
+    <h1>${all?t("Top 100 Poems All-time"):t("100 Best New Poems")}</h1>
+    <p>${all?t("A list of the 100 best and most popular poems ever posted on POETIO by its members. These are the top poems as chosen by POETIO members: the most liked come first, then the most commented, then the most read.")
+      :t("A list of the 100 best and most popular new poems posted on POETIO within the past {weeks}. These are the top poems as chosen by POETIO members: the most liked come first, then the most commented, then the most read.",{weeks})}</p>
+    <p>${t("See also:")}</p><ul class="top-see">${seeAlso}</ul>
+    ${items.length?`<div class="top-wrap"><table class="top-table">
+      <thead><tr>${th("rank",t("Rank"))}${th("title",t("Poem Title"))}${th("poet",t("Poet"))}<th><span aria-hidden="true">♥</span><span class="sr-only">${t("Likes")}</span></th><th><span aria-hidden="true">💬</span><span class="sr-only">${t("Comments")}</span></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`
+      :`<p class="muted">${all?t("No member poems yet."):t("No poems were posted in the past {weeks}.",{weeks})} <a href="#/write">${t("Write a Poem")}</a></p>`}
+  </div>${withSideBox(side, premiumBox())}</div>`;
+};
 /* ---------- member home: every setting and personal page in one place ---------- */
 /* ---------- My Admin Home (reference layout) and its lists: /my/inbox, /my/outbox, /my/favorites, /my/favorited, /my/entries ---------- */
 const MY_PAGE = 30;

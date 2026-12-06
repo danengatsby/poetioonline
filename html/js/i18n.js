@@ -417,5 +417,18 @@ Object.assign(window.RO, {
 "Pinned":"Fixată",
 "Unpinned":"Nu mai e fixată",
 "Delete “{title}” for good? This cannot be undone.":"Ștergi definitiv „{title}”? Nu se poate anula.",
-"No poems match your search.":"Nicio poezie nu corespunde căutării."
+"No poems match your search.":"Nicio poezie nu corespunde căutării.",
+"100 Best New Poems":"Cele mai bune 100 de poezii noi",
+"Top 100 Poems All-time":"Top 100 poezii din toate timpurile",
+"Best New Poems":"Cele mai bune poezii noi",
+"Top 100 All-time":"Top 100 din toate timpurile",
+"Poems - Top 100 New":"Poezii – Top 100 noi",
+"Poems - Top 100 All-Time":"Poezii – Top 100 din toate timpurile",
+"New Poems - All":"Poezii noi – toate",
+"Rank":"Loc",
+"{n} weeks":"{n} săptămâni",
+"A list of the 100 best and most popular new poems posted on POETIO within the past {weeks}. These are the top poems as chosen by POETIO members: the most liked come first, then the most commented, then the most read.":"O listă cu cele mai bune și mai populare 100 de poezii noi publicate pe POETIO în ultimele {weeks}. Sunt poeziile de top alese de membrii POETIO: întâi cele mai apreciate, apoi cele mai comentate, apoi cele mai citite.",
+"A list of the 100 best and most popular poems ever posted on POETIO by its members. These are the top poems as chosen by POETIO members: the most liked come first, then the most commented, then the most read.":"O listă cu cele mai bune și mai populare 100 de poezii publicate vreodată pe POETIO de membrii săi. Sunt poeziile de top alese de membrii POETIO: întâi cele mai apreciate, apoi cele mai comentate, apoi cele mai citite.",
+"No poems were posted in the past {weeks}.":"Nu s-a publicat nicio poezie în ultimele {weeks}.",
+"No member poems yet.":"Încă nu există poezii ale membrilor."
 });
