@@ -517,7 +517,7 @@ pages.join = async (params) => {
     <p class="reg-intro">${t("Your pen name, country, short bio and photo can be added after registering, on your profile page.")}</p>
     <form id="auth-form" data-challenge="${esc(ch.token)}">
     <table class="reg-table"><tbody>
-      ${sep}
+      ${sep.replace('class="reg-sep"','class="reg-sep reg-first"')}
       ${row(t("User Name:"),"a-user",`<input id="a-user" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}"><span class="reg-hint">${t("Use only letters, numbers and _. No spaces.")}</span>`)}
       ${sep}
       ${row(t("Password:"),"a-pass",`<input id="a-pass" type="password" autocomplete="new-password" required minlength="8" maxlength="200"><span class="reg-hint">${t("At least 8 characters.")}</span>`)}

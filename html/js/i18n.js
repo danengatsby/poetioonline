@@ -2,7 +2,7 @@
 window.RO = {
 /* navigation & layout */
 "Home":"Acasă","Poems":"Poezii","Poets":"Poeți","Contests":"Concursuri","Library":"Bibliotecă","Forum":"Forum","Blog":"Blog","Community":"Comunitate","Tools & Games":"Unelte și jocuri",
-"Write a Poem":"Scrie o poezie","Search":"Caută","Search poems, poets, books, forum…":"Caută poezii, poeți, cărți, forum…","Menu":"Meniu","Language":"Limbă",
+"Write a Poem":"Scrie o poezie","Search":"Caută","Search poems, poets, books, forum…":"Caută poezii, poeți, cărți, forum…","Menu":"Meniu","Skip to content":"Sari la conținut","Language":"Limbă",
 "An international home for poets and poetry lovers":"O casă internațională pentru poeți și iubitori de poezie",
 "Hi":"Salut","Write":"Scrie","Account":"Cont","Admin":"Admin","Sign in":"Autentificare","Join Free":"Înscrie-te gratuit","Premium":"Premium",
 "Read, write and share poetry in any language. Enter contests, answer weekly challenges and find your voice.":"Citește, scrie și împărtășește poezie în orice limbă. Participă la concursuri, răspunde provocărilor săptămânale și găsește-ți vocea.",

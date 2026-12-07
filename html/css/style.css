@@ -1,7 +1,7 @@
 :root{
   --bg:#f3f6fa; --card:#fff; --ink:#1c2533; --muted:#5d6878; --line:#dae1eb;
-  --brand:#1b3a66; --brand-d:#102647; --accent:#c8973a; --soft:#e6edf6;
-  --ok:#2f7a4f; --radius:10px; --shadow:0 1px 3px rgba(16,38,71,.08),0 4px 14px rgba(16,38,71,.06);
+  --brand:#1b3a66; --brand-d:#102647; --accent:#c8973a; --accent-text:#8a6416; --soft:#e6edf6;
+  --ok:#2b7049; --radius:10px; --shadow:0 1px 3px rgba(16,38,71,.08),0 4px 14px rgba(16,38,71,.06);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -72,7 +72,7 @@ main.wrap{padding:28px 20px 60px;min-height:60vh;outline:none}
 .poem-excerpt{font-family:Lora,serif;white-space:pre-line;color:#3a4556;margin:.6em 0;font-size:.98rem}
 .meta{font-size:.85rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .potd{border-left:5px solid var(--accent)}
-.potd .label{color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}
+.potd .label{color:var(--accent-text);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}
 .poem-full{font-family:Lora,Georgia,serif;font-size:1.15rem;line-height:1.85;white-space:pre-wrap;margin:22px 0}
 .poem-head h1{margin-bottom:.2em}
 .byline{display:flex;align-items:center;gap:12px;margin:10px 0}
@@ -156,9 +156,9 @@ blockquote footer{font-style:normal;font-size:.9rem;color:var(--muted);margin-to
 .logo-sm .logo-mark{width:30px;height:30px;font-size:1rem}
 .mainnav a{padding:12px 11px;font-size:.95rem}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.badge-premium{color:var(--accent);font-weight:700;margin-left:4px;font-size:.9em}
+.badge-premium{color:var(--accent-text);font-weight:700;margin-left:4px;font-size:.9em}
 .badge-role{display:inline-block;background:#e6eefc;color:#2a4a8a;border-radius:4px;padding:0 6px;font-size:.72rem;font-weight:600;margin-left:6px;vertical-align:middle;font-family:Inter,sans-serif}
-.badge-featured{color:var(--accent)}
+.badge-featured{color:#a87a22}
 .lang-tag{font-size:.7rem;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
 .challenge-box{border-left:5px solid #3a7a8a}
 .challenge-box .label{color:#3a7a8a;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.76rem}
@@ -711,6 +711,7 @@ table.data.choose-table th{background:var(--nav-d,#0d3b66);color:#fff;text-trans
   .reg-table th,.reg-table td{display:block;width:auto;border-right:0}
   .reg-table th{padding-bottom:0;border-bottom:0}
   .reg-table td input{width:100%}
+  .reg-table tr.reg-first{display:none}
 }
 
 /* Profile & Settings (reference layout) */
@@ -837,3 +838,13 @@ input.acct-ro{background:#e4e4e4!important;max-width:240px!important}
 .foot-consent{background:#fff;color:#222;text-align:center;font-size:.8rem;line-height:1.4;padding:10px 12px 14px;border-top:1px solid #ddd}
 .foot-consent a{color:#1a62d6;font-size:.95rem;text-decoration:none}
 .foot-consent a:hover{text-decoration:underline}
+
+/* UI pass 2026-12-07: poem lines wrap with a hanging indent, visible keyboard focus, skip link */
+.poem-full .ln{display:block;padding-left:1.5em;text-indent:-1.5em}
+.poem-full .ln:empty::before{content:"\00a0"}
+.poem-full .pc{text-indent:0}
+:focus-visible{outline:3px solid #1d6fd6;outline-offset:2px}
+.site-header :focus-visible,.site-footer :focus-visible{outline-color:#ffd166}
+main.wrap:focus-visible{outline:none}
+.skip-link{position:absolute;left:8px;top:-60px;z-index:100;background:#ffd166;color:#102647;font-weight:700;padding:10px 16px;border-radius:0 0 6px 6px;text-decoration:none}
+.skip-link:focus{top:0}
