@@ -2914,7 +2914,7 @@ const portal=require('./portal')({qa,q1,editions,he,PN,today,localized,siteDay,p
 const extra=require('./community-extra')({db,q1,qa,run,route,needUser,needStaff,isStaff,limit,HttpError,text,isoDate,today,siteDay,he,PN,explore,LIKES_EXPR})
 require('./quiz')({db,q1,qa,run,route,needUser,today,HttpError,limit})
 const access = require('./access')({
-  DATA_DIR, route, needAdmin, currentUser, SPA_PAGES, PRIVATE_PAGES, q1, poemSource, limit, searchKey, HttpError
+  DATA_DIR, route, needAdmin, currentUser, SPA_PAGES, PRIVATE_PAGES, q1, qa, isAdmin, poemSource, limit, searchKey, HttpError
 });
 const server = http.createServer(async (req, res) => {
   const started = Date.now();

@@ -105,7 +105,7 @@ function accessPanel(){
       <h2 id="access-heading">${tr("Jurnal de accesări","Access log")}</h2>
       <button type="button" class="btn-ghost btn-sm" data-refresh>${tr("Actualizează","Refresh")}</button>
     </div>
-    <p class="small muted">${tr("Ultimele 14 zile · Ora României · Locație aproximativă după IP","Last 14 days · Bucharest time · Approximate location by IP")} · <a href="https://db-ip.com" rel="noopener noreferrer" target="_blank">IP Geolocation by DB-IP</a></p>
+    <p class="small muted">${tr("Ultimele 14 zile · Fără administratori și roboți identificați · Ora României · Locație aproximativă după IP","Last 14 days · Excludes administrators and detected bots · Bucharest time · Approximate location by IP")} · <a href="https://db-ip.com" rel="noopener noreferrer" target="_blank">IP Geolocation by DB-IP</a></p>
     <form class="access-filter" autocomplete="off">
       <input type="search" maxlength="120" aria-label="${hint}" placeholder="${hint}" />
       <select aria-label="${tr("Tip vizitator","Visitor type")}">

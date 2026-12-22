@@ -14,6 +14,16 @@ const root = path.resolve(__dirname, '..'),
 const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'poetio-members-test-'));
 const port = String(51000 + Math.floor(Math.random() * 5000)),
   origin = 'http://127.0.0.1:' + port;
+// Exercise migration of the log used before administrators and bots were excluded.
+const old = new DatabaseSync(path.join(storage, 'access.db'));
+old.exec(
+  'CREATE TABLE visits(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, ip TEXT NOT NULL, page TEXT NOT NULL, member TEXT, name TEXT, title TEXT, lang TEXT)',
+);
+old
+  .prepare("INSERT INTO visits(at,ip,page,member) VALUES(?, '127.0.0.1', '/about', 'alice')")
+  .run(Date.now());
+old.close();
+const human = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
 const service = spawn(process.execPath, ['--no-warnings', root + '/server.js'], {
   cwd: root,
   env: {
@@ -29,7 +39,7 @@ const errors = [];
 const tokens = {};
 let db, browser;
 async function api(user, method, url, body, status = 200) {
-  const headers = { 'X-PN': '1', 'Content-Type': 'application/json' };
+  const headers = { 'User-Agent': human, 'X-PN': '1', 'Content-Type': 'application/json' };
   if (user) headers.Cookie = 'pn_sid=' + tokens[user];
   const response = await fetch(origin + '/api/' + url, { method, headers, body: JSON.stringify(body) });
   const data = await response.json();
@@ -78,7 +88,8 @@ async function run() {
       `INSERT INTO poem_translations(poem_id,lang,title,body,lines) VALUES(?,'ro',?,'Text vizibil',1)`,
     ).run(id, 'Titlu ' + name);
   }
-  db.prepare("UPDATE users SET role='admin',pen_name=? WHERE id=?").run('Ana <b>Șoim</b>', ids.alice);
+  db.prepare("UPDATE users SET role='admin' WHERE id=?").run(ids.alice);
+  db.prepare('UPDATE users SET pen_name=? WHERE id=?').run('Ana <b>Șoim</b>', ids.bob);
   const list = (opts = {}) => post('alice', 'admin/accesses', opts);
   await get(null, 'admin/accesses', 401);
   await post('editor', 'admin/accesses', {}, 403);
@@ -87,7 +98,7 @@ async function run() {
   const head = await fetch(origin + '/about', { method: 'HEAD' });
   assert.equal(head.status, 200);
   await fetch(origin + '/poem/no-such-poem');
-  await fetch(origin + '/', { headers: { 'Sec-Purpose': 'prefetch' } });
+  await fetch(origin + '/', { headers: { 'Sec-Purpose': 'prefetch', 'User-Agent': human } });
   for (const path of [
     '/recover?secret=hidden',
     '/api/users',
@@ -98,9 +109,48 @@ async function run() {
   ]) {
     await post(null, 'navigation', { path });
   }
+  await fetch(origin + '/poem/work-bob', {
+    headers: { 'User-Agent': human, Cookie: 'pn_sid=' + tokens.alice },
+  });
+  await post('alice', 'navigation', { path: '/about' });
+  const logs = new DatabaseSync(path.join(storage, 'access.db'));
+  logs.prepare("INSERT INTO visits(at,ip,page,hidden) VALUES(?, '127.0.0.1','/old-bot',1)").run(Date.now());
+  for (const agent of [
+    'Googlebot/2.1',
+    human + ' bingbot/2.0',
+    'facebookexternalhit/1.1',
+    'HeadlessChrome/124',
+    'GPTBot/1.0',
+    'ClaudeBot',
+    'ChatGPT-User/1.0',
+    'Applebot/0.1',
+    'DuckDuckBot',
+    'YandexBot',
+    'curl/8.0',
+    'python-requests/2',
+    'UptimeRobot/2.0',
+    'Mozilla/5.0 (compatible; Bytespider)',
+    '',
+    'node',
+  ]) {
+    const headers = { 'User-Agent': agent, 'X-PN': '1', 'Content-Type': 'application/json' };
+    assert.equal((await fetch(origin + '/about', { headers })).status, 200);
+    assert.equal(
+      (
+        await fetch(origin + '/api/navigation', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ path: '/poem/work-bob' }),
+        })
+      ).status,
+      200,
+    );
+  }
+  assert.equal(logs.prepare('SELECT count(*) n FROM visits').get().n, 2);
   assert.equal((await list()).total, 0);
+  assert.equal((await get('alice', 'admin/accesses')).rows.length, 0);
   await fetch(origin + '/poem/work-bob?lang=ro&secret=hidden', {
-    headers: { 'X-Real-IP': '8.8.8.8', 'X-Forwarded-For': '1.1.1.1' },
+    headers: { 'User-Agent': human, 'X-Real-IP': '8.8.8.8', 'X-Forwarded-For': '1.1.1.1' },
   });
   const first = (await list()).rows[0];
   assert.equal(first.ip, '8.8.8.8');
@@ -110,16 +160,20 @@ async function run() {
   if (process.env.POETIO_GEO_DB && fs.existsSync(process.env.POETIO_GEO_DB))
     assert.equal(first.location.country, 'US');
   else if (process.env.POETIO_GEO_DB) assert.equal(first.location, null);
-  await post('alice', 'navigation', { path: '/my/messages/hidden', user: 'bob', ip: '8.8.8.8' });
-  await fetch(origin + '/recover/hidden?token=hidden');
+  await post('bob', 'navigation', { path: '/my/messages/hidden', user: 'alice', ip: '8.8.8.8' });
+  await fetch(origin + '/recover/hidden?token=hidden', { headers: { 'User-Agent': human } });
   const current = await list();
   assert.equal(current.rows[1].page, '/my/messages');
-  assert.equal(current.rows[1].member, 'alice');
+  assert.equal(current.rows[1].member, 'bob');
   assert.equal(current.rows[1].location, null);
   assert.equal(JSON.stringify(current).includes('hidden'), false);
   assert.equal((await list({ q: 'soim', kind: 'member' })).total, 1);
   assert.equal((await list({ kind: 'guest' })).total, 2);
-  const logs = new DatabaseSync(path.join(storage, 'access.db'));
+  db.prepare("UPDATE users SET role='admin' WHERE id=?").run(ids.bob);
+  assert.equal((await list({ q: 'soim' })).total, 0);
+  assert.equal((await list({ kind: 'member' })).total, 0);
+  assert.equal((await list()).total, 2);
+  db.prepare("UPDATE users SET role='member' WHERE id=?").run(ids.bob);
   logs.prepare('INSERT INTO visits(at,ip,page) VALUES(?,?,?)').run(Date.now() - 15 * 86400000, '::1', '/old');
   assert.equal((await list()).total, 3);
   logs.close();
@@ -130,7 +184,11 @@ async function run() {
   assert.equal((await list({ page: 2, snapshot: data.snapshot })).rows.length, 2);
 
   browser = await chromium.launch();
-  const ctx = await browser.newContext({ locale: 'ro-RO', viewport: { width: 375, height: 820 } });
+  const ctx = await browser.newContext({
+    userAgent: human,
+    locale: 'ro-RO',
+    viewport: { width: 375, height: 820 },
+  });
   await ctx.route('**/*', (r) => {
     const url = new URL(r.request().url()),
       file = url.pathname;
@@ -157,6 +215,13 @@ async function run() {
       'Page overflow ' + path,
     );
   };
+  await ctx.addCookies([{ url: origin, name: 'pn_sid', value: tokens.bob }]);
+  await pg.goto(origin + '/about');
+  await pg.waitForFunction(() => window.P?.booted);
+  const humanVisit = pg.waitForResponse((r) => r.url().endsWith('/api/navigation'));
+  await go('/poem/work-alice?lang=en');
+  await humanVisit;
+  assert.equal((await list({ q: 'Title alice' })).total, 1);
   await ctx.addCookies([{ url: origin, name: 'pn_sid', value: tokens.alice }]);
   await pg.goto(origin + '/admin?ui=ro');
   await pg.waitForSelector('.access-log tbody tr');
@@ -164,13 +229,13 @@ async function run() {
     assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await fits();
   assert.equal(await pg.locator('.access-log th').count(), 6);
-  assert.equal((await list({ q: '/admin' })).total, 1);
+  assert.equal((await list({ q: '/admin' })).total, 0);
   await pg.click('.access-log [data-next]');
   await pg.waitForSelector('.access-log td a[href*="work-bob"]');
   await fits();
   await pg.fill('.access-filter input', 'soim');
   await pg.click('.access-filter button:first-of-type');
-  await pg.waitForFunction(() => document.querySelectorAll('.access-log tbody tr').length === 2);
+  await pg.waitForFunction(() => document.querySelectorAll('.access-log tbody tr').length === 3);
   assert.equal(await pg.locator('.access-log td a b').count(), 0);
   assert.match(await pg.locator('.access-log tbody').innerText(), /Ana <b>Șoim/);
   const sent = pg.waitForRequest((r) => r.url().endsWith('/api/navigation'));
@@ -184,8 +249,10 @@ async function run() {
   await go('/admin/accesses?ui=ro');
   await pg.waitForSelector('.access-log tbody a[href*="work-alice"]');
   await fits();
-  assert.equal((await list({ q: '/admin/accesses' })).total, 1);
+  assert.equal((await list({ q: '/admin/accesses' })).total, 0);
   assert.equal((await list({ q: 'Title alice' })).total, 1);
+  assert.equal((await list({ q: 'alice', kind: 'member' })).rows[0].member, 'bob');
+  assert.equal((await list()).total, 30);
   await pg.selectOption('.access-filter select', 'guest');
   await pg.waitForFunction(
     () =>

@@ -37,6 +37,27 @@ const adminSections = new Set([
   'content',
 ]);
 
+// Traffic classification only. Never use a user agent to grant or deny access.
+function automated(agent) {
+  const ua = String(agent || '').trim();
+  return (
+    !ua ||
+    ua === '-' ||
+    /bot\b|bot_|crawl|spider|slurp|scrapy|archiver|headless|phantomjs|puppeteer|playwright|selenium|lighthouse|pagespeed|prerender/i.test(
+      ua,
+    ) ||
+    /preview|facebookexternalhit|meta-external|whatsapp\/|embedly|iframely|skypeuripreview|vkshare|pinterest\/|fetcher|chatgpt-user|claude-user|perplexity-user|googleother|google-inspectiontool|mediapartners-google|google-read-aloud|googleweblight|yahoo! slurp/i.test(
+      ua,
+    ) ||
+    /uptime|pingdom|statuscake|site24x7|betterstack|better uptime|checkly|httpmonitor|semrush|ahrefs|screaming frog|bytespider|petalsearch|yandex(images|video|mobile)|bingpreview/i.test(
+      ua,
+    ) ||
+    /^(?:curl|wget|python|libwww-perl|go-http-client|httpie|axios|node|undici|java|apache-httpclient|postmanruntime|ruby|aiohttp|okhttp|httpx|restsharp|got|powershell)(?:[\/\s-]|$)/i.test(
+      ua,
+    )
+  );
+}
+
 function locations(ips) {
   if (!ips.length) return {};
   return new Promise((resolve) => {
@@ -66,6 +87,8 @@ module.exports = function ({
   SPA_PAGES,
   PRIVATE_PAGES,
   q1,
+  qa,
+  isAdmin,
   poemSource,
   limit,
   searchKey,
@@ -94,6 +117,9 @@ module.exports = function ({
       );
       CREATE INDEX IF NOT EXISTS visit_date ON visits(at);
       CREATE INDEX IF NOT EXISTS visit_member ON visits(member);`);
+    // Existing visits predate bot filtering. Flag confirmed historical matches without deleting them.
+    if (!db.prepare("SELECT 1 FROM pragma_table_info('visits') WHERE name='hidden'").get())
+      db.exec('ALTER TABLE visits ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
     db.function('fold', { deterministic: true }, searchKey);
     insert = db.prepare('INSERT INTO visits(at,ip,page,member,name,title,lang) VALUES(?,?,?,?,?,?,?)');
     remove = db.prepare('DELETE FROM visits WHERE member=?');
@@ -107,6 +133,7 @@ module.exports = function ({
   function record(req, user, pathname, language) {
     if (
       !insert ||
+      automated(req.headers['user-agent']) ||
       typeof pathname !== 'string' ||
       pathname.length > 640 ||
       !/^\/(?!\/)/.test(pathname) ||
@@ -143,6 +170,8 @@ module.exports = function ({
     )
       return;
     try {
+      if (user === undefined) user = currentUser(req);
+      if (isAdmin(user)) return;
       const page = '/' + parts.map(encodeURIComponent).join('/');
       let poem;
       if (section === 'poem') {
@@ -154,7 +183,6 @@ module.exports = function ({
         );
         if (!poem) return;
       }
-      if (user === undefined) user = currentUser(req);
       insert.run(
         Date.now(),
         ip,
@@ -188,7 +216,13 @@ module.exports = function ({
     const maxId = db.prepare('SELECT coalesce(max(id),0) AS id FROM visits').get().id;
     const end = Number.isSafeInteger(snapshot) && snapshot > 0 ? Math.min(snapshot, maxId) : maxId;
     const args = [Date.now() - retention, end];
-    let where = 'at>=? AND id<=?';
+    let where = 'hidden=0 AND at>=? AND id<=?';
+    // Also cover visits recorded before the filter or before a member was promoted.
+    const admins = qa("SELECT slug FROM users WHERE role='admin'").map((u) => u.slug);
+    if (admins.length) {
+      where += ' AND (member IS NULL OR member NOT IN (' + admins.map(() => '?').join(',') + '))';
+      args.push(...admins);
+    }
     if (kind === 'member') where += ' AND member IS NOT NULL';
     if (kind === 'guest') where += ' AND member IS NULL';
     if (typeof q === 'string' && q.trim()) {
