@@ -1,0 +1,174 @@
+.extra,
+.extra-art,
+.extra-pick,
+.extra-ad,
+#edition,
+.pt-binding,
+.book-head > div {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.extra-form {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0;
+  max-width: 42rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #c1d8e6;
+  border-radius: 6px;
+  background: #f5faff;
+  grid-template-columns: minmax(0, 1fr);
+}
+.extra-form label,
+.extra-form input:not([type='checkbox']),
+.extra-form select,
+.extra-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.extra-form button {
+  justify-self: start;
+}
+.extra-form :is(input, textarea, select) {
+  margin-top: 0.25rem;
+}
+.extra-form output:not(:empty),
+#edition output {
+  display: block;
+  font-weight: bold;
+  color: #814324;
+}
+.extra-row,
+.reward-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.7rem 0;
+}
+.extra-row label {
+  flex: 1 1 11rem;
+}
+.extra summary {
+  cursor: pointer;
+  color: #115387;
+  font-weight: bold;
+  margin: 0.7rem 0;
+}
+.extra-rank {
+  padding-left: 2.4em;
+  max-width: 52rem;
+}
+.extra-rank li {
+  padding: 0.52rem 0.4rem;
+  border-bottom: 1px solid #d5e1e9;
+}
+.extra-rank li::marker {
+  font-weight: bold;
+  color: #186797;
+}
+.extra-rank small {
+  display: block;
+  color: #465667;
+}
+.extra-art figure {
+  margin: 0.75rem 0;
+}
+.extra-art figure img {
+  display: block;
+  max-width: 100%;
+  margin: auto;
+  border-radius: 5px;
+}
+.extra-cover {
+  width: 100%;
+  aspect-ratio: 3;
+  object-fit: cover;
+}
+.extra-poem {
+  max-height: 34rem;
+}
+.extra-art iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+}
+.extra-art figcaption {
+  font-size: 0.9em;
+  text-align: center;
+}
+.extra-pick,
+.extra-ad,
+.reward-strip,
+.lesson-brief {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-left: 4px solid #2c6488;
+  background: #edf6fb;
+}
+.reward-strip span,
+.extra-pick span {
+  font-weight: bold;
+  color: #784414;
+  margin-right: 0.65rem;
+}
+.extra-ad {
+  background: #fffaed;
+  border-color: #976629;
+}
+.extra-ad small {
+  color: #654a2e;
+  font-weight: bold;
+}
+.extra blockquote {
+  margin: 1.2em 0;
+  font:
+    italic 1.45rem/1.5 Georgia,
+    serif;
+  color: #143e62;
+}
+#edition canvas {
+  display: block;
+  margin: 1rem auto;
+  width: 10rem;
+  max-width: 100%;
+  height: auto;
+  box-shadow: 2px 4px 8px #0002;
+}
+#edition small {
+  margin: 0.6rem 0;
+  display: block;
+}
+#edition input {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#edition details {
+  max-height: 16rem;
+  overflow: auto;
+}
+[data-chapter-heading] {
+  display: block;
+  margin: 0.5rem 0;
+  color: #265070;
+}
+.reader [data-chapter-heading] {
+  display: none;
+}
+@media print {
+  .lesson-brief,
+  .extra-art details,
+  .extra-art button,
+  .extra-art iframe,
+  .extra-ad {
+    display: none !important;
+  }
+  .pt-printing [data-chapter-heading] {
+    display: block;
+  }
+}

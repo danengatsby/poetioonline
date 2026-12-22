@@ -5,25 +5,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>POETIO – Poems, Poets, Contests &amp; Community</title>
 <meta name="description" content="POETIO: an international poetry community. Publish and read poems, follow poets, enter contests and weekly challenges, read books and anthologies, join the forum. Interface in Romanian and English.">
-<link rel="stylesheet" href="/css/fonts.css?v=ui1">
-<link rel="stylesheet" href="/css/style.css?v=ui1">
+<link rel="preload" href="/api/me" as="fetch" crossorigin>
+<link rel="preload" href="/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css?v=community4">
+<link rel="stylesheet" href="/css/style.css?v=community4">
+<link rel="stylesheet" href="/css/portal.css?v=community4">
+<link rel="stylesheet" href="/css/resources.css?v=community4">
+<link rel="stylesheet" href="/css/poetry.css?v=community4">
+<link rel="stylesheet" href="/css/community-extra.css?v=community4">
+<link rel="stylesheet" href="/css/access.css?v=access1">
+<link rel="stylesheet" href="/css/members.css?v=community4">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#1b3a66">
+<meta name="theme-color" content="#093256">
 </head>
 <body>
-<header class="site-header" id="site-header"></header>
+<header class="site-header" id="site-header">
+  <a class="skip-link" href="#app"><span lang="ro">Sari la conținut</span><span lang="en">Skip to content</span></a>
+  <div class="masthead"><div class="wrap header-main">
+    <a href="/" class="logo" aria-label="Poetio">
+      <svg viewBox="0 0 218 74" width="218" height="74" aria-hidden="true">
+        <defs><path id="motto" d="M37 9 Q90 26 148 15"/></defs>
+        <text fill="#d5e6f4" font-family="Georgia,serif" font-style="italic" font-size="7.5"><textPath href="#motto" startOffset="48%" text-anchor="middle"><tspan lang="ro">O lume de poezie</tspan><tspan lang="en">A world of poetry</tspan></textPath></text>
+        <text x="0" y="52" textLength="98" lengthAdjust="spacingAndGlyphs" font-family="Lora, Georgia, serif" font-size="47" fill="#ffc78b" letter-spacing="-2">Poet</text>
+        <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke-width="2.4" d="M92 48c7 0 15-12 17-11-3 6-14 21 2 14 5-2 8-7 11-9m14-3c-4-7-21 7-16 13 6 8 22-12 15-15-5-2-4 9 8 8 9-.7 16-6 21-10"/>
+          <path stroke-width="1.25" d="M168 34c-16 14-50 24-63 25C72 62 30 55 18 64"/>
+        </g>
+        <circle cx="112" cy="30" r="2.5" fill="#fff"/>
+        <path fill="#ffc78b" d="M151 44q6-12 15-18l-3 7 7-10q14-9 37-13l-12 13-9 1 6 1-12 7-9 1 5 1q-12 6-25 10Z"/>
+        <path d="M144 51q25-24 54-36" fill="none" stroke="#093256" stroke-width="1.6"/>
+        <path d="M136 59q19-19 41-32" fill="none" stroke="#ffca87" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </a>
+    <div class="head-meta"><span id="user-area"></span>
+      <form class="lang-switch" method="get" aria-label="RO / EN">
+        <button type="submit" lang="ro" name="ui" value="ro" data-lang="ro" title="Română">RO</button>
+        <button type="submit" lang="en" name="ui" value="en" data-lang="en" title="English">EN</button>
+      </form>
+    </div>
+    <form class="search" id="search-form" role="search" action="/search" method="get">
+      <label class="sr-only" for="search-input"><span lang="ro">Caută</span><span lang="en">Search</span></label>
+      <input type="search" id="search-input" name="q" maxlength="100">
+      <button type="submit"><span class="sr-only"><span lang="ro">Caută</span><span lang="en">Search</span></span><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M19 19l10 10" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/></svg></button>
+    </form>
+  </div></div>
+  <nav class="mainnav" id="mainnav" aria-label="Menu"><div class="wrap">
+    <div class="nav-start">
+      <a href="/" data-nav="home" class="nb-home"><span class="sr-only"><span lang="ro">Acasă</span><span lang="en">Home</span></span><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 0 0 9h2v9h5v-6h4v6h5V9h2l-3-3V1h-2v3z"/></svg></a>
+      <a href="/write" data-nav="write" class="nb-green"><span lang="ro">Publică</span><span lang="en">Submit</span></a>
+      <span id="user-tabs">
+        <a href="/join" data-nav="join" class="nb-orange"><span lang="ro">Autentificare</span><span lang="en">Login</span></a>
+        <a href="/links" data-nav="links" class="nb-grey"><span lang="ro">Linkuri</span><span lang="en">Links</span></a>
+      </span>
+    </div>
+    <div id="nav-more">
+      <div class="nav-row">
+        <a href="/contests" data-nav="contests" class="nb-orange"><span lang="ro">Concursuri</span><span lang="en">Contests</span></a>
+        <a href="/featured" data-nav="featured" class="nb-sky"><span lang="ro">Recomandate</span><span lang="en">Featured Poems</span></a>
+        <a href="/tools" data-nav="tools" class="nb-orange"><span lang="ro">Jocuri și unelte</span><span lang="en">Fun &amp; Games</span></a>
+        <a href="/poems" data-nav="poems"><span lang="ro">Poezii</span><span lang="en">Poems</span></a>
+        <a href="/poets" data-nav="poets"><span lang="ro">Poeți</span><span lang="en">Poets</span></a>
+        <a href="/poems?type=famous"><span lang="ro">Poezii celebre</span><span lang="en">Famous Poems</span></a>
+        <a href="/poets?type=famous"><span lang="ro">Poeți celebri</span><span lang="en">Famous Poets</span></a>
+        <a href="/dictionary" data-nav="dictionary"><span lang="ro">Dicționar</span><span lang="en">Dictionary</span></a>
+      </div>
+      <div id="extra-links" class="nav-row secondary">
+        <a href="/forms" data-nav="forms"><span lang="ro">Tipuri de poezii</span><span lang="en">Poem Types</span></a>
+        <a href="/library?kind=book"><span lang="ro">Cărți</span><span lang="en">Books</span></a>
+        <a href="/resources" data-nav="resources"><span lang="ro">Resurse</span><span lang="en">Resources</span></a>
+        <a href="/blog" data-nav="blog"><span lang="ro">Bloguri</span><span lang="en">Blogs</span></a>
+        <a href="/tools/syllables"><span lang="ro">Numărător de silabe</span><span lang="en">Syllable Counter</span></a>
+        <a href="/forum/articles"><span lang="ro">Articole</span><span lang="en">Articles</span></a>
+        <a href="/forum" data-nav="forum">Forum</a>
+        <a href="/potd" data-nav="potd"><span lang="ro">Poezia zilei</span><span lang="en">POTD</span></a>
+        <a href="/poems?sort=new"><span lang="ro">Poezii noi</span><span lang="en">New Poems</span></a>
+        <a href="/library?kind=anthology"><span lang="ro">Antologie</span><span lang="en">Anthology</span></a>
+        <a href="/forum/classifieds"><span lang="ro">Anunțuri</span><span lang="en">Classifieds</span></a>
+        <a href="/quotes" data-nav="quotes"><span lang="ro">Citate</span><span lang="en">Quotes</span></a>
+      </div>
+    </div>
+  </div></nav>
+</header>
 <main class="wrap" id="app" tabindex="-1"><noscript>POETIO needs JavaScript. / POETIO are nevoie de JavaScript.</noscript></main>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/js/data.js?v=ui1"></script>
-<script src="/js/i18n.js?v=ui1"></script>
-<script src="/js/core.js?v=ui1"></script>
-<script src="/js/pages-poems.js?v=ui1"></script>
-<script src="/js/pages-community.js?v=ui1"></script>
-<script src="/js/pages-tools.js?v=ui1"></script>
-<script src="/js/pages-admin.js?v=ui1"></script>
-<script src="/js/pages-legal.js?v=ui1"></script>
-<script src="/js/boot.js?v=ui1"></script>
+<script defer src="/js/data.js?v=community4"></script>
+<script defer src="/js/i18n.js?v=community4"></script>
+<script defer src="/js/resources.js?v=community4"></script>
+<script defer src="/js/core.js?v=access1"></script>
+<script defer src="/js/drafts.js?v=community4"></script>
+<script defer src="/js/pages-poems.js?v=community4"></script>
+<script defer src="/js/pages-community.js?v=community4"></script>
+<script defer src="/js/pages-tools.js?v=community4"></script>
+<script defer src="/js/pages-admin.js?v=access1"></script>
+<script defer src="/js/pages-legal.js?v=access1"></script>
+<script defer src="/js/pages-members.js?v=community4"></script>
+<script defer src="/js/pages-resources.js?v=community4"></script>
+<script defer src="/js/portal-data.js?v=community4"></script>
+<script defer src="/js/pages-portal.js?v=community4"></script>
+<script defer src="/js/publishing.js?v=community4"></script>
+<script defer src="/js/community-extra.js?v=community4"></script>
+<script defer src="/js/boot.js?v=community4"></script>
 </body>
 </html>

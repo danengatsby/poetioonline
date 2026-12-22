@@ -1,7 +1,59 @@
 /* POETIO static content (bilingual). Poets, poems, contests, forum, blog and library live in the database (served by /api). */
-window.PN = {};
+// Shared with the HTML renderer so a direct visit and an in-app visit use the same text.
+(function(PN){
+'use strict';
+PN.searchKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+// Two-letter words such as 'și' must not match 'since' or 'music'.
+PN.searchContains = (text, key) => {
+  const value = PN.searchKey(text);
+  if (!key || !value.includes(key)) return false;
+  return !/^[a-z]{2}$/.test(key) || new RegExp(`\\b${key}\\b`).test(value);
+};
+PN.homeLead = (poem, ro, escape) => {
+  const welcome = ro ? `<h1 class="welcome">Bun venit pe POETIO</h1>
+    <p class="welcome-intro">POETIO este o casă pentru poeți și cititori de pretutindeni. Poți publica poeme în orice limbă, îi poți urmări pe poeții preferați și poți discuta despre meșteșug pe forum.</p>
+    <p class="welcome-intro">În fiecare săptămână apare o nouă provocare de scris, iar în fiecare lună se deschid concursuri noi. Biblioteca adună cărțile membrilor și antologiile alcătuite de editori.</p>
+    <p class="welcome-intro">Interfața este disponibilă în română și engleză — schimbi limba din partea de sus a oricărei pagini. Bun venit și spor la scris!</p>`
+    : `<h1 class="welcome">Welcome to POETIO</h1>
+    <p class="welcome-intro">POETIO is a home for poets and readers from everywhere. You can publish poems in any language, follow the poets you love and talk about craft in the forum.</p>
+    <p class="welcome-intro">Every week there is a new writing challenge, and every month new contests open. Our library collects members' books and anthologies curated by the editors.</p>
+    <p class="welcome-intro">The interface is available in English and Romanian — switch at the top of any page. Welcome, and happy writing!</p>`;
+  if (!poem) return welcome;
+  const href = '/poem/' + encodeURIComponent(poem.id);
+  const verse = poem.body.replace(/<\/?(?:b|i|center)>/g,'').trim().split(/\r?\n\s*\r?\n/,1)[0].split(/\r?\n/,4).join('\n');
+  return welcome + `<article class="potd-plain" aria-labelledby="daily-title">
+    <div class="daily-info">
+      <h2 class="daily-label"><a href="/potd">${ro ? 'Poezia zilei' : 'Poem of the Day'}</a></h2>
+      <h3 id="daily-title"><a href="${href}">${escape(poem.title)}</a></h3>
+      <p>${ro ? 'de' : 'by'} <a href="/poet/${encodeURIComponent(poem.poet)}">${escape(poem.poet_name)}</a></p>
+    </div>
+    <div class="daily-verse"><blockquote class="poem-excerpt" lang="${escape(poem.lang)}">${escape(verse)}</blockquote></div>
+    <a class="daily-read" href="${href}">${ro ? 'Citește poezia întreagă' : 'Read the full poem'} <span aria-hidden="true">→</span></a>
+  </article>`;
+};
+
 
 PN.categories = ["Love","Nature","Life","Death","Hope","Friendship","Loss","Seasons","Family","Inspirational","Night","City","Humor","Time"];
+// Reading collections are matched in the title and verse, independently of author-assigned categories.
+PN.readingTopics = {
+  Autumn:     {en:"autumn autumnal", ro:"toamnă toamna toamnei toamne"},
+  Home:       {en:"home homes", ro:"acasă"},
+  Winter:     {en:"winter winters", ro:"iarnă iarna iernii ierni"},
+  Spring:     {en:"spring springtime", ro:"primăvară primăvara primăverii primăveri"},
+  Summer:     {en:"summer summers", ro:"vară vara verii veri"},
+  Stars:      {en:"star stars starlight", ro:"stea steaua stele stelele stelelor"},
+  Darkness:   {en:"dark darkness", ro:"întuneric întunericul întunericului beznă"},
+  Ocean:      {en:"ocean oceans", ro:"ocean oceanul oceanului oceane oceanele"},
+  Peace:      {en:"peace peaceful", ro:"pace pacea păcii"},
+  Flower:     {en:"flower flowers blossom blossoms", ro:"floare floarea florii flori florile florilor"},
+  Bird:       {en:"bird birds", ro:"pasăre pasărea păsări păsările păsărilor"},
+  Music:      {en:"music melody melodies", ro:"muzică muzica muzicii melodie melodia melodii"},
+  Freedom:    {en:"freedom liberty", ro:"libertate libertatea libertății"},
+  Butterfly:  {en:"butterfly butterflies", ro:"fluture fluturele fluturi fluturii"},
+  Tree:       {en:"tree trees", ro:"copac copacul copacului copaci copacii copacilor arbore arbori"},
+  Loneliness: {en:"lonely loneliness solitude", ro:"singurătate singurătatea singurătății solitudine"},
+  Sadness:    {en:"sad sadness sorrow", ro:"tristețe tristețea tristeții mâhnire"}
+};
 PN.langs = ["en","ro","fr","de","es","it","other"];
 
 PN.forms = [
@@ -67,6 +119,7 @@ PN.forms = [
    example:"job interview—\nI describe myself\nas someone else", example_ro:"interviu—\nmă descriu\nca pe altcineva"}
 ];
 
+// Append only. Existing votes and quote links use the position in this list.
 PN.quotes = [
   {text:"Poetry is the spontaneous overflow of powerful feelings: it takes its origin from emotion recollected in tranquillity.", text_ro:"Poezia este revărsarea spontană a unor sentimente puternice: își are originea în emoția rememorată în liniște.", by:"William Wordsworth", src:"Preface to Lyrical Ballads", topic:"Poetry"},
   {text:"If I feel physically as if the top of my head were taken off, I know that is poetry.", text_ro:"Dacă simt fizic de parcă mi s-ar fi luat creștetul capului, știu că aceea e poezie.", by:"Emily Dickinson", src:"Letter to T. W. Higginson", topic:"Poetry"},
@@ -83,7 +136,11 @@ PN.quotes = [
   {text:"So long as men can breathe or eyes can see, / So long lives this, and this gives life to thee.", text_ro:"Cât oamenii vor respira și ochii vor vedea, / Cât timp trăiește asta, îți dă viață ție.", by:"William Shakespeare", src:"Sonnet 18", topic:"Love"},
   {text:"Two roads diverged in a wood, and I— / I took the one less traveled by, / And that has made all the difference.", text_ro:"Două drumuri se despărțeau în pădure, iar eu — / Am ales pe cel mai puțin umblat, / Și asta a făcut toată diferența.", by:"Robert Frost", src:"The Road Not Taken", topic:"Life"},
   {text:"Nothing gold can stay.", text_ro:"Nimic din aur nu rămâne.", by:"Robert Frost", src:"Nothing Gold Can Stay", topic:"Time"},
-  {text:"Better by far you should forget and smile / Than that you should remember and be sad.", text_ro:"Mai bine să uiți și să zâmbești / Decât să-ți amintești și să fii trist.", by:"Christina Rossetti", src:"Remember", topic:"Love"}
+  {text:"Better by far you should forget and smile / Than that you should remember and be sad.", text_ro:"Mai bine să uiți și să zâmbești / Decât să-ți amintești și să fii trist.", by:"Christina Rossetti", src:"Remember", topic:"Love"},
+  {text:"Let Nature be your teacher.",text_ro:"Lasă natura să-ți fie dascăl.",by:"William Wordsworth",src:"The Tables Turned",topic:"Inspiration"},
+  {text:"Knowledge comes, but wisdom lingers",text_ro:"Cunoașterea vine, dar înțelepciunea întârzie",by:"Alfred, Lord Tennyson",src:"Locksley Hall",topic:"Wisdom"},
+  {text:"I am the master of my fate",text_ro:"Eu sunt stăpânul sorții mele",by:"William Ernest Henley",src:"Invictus",topic:"Motivation"},
+  {text:"But if the while I think on thee, dear friend",text_ro:"Dar dacă în răstimp mă gândesc la tine, drag prieten",by:"William Shakespeare",src:"Sonnet 30",topic:"Friendship"},
 ];
 
 /* writing prompts for the prompt generator */
@@ -297,3 +354,169 @@ PN.formsAZ = [
   ["Terza Rima","Terza rima","Linked tercets rhyming ABA BCB CDC…, the form of Dante's Divine Comedy.","Terține legate cu rima ABA BCB CDC…, forma „Divinei Comedii” a lui Dante."],
   ["Triolet","Triolet","An eight-line French form on two rhymes in which the first line appears three times.","O formă franceză de opt versuri pe două rime în care primul vers apare de trei ori."],
 ];
+
+/* Bilingual poetry glossary. Form definitions come from the same guides as /forms.
+   Public URLs use one stable English slug regardless of the interface language. */
+const poeticTerms = [
+  ["Alliteration", "Aliterație",
+    "The same consonant sound begins nearby words. Here the repeated s suggests a rustling sound.",
+    "Repetarea unei consoane la începutul mai multor cuvinte apropiate. În versul de mai jos, sunetul „s” sugerează foșnetul.",
+    "Softly the sails slide south.", "Sub sălcii se scutură seara."],
+  ["Anaphora", "Anaforă",
+    "The same word or phrase opens several lines or clauses in succession.",
+    "Reluarea unui cuvânt sau a unui grup de cuvinte la începutul unor versuri ori propoziții succesive.",
+    "Here I hid a letter.\nHere I forgot to grow.", "Aici am ascuns o scrisoare.\nAici am uitat să cresc."],
+  ["Antithesis", "Antiteză",
+    "Opposing ideas are set side by side so that each sharpens the other.",
+    "Apropierea unor idei opuse pentru a scoate în relief contrastul dintre ele.",
+    "You count the days until you leave,\nI count the days until you return.", "Tu numeri zilele până la plecare,\neu număr zilele până te întorci."],
+  ["Assonance", "Asonanță",
+    "A vowel sound echoes through nearby words, often on stressed syllables. Listen for the long o in the example.",
+    "Repetarea unor sunete vocalice apropiate, mai ales în silabe accentuate. Ascultă cum revine „o” în exemplu.",
+    "A low boat floats home.", "Somn rotund în podul gol."],
+  ["Caesura", "Cezură",
+    "A pause within a line of verse that divides its rhythm into parts. Read the line aloud to hear the break.",
+    "Pauză în interiorul unui vers, care îi desparte ritmul în două. O poți auzi când citești cu voce tare.",
+    "I shut the window. The rain stayed.", "Am închis fereastra. Ploaia a rămas."],
+  ["Simile", "Comparație",
+    "An explicit comparison that uses a word such as “like” or “as” to suggest a shared quality.",
+    "Apropierea explicită a două lucruri printr-o însușire comună, cu ajutorul unor cuvinte precum „ca” sau „precum”.",
+    "The lake trembles like an eyelid.", "Lacul tremură ca o pleoapă."],
+  ["Consonance", "Consonanță",
+    "A consonant sound recurs in nearby words, including in the middle or at the end of words.",
+    "Reapariția unor consoane în cuvinte apropiate, inclusiv în interiorul sau la sfârșitul lor.",
+    "The cold field held its breath.", "Un vânt mărunt, un pas pe podul ud."],
+  ["Hyperbole", "Hiperbolă",
+    "A deliberate exaggeration that makes a feeling or an image more vivid.",
+    "O exagerare intenționată prin care poetul face mai intensă o imagine sau o emoție.",
+    "I waited a thousand winters for you.", "Te-am așteptat o mie de ierni."],
+  ["Iamb", "Iamb",
+    "A metrical foot in which a light syllable leads into a stressed one. Capitals mark the stress.",
+    "Picior metric în care o silabă neaccentuată este urmată de una accentuată. Majusculele indică accentul.",
+    "a-WAKE · at-LAST", "u-ȘOR · pă-ȘESC"],
+  ["Imagery", "Imagine poetică",
+    "Language that brings a sensory experience to mind, from the feel of a surface to a sound or a smell.",
+    "Cuvinte care trezesc o senzație în mintea cititorului. Poate fi o culoare, un gust, un miros, un sunet sau o atingere.",
+    "The cool stickiness of plums on my fingers.", "Pe degete, răcoarea lipicioasă a prunelor."],
+  ["Enjambment", "Ingambament",
+    "A phrase or sentence carries on across a line break without a natural pause at the end of the line.",
+    "Continuarea unei construcții sintactice în versul următor, fără pauza pe care o așteptăm la capătul rândului.",
+    "On the step I found a\nleaf older than the house.", "Pe prag am găsit o\nfrunză mai veche decât casa."],
+  ["Metaphor", "Metaforă",
+    "An image that gives one thing the name or qualities of another. Here, the shape of the moon and its light on the water bring a silver coin to mind.",
+    "O imagine prin care un lucru capătă numele sau însușirile altuia. Aici, forma lunii și lumina ei pe apă ne fac să vedem un ban de argint.",
+    "The moon is a silver coin\nleft in the well.", "Luna e un ban de argint\nuitat în fântână."],
+  ["Onomatopoeia", "Onomatopee",
+    "A word whose sound imitates the noise made by a creature, an object or an action.",
+    "Un cuvânt care imită prin sunete zgomotul unei ființe, al unui obiect sau al unei acțiuni.",
+    "Drip, drip, drip in the empty pail.", "Pic, pic, pic pe fundul găleții."],
+  ["Oxymoron", "Oximoron",
+    "Two apparently contradictory terms are brought together to suggest a new meaning.",
+    "Alăturarea a doi termeni care par să se contrazică și care, împreună, sugerează un înțeles nou.",
+    "You write from a deafening silence.", "Îmi scrii dintr-o liniște asurzitoare."],
+  ["Personification", "Personificare",
+    "Giving human thoughts, feelings or gestures to an object, a natural force or an idea.",
+    "Atribuirea unor gesturi, gânduri sau sentimente omenești unui obiect, unui fenomen ori unei idei.",
+    "Morning searches the fog for her glasses.", "Dimineața își caută ochelarii prin ceață."],
+  ["Refrain", "Refren",
+    "A phrase or line that returns at intervals in a poem, often at the end of each stanza.",
+    "Un vers sau un grup de cuvinte care revine în mai multe locuri dintr-o poezie, adesea la sfârșitul strofelor.",
+    "The cranes depart.\nKeep the lamp lit.\n\nThe frost sets in.\nKeep the lamp lit.", "Se duc cocorii.\nMai ține lampa aprinsă.\n\nSe lasă gerul.\nMai ține lampa aprinsă."],
+  ["Rhythm", "Ritm",
+    "The movement we hear as stresses, syllables and pauses follow one another in a line.",
+    "Mișcarea pe care o auzim într-un vers când se succed accente, silabe și pauze.",
+    "Step by step, then all at once, I run.", "Pas cu pas, apoi deodată, fug."],
+  ["Synesthesia", "Sinestezie",
+    "An image combines experiences from different senses. Here a sound takes on a colour.",
+    "O imagine care reunește senzații percepute prin simțuri diferite. Aici, un sunet primește o culoare.",
+    "A blue chime fell from the tower.", "Din turn cobora un dangăt albastru."],
+  ["Stanza", "Strofă",
+    "A group of lines that forms a unit within a poem, often separated from the next group by a blank line.",
+    "Grup de versuri care formează o unitate în poezie, adesea despărțit printr-un rând liber de grupul următor.",
+    "A bird flies past.\nIts shadow stays on the wall.", "O pasăre trece.\nUmbra ei rămâne pe zid."],
+  ["Trochee", "Troheu",
+    "A metrical foot that begins on a stressed syllable and ends on a light one. Capitals mark the stress.",
+    "Picior metric alcătuit dintr-o silabă accentuată urmată de una neaccentuată. Majusculele indică accentul.",
+    "FALL-ing · WA-ter", "LU-nă · PLI-nă"],
+  ["Line", "Vers",
+    "A single row of words in a poem. Where it ends can change the pace or the meaning of what follows.",
+    "Un rând de poezie. Locul unde se termină poate schimba ritmul sau sensul cuvintelor care urmează.",
+    "A boat unties its knot of light.", "O barcă își desface nodul de lumină."],
+  ["Volta", "Voltă",
+    "The moment a poem changes direction, tone or perspective. This turn is especially noticeable in many sonnets.",
+    "Punctul în care un poem își schimbă direcția, tonul sau perspectiva. Este ușor de urmărit în multe sonete.",
+    "I thought the road ended here.\nThis is where the sea begins.", "Credeam că drumul se sfârșește aici.\nAbia de-aici începe marea."],
+];
+PN.dictionary = [
+  ...PN.forms.map(f=>{
+    // The form guide describes rhymed poetry. The glossary explains the device itself.
+    if(f.id==="rhyme") return {id:f.id, form:f.id, name:"Rhyme", name_ro:"Rimă",
+      def:"The echo of sounds in two or more words, often at the ends of lines. In the example, “light” rhymes with “night”.",
+      def_ro:"Potrivire de sunete, de obicei la sfârșitul unor versuri, începând de la ultima vocală accentuată. În exemplu, „lună” rimează cu „bună”.",
+      example:"The windows fill with light\nas day gives way to night.",
+      example_ro:"Pe o felie de lună\nîți trimit o veste bună."};
+    const guide=PN.formGuide.find(g=>g.id===f.id);
+    return {id:f.id, form:f.id, name:f.name, name_ro:f.name_ro, def:guide?.d||f.def, def_ro:guide?.d_ro||f.def_ro};
+  }),
+  ...[...PN.formsAZ,...poeticTerms].map(([name,name_ro,def,def_ro,example,example_ro])=>({
+    id:name.toLowerCase().replaceAll(" ","-"),name,name_ro,def,def_ro,example,example_ro
+  }))
+];
+// Load the full glossary only where it is used. Node serves the same rows to
+// direct visitors, search, link previews and the sitemap.
+const addTerms = rows => {
+  for(const [id,name,name_ro,def,def_ro] of rows) PN.dictionary.push({id,name,name_ro,def,def_ro});
+};
+if(typeof module==="object" && module.exports) addTerms(require("./glossary.json"));
+else {
+  let glossary;
+  PN.loadGlossary = () => glossary ||= fetch("/js/glossary.json?v=lex1")
+    .then(res=>{if(!res.ok) throw new Error();return res.json()})
+    .then(addTerms).catch(error=>{glossary=null;throw error});
+}
+// Alternate spellings and traditional names point to the same entry in both languages.
+const alternateNames = {
+  "abecedarian":["ABC","Abecedarius","Abcedarius"],
+  "slant-rhyme":["half rhyme","near rhyme","imperfect rhyme","off rhyme","rimă imperfectă"],
+  "perfect-rhyme":["full rhyme","true rhyme","rimă exactă"],"alternate-rhyme":["cross rhyme"],
+  "paired-rhyme":["couplet rhyme"],"enclosed-rhyme":["envelope rhyme"],
+  "feminine-rhyme":["double rhyme"],"triple-rhyme":["dactylic rhyme"],
+  "eye-rhyme":["spelling rhyme"],"head-rhyme":["initial rhyme"],"rhyme":["rime","poezie cu rimă"],
+  "enjambment":["run-on line","run-on","enjambement","încălecare"],"caesura":["cesura"],
+  "quintain":["quintet","quintain (English)"],"tercet":["terțet"],"septet":["heptastich"],
+  "sestet":["hexastich"],"quatrain":["tetrastich"],"sestina":["sestină poetică"],
+  "petrarchan-sonnet":["Italian sonnet","sonet italian"],"shakespearean-sonnet":["English sonnet","sonet englez"],
+  "dactyl":["dactylic meter"],"trochee":["trochaic meter"],"anapest":["anapaest","anapestic meter"],
+  "amphibrach":["amphibrachic meter"],"cretic":["amphimacer","amphimacer meter"],
+  "iamb":["iambic","iambic meter"],"spondee":["spondaic"],"pyrrhic":["pyrrhic meter"],
+  "meter":["metre","metru poetic"],"free-verse":["vers libre"],"concrete":["concrete poetry"],
+  "ghazal":["gazel"],"prose-poetry":["prose poem","poezie în proză"],"synesthesia":["synaesthesia"],
+  "epistrophe":["epiphora"],"transferred-epithet":["hypallage"],"blackout-poetry":["blackout poem"],
+  "pseudonym":["pen name","pen-name","nom de plume","nume de condei"],"poetic-licence":["poetic license"],
+  "poetic-image":["image"],"diction":["poetic vocabulary"],"lyric":["lyric poetry","lirică"],
+  "apostrophe":["apostrofă"],"simile":["comparație poetică"],"rhetorical-question":["întrebare retorică"]
+};
+PN.dictionaryKeys = d => [d.name,d.name_ro,...(alternateNames[d.id]||[])].map(PN.searchKey);
+const dictionaries=new Map();
+PN.dictionaryTerms = ro => {
+  const key=ro?"name_ro":"name";
+  if(dictionaries.get(key)?.length!==PN.dictionary.length){
+    const collator=new Intl.Collator(ro?"ro":"en");
+    dictionaries.set(key,[...PN.dictionary].sort((a,b)=>collator.compare(a[key],b[key])));
+  }
+  return dictionaries.get(key);
+};
+PN.dictionaryIndex = (ro,selected,escape,ui="") => {
+  const letters=new Set();
+  const items=PN.dictionaryTerms(ro).map(item=>{
+    const label=ro?item.name_ro:item.name;
+    const letter=PN.searchKey(label)[0].toUpperCase();
+    const first=!letters.has(letter);
+    letters.add(letter);
+    return `<a href="/dictionary/${item.id}${ui}#definition"${first?' id="dict-letter-'+letter+'"':""}${item.id===selected?' aria-current="page"':""}>${escape(label)}</a>`;
+  });
+  const az=[...letters].map(l=>`<a href="#dict-letter-${l}">${l}</a>`).join("");
+  return `<h2>${ro?"Termeni poetici":"Poetry Terminology"}</h2><nav class="dict-alphabet" aria-label="A–Z">${az}</nav><div class="dict-terms">${items.join("")}</div>`;
+};
+
+})(typeof module === "object" && module.exports ? module.exports : (window.PN = {}));

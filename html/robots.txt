@@ -1,11 +1,10 @@
 User-agent: *
-Disallow: /api/
-Disallow: /admin
-Disallow: /account
-Disallow: /write
-Disallow: /stats
-Disallow: /search
-Disallow: /join
-Disallow: /notifications
+# Public HTML and the data it needs to render must remain crawlable.
+# Account pages, searches and JSON responses carry noindex directives.
+Disallow: /api/admin/
+Disallow: /api/me/
+Disallow: /api/notifications
+Disallow: /api/search
+Disallow: /api/stats
 
-Sitemap: https://contabo.space/sitemap.xml
+Sitemap: https://poetio.online/sitemap.xml

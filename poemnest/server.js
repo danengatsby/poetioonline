@@ -10,11 +10,16 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = Number(process.env.PORT) || 3400;
 const HOST = '127.0.0.1';
+const WEB_ROOT = process.env.WEB_ROOT || '/var/www/html';
+const PN = require(path.join(WEB_ROOT, 'js', 'data.js'));
+const { searchKey } = PN;
+const ROMANIAN = require(path.join(WEB_ROOT,'js','i18n.js')).RO;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SESSION_DAYS = 30;
 const MAX_BODY = 128 * 1024;
@@ -31,10 +36,24 @@ const CATEGORIES = new Set(SEED.categories);
 const MORE_FORMS = ['Quatrain', 'Lyric', 'Narrative', 'Epic', 'Blank Verse', 'Epigram', 'Concrete', 'Diamante', 'Prose Poetry', 'Found Poetry',
   'Spoken Word', 'Sestina', 'Pantoum', 'Ekphrasis', 'Pastoral', 'Rubaiyat'];
 const FORMS = new Set([...SEED.forms, ...MORE_FORMS]);
-const formSlug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');   // same as P.formSlug in core.js
 const LANGS = ['en', 'ro', 'fr', 'de', 'es', 'it', 'other'];
 const ROLES = ['member', 'editor', 'admin'];
 const FORUM = [
+  ...[
+    ['collaboration','Colaborări','Collaboration','Propune un proiect, descrie contribuțiile și stabiliți împreună cum semnați lucrarea.','Find a writing partner and agree on contributions and credit.'],
+    ['ai-ethics','Poezia și etica IA','AI and poetry ethics','Discută despre transparență, atribuire și rolul autorului în scrierea asistată de IA.','Discuss transparency, attribution and the author’s role in AI-assisted writing.'],
+    ['first-feedback','Primele lecturi','Gentle critique','Spune ce ți-a plăcut și propune o singură îmbunătățire concretă.','Share what worked and suggest one concrete improvement.'],
+    ['close-critique','Critică aprofundată','Close critique','Cere o lectură vers cu vers, cu exemple despre ritm, sintaxă și imagini.','Request line-by-line feedback on rhythm, syntax and imagery.'],
+    ['experiments','Forme experimentale','Experimental forms','Prezintă o regulă nouă de compoziție și un exemplu.','Introduce a new writing constraint and an example.'],
+    ['book-reviews','Recenzii de carte','Book reviews','Scrie despre o carte și recomandă un poem pentru început.','Review a book and recommend a first poem to read.'],
+    ['poetry-art','Poezie și artă','Poetry and art','Discută relația dintre imagine, poezie și ilustrație.','Discuss how images, poems and illustrations work together.'],
+    ['introductions','Prezintă-te','Introductions','Povestește despre prima ta întâlnire cu poezia.','Tell us how you came to poetry.'],
+    ['humor','Umor','Humor','Joacă-te cu rime și jocuri de cuvinte.','Try your hand at rhyme and wordplay.']
+  ].map(([id,name_ro,name,desc_ro,desc])=>({id,name_ro,name,desc_ro,desc})),
+  { id:'wall', name:'Community wall', name_ro:'Peretele comunității', desc:'Share news and short notes with other poets. Posts and replies are public.', desc_ro:'Scrie noutăți și gânduri pentru ceilalți poeți. Postările și răspunsurile sunt publice.' },
+  { id:'quotes', name:'Member quotes', name_ro:'Citatele membrilor', desc:'Original thoughts and quotes by members.', desc_ro:'Gânduri și citate originale scrise de membri.' },
+  { id:'stories', name:'Short stories', name_ro:'Povestiri', desc:'Read and discuss short stories by community members.', desc_ro:'Citește și comentează povestirile membrilor comunității.' },
+  { id:'memorial', name:'Community tributes', name_ro:'Omagii din comunitate', desc:'The editorial team publishes tributes here. Members can share memories in the replies.', desc_ro:'Redacția publică aici texte comemorative. Membrii pot împărtăși amintiri în răspunsuri.' },
   { id: 'general', name: 'General discussion', name_ro: 'Discuții generale', desc: 'Introduce yourself and talk about anything poetry.', desc_ro: 'Prezintă-te și vorbește despre orice ține de poezie.' },
   { id: 'workshop', name: 'Poetry workshop', name_ro: 'Atelier de poezie', desc: 'Share a draft and ask for honest feedback.', desc_ro: 'Publică o ciornă și cere un feedback sincer.' },
   { id: 'craft', name: 'Craft & forms', name_ro: 'Tehnică și forme', desc: 'Meter, rhyme, forms, revision and technique.', desc_ro: 'Metrică, rimă, forme, revizie și tehnică.' },
@@ -108,6 +127,7 @@ addCol('users', 'bio_ro', 'TEXT');
 addCol('poems', 'lang', "TEXT NOT NULL DEFAULT 'en'");
 addCol('poems', 'featured', 'INTEGER NOT NULL DEFAULT 0');
 addCol('contests', 'title_ro', 'TEXT');
+addCol('contests','max_entries','INTEGER');
 addCol('contests', 'description_ro', 'TEXT');
 addCol('follows', 'created_at', 'TEXT');
 db.exec(`
@@ -348,12 +368,50 @@ addCol('poems', 'notes', 'TEXT');
 addCol('poems', 'pinned', 'INTEGER NOT NULL DEFAULT 0');
 addCol('poems', 'featured_at', 'TEXT');
 addCol('poems', 'lines', 'INTEGER');      // non-empty lines, for the length filters of the poem search   // when an editor recommended it (Recommended Poems page shows the newest first)
+addCol('poems', 'source_url', 'TEXT');
+addCol('threads', 'title_ro', 'TEXT');
+addCol('threads', 'body_ro', 'TEXT');
+addCol('threads', 'reading_links', 'TEXT');
 const AVATAR_DIR = path.join(DATA_DIR, 'media', 'avatars');
 fs.mkdirSync(AVATAR_DIR, { recursive: true, mode: 0o700 });
+const THUMB_DIR = path.join(DATA_DIR, 'media', 'thumbs');
+fs.mkdirSync(THUMB_DIR, { recursive: true, mode: 0o700 });
+const thumbPath = name => path.join(THUMB_DIR, name + '.webp');
 const AVATAR_RE = /^[a-z0-9_-]{1,60}-[a-f0-9]{16}\.(jpg|png|webp)$/;
 const AVATAR_MAX = 600 * 1024;
 const photoUrl = u => (u && u.photo && !u.banned ? '/media/avatars/' + u.photo : null);
-function dropPhotoFile(name) { if (name && AVATAR_RE.test(name)) fs.rm(path.join(AVATAR_DIR, name), { force: true }, () => {}); }
+function dropPhotoFile(name) {
+  if (!name || !AVATAR_RE.test(name)) return;
+  for (const file of [path.join(AVATAR_DIR, name), thumbPath(name)]) fs.rm(file, {force:true}, () => {});
+}
+
+// One background job at a time, only on upload or startup. A missing encoder
+// leaves the original available, and a public request can never trigger a conversion.
+const transcode = promisify(execFile);
+const photoExists = name => q1('SELECT 1 FROM users WHERE photo=?', name);
+let thumbQueue = Promise.resolve();
+function makeThumb(name, pending=false) {
+  // A new administrator upload must decode successfully before it can replace the old photo.
+  const job = thumbQueue.then(async () => {
+    const target = thumbPath(name);
+    if (!pending && (fs.existsSync(target) || !photoExists(name))) return;
+    const format = {jpg:'jpeg_pipe',png:'png_pipe',webp:'webp_pipe'}[name.split('.').pop()];
+    const {stdout} = await transcode('/usr/bin/ffmpeg', [
+      '-v','error','-nostdin','-threads','1','-filter_threads','1','-max_pixels','16000000',
+      '-protocol_whitelist','file','-f',format,'-i',path.join(AVATAR_DIR,name),
+      '-frames:v','1','-vf','scale=96:96:force_original_aspect_ratio=increase:flags=lanczos,crop=96:96',
+      '-c:v','libwebp','-quality','80','-threads','1','-f','webp','pipe:1'
+    ], {encoding:'buffer', timeout:5000, killSignal:'SIGKILL', maxBuffer:128*1024});
+    if (!stdout.length) throw new Error('Empty image');
+    if (pending || photoExists(name)) fs.writeFileSync(target, stdout, {mode:0o600});
+  });
+  thumbQueue = job.catch(() => {}); // keep processing subsequent photos after a failed conversion
+  return job;
+}
+function queueThumb(name) {
+  if (AVATAR_RE.test(name)) makeThumb(name).catch(err => console.warn('Avatar preview unavailable:', err.code || 'conversion failed'));
+}
+for (const row of qa('SELECT photo FROM users WHERE photo IS NOT NULL')) queueThumb(row.photo);
 
 /* tell the authors of newly announced contest winners (only poems that were not winners before) */
 function notifyWinners(contest, oldJson, newJson) {
@@ -409,7 +467,7 @@ function text(v, name, { max, min = 0, required = false, multiline = false } = {
 const optText = (v, name, opts) => { const s = text(v, name, opts); return s.trim() ? s : null; };
 function isoDate(v, name) {
   const s = String(v || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || isNaN(Date.parse(s + 'T00:00:00Z'))) throw bad('{field} must be a valid date.', { field: name });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || isNaN(Date.parse(s + 'T00:00:00Z')) || new Date(s+'T00:00:00Z').toISOString().slice(0,10)!==s) throw bad('{field} must be a valid date.', { field: name });
   return s;
 }
 const lineCount = body => body.split('\n').filter(l => l.trim()).length;
@@ -466,10 +524,20 @@ const isStaff = u => !!u && (u.role === 'editor' || u.role === 'admin');
 /* sample (demo) members created by the seed: no login, not classic poets, not the staff account */
 const isSample = u => !!u && !u.username && !u.famous && u.role === 'member';
 const SAMPLE_SQL = a => `(${a}.username IS NULL AND ${a}.famous=0 AND ${a}.role='member')`;
-const REAL_MEMBERS_SQL = "SELECT COUNT(*) n FROM users WHERE username IS NOT NULL AND famous=0 AND banned=0";
+// Shared by the API and the initial HTML. Keep samples in the general catalogue only.
+const ELIGIBLE_SQL = `u.banned=0 AND NOT ${SAMPLE_SQL('u')}`;
+const LISTED_POET = 'u.username IS NOT NULL AND u.famous=0 AND u.hide_dir=0 AND u.banned=0';
+const RECOMMENDED_SQL = `${LISTED_POET} AND p.featured=1`;
+db.function('site_today',()=>today());
+const UNEXPIRED = '(t.expires IS NULL OR t.expires>=site_today())';
+const REGISTERED_MEMBER = "username IS NOT NULL AND famous=0 AND banned=0";
+const REAL_MEMBERS_SQL = `SELECT COUNT(*) n FROM users WHERE ${REGISTERED_MEMBER}`;
 const isAdmin = u => !!u && u.role === 'admin';
 /* content of banned members is hidden from the public (staff still see it where noted) */
 const NOT_BANNED = col => `${col} NOT IN (SELECT id FROM users WHERE banned=1)`;
+// Editorial topics have parallel texts. Member discussions keep their original language.
+const threadTitle = ui => ui === 'ro' ? 'coalesce(t.title_ro,t.title)' : 't.title';
+const readingLinks = t => t.reading_links ? JSON.parse(t.reading_links) : [];
 const REPLY_COUNT = `(SELECT COUNT(*) FROM replies r WHERE r.thread_id=t.id AND ${NOT_BANNED('r.user_id')})`;
 function needUser(ctx) {
   if (!ctx.user) throw new HttpError(401, 'Please sign in first.');
@@ -480,12 +548,44 @@ function needStaff(ctx) { const u = needUser(ctx); if (!isStaff(u)) throw new Ht
 function needAdmin(ctx) { const u = needUser(ctx); if (!isAdmin(u)) throw new HttpError(403, 'Admins only.'); return u; }
 const publicUser = u => u && ({
   id: u.slug, username: u.username, name: u.pen_name, country: u.country, bio: u.bio,
-  joined: u.created_at.slice(0, 10), role: u.role, premium: !!u.premium, banned: !!u.banned, photo: photoUrl(u),
+  visibleOnline: !!(u.show_online && !u.hide_dir), joined: u.created_at.slice(0, 10), role: u.role, premium: !!u.premium, banned: !!u.banned, photo: photoUrl(u),
 });
 
 /* ================================================================== poems */
+// Reading a translation never creates a second poem. Writes always target the original.
+db.exec(`
+CREATE TABLE IF NOT EXISTS poem_translations (
+  poem_id INTEGER NOT NULL REFERENCES poems(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL CHECK(lang IN ('ro','en')),
+  title TEXT NOT NULL, body TEXT NOT NULL, lines INTEGER NOT NULL,
+  current INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY(poem_id,lang)
+) WITHOUT ROWID;
+CREATE TRIGGER IF NOT EXISTS poem_original_changed
+AFTER UPDATE OF title,body,lang ON poems
+WHEN NEW.body <> OLD.body OR NEW.title <> OLD.title OR NEW.lang <> OLD.lang
+BEGIN
+  UPDATE poem_translations SET current=0 WHERE poem_id=OLD.id;
+END;
+`);
+for (const lang of ['ro', 'en']) {
+  db.exec(`CREATE TEMP VIEW poems_${lang} AS
+    SELECT p.id, p.slug, p.user_id, coalesce(t.title,p.title) AS title, coalesce(t.body,p.body) AS body,
+      p.category, p.form, p.base_likes, p.views, p.created_at, p.updated_at, coalesce(t.lang,p.lang) AS lang,
+      p.featured, p.cats, p.keywords, p.notes, p.source_url, p.pinned, p.featured_at, coalesce(t.lines,p.lines) AS lines
+    FROM poems p LEFT JOIN poem_translations t
+      ON t.poem_id=p.id AND t.lang='${lang}' AND t.current=1;`);
+}
+// Only these fixed identifiers can be used as SQL sources.
+const textLanguage = (params, fallback) => ['ro','en'].includes(params.get('lang')) ? params.get('lang') : fallback;
+const poemSource = ui => ui === 'ro' ? 'poems_ro' : ui === 'en' ? 'poems_en' : 'poems';
+// The catalog uses the selected language. A direct link still opens the original when no translation exists.
+const catalog = ui => ui === 'ro' ? "(SELECT * FROM poems_ro WHERE lang='ro')"
+  : ui === 'en' ? "(SELECT * FROM poems_en WHERE lang='en')" : 'poems';
+const hasTranslation = id => !!q1('SELECT 1 FROM poem_translations WHERE poem_id=? AND current=1', id);
+
 const POEM_COLS = `p.id AS _id, p.user_id AS _uid, p.slug AS id, p.title, p.body, p.category, p.form, p.lang, p.featured,
-  p.cats AS _cats, p.keywords AS _kw, p.notes, p.pinned, p.lines, CASE WHEN u.banned=0 THEN u.photo END AS _photo,
+  p.cats AS _cats, p.keywords AS _kw, p.notes, p.source_url, p.pinned, p.lines, CASE WHEN u.banned=0 THEN u.photo END AS _photo,
   substr(p.created_at,1,10) AS date, p.views,
   u.slug AS poet, u.pen_name AS poet_name, u.famous, u.years, u.premium AS poet_premium, ${SAMPLE_SQL('u')} AS poet_sample,
   p.base_likes + (SELECT COUNT(*) FROM likes l WHERE l.poem_id=p.id) AS likes,
@@ -513,53 +613,175 @@ function poemOut(r, full = false) {
   const { _id, _uid, _cats, _kw, _photo, ...o } = r;
   o.poet_photo = _photo ? '/media/avatars/' + _photo : null;
   for (const k of ['famous', 'liked', 'mine', 'featured', 'pinned', 'poet_premium', 'poet_sample']) o[k] = !!o[k];
+  if (o.poet_sample) o.featured = false;
   o.categories = _cats ? _cats.split('|').filter(Boolean) : [o.category];
   o.keywords = _kw ? _kw.split(',') : [];
-  if (!full) { o.body = clip(o.body); delete o.notes; }
+  if (!full) { o.body = clip(o.body); delete o.notes; delete o.source_url; }
   return o;
 }
 const noBody = ({ body, ...p }) => p;
 const likeEsc = s => '%' + s.replace(/[\\%_]/g, m => '\\' + m) + '%';
 
+// SQLite's LIKE only folds ASCII. Search normalized copies, never the displayed text.
+// Separate fields with a control character so a phrase cannot straddle two columns.
+db.function('search_contains', { deterministic: true }, (value, key) => Number(PN.searchContains(value, key)));
+// Name filters also accept short prefixes, for example "Mi" for "Mihai".
+db.function('name_contains', { deterministic: true }, (value, key) => Number(!!key && searchKey(value).includes(key)));
+const searchIn = (...fields) => `search_contains(${fields.map(f => `coalesce(${f},'')`).join(' || char(31) || ')}, ?)`;
+const poemMatch = searchIn('p.title', 'p.body', 'u.pen_name', 'p.category', 'p.form', 'p.keywords');
+
+// Rank the complete match set before paging, including accent-insensitive author names.
+db.function('poem_rank', { deterministic: true }, (title, author, q) => {
+  const name = searchKey(author), text = searchKey(title);
+  if (text === q) return 0;
+  if (name === q || name.split(/[^\p{L}\p{N}]+/u).includes(q)) return 1;
+  if (text.startsWith(q)) return 2;
+  if (name.includes(q)) return 3;
+  return text.includes(q) ? 4 : 5;
+});
+
+// Monday-based rotation in the site's calendar. Pick one work per visible author.
+// Suggestions are computed at read time and never change editorial flags or the daily poem.
+function weeklyIds(lang) {
+  const week = Math.floor((siteDay() + 3) / 7);
+  const candidates = qa(`SELECT p.id,p.user_id FROM ${catalog(lang)} p JOIN users u ON u.id=p.user_id
+      WHERE ${LISTED_POET} ORDER BY p.user_id,p.id`);
+  const authors=new Map();
+  for(const p of candidates){
+    if(!authors.has(p.user_id)) authors.set(p.user_id,[]);
+    authors.get(p.user_id).push(p.id);
+  }
+  const groups=[...authors.values()];
+  return groups.slice(0,6).map((_,i)=>{
+    const poems=groups[(week+i)%groups.length];
+    return poems[week%poems.length];
+  });
+}
+// Index the translated titles and verses once per language. The cache holds IDs
+// and collection names, never the texts. Local writes clear it, data_version
+// also catches imports (e.g. new translations) from other SQLite connections.
+const topicCache = new Map();
+function readingIndex(lang) {
+  const version = q1('PRAGMA data_version').data_version;
+  const cached = topicCache.get(lang);
+  if (cached?.version === version) return cached;
+  const topics = new Map(), terms = new Map();
+  for (const [name, words] of Object.entries(PN.readingTopics)) {
+    topics.set(name, []);
+    for (const word of searchKey(words[lang]).split(' ')) terms.set(word, name);
+  }
+  // Match whole words only, so “vară” never matches “primăvară”.
+  const pattern = new RegExp('\\b(?:' + [...terms.keys()].join('|') + ')\\b', 'g');
+  const categories = new Set(), forms = new Set();
+  const titleCounts = new Map(), repeatedTitles = new Map(), authorCounts = new Map();
+  let total = 0, classics = 0;
+  const rows = db.prepare(`SELECT p.id, p.user_id, p.title, p.body, p.category, p.cats, p.form, u.famous, ${SAMPLE_SQL('u')} AS sample
+      FROM ${catalog(lang)} p JOIN users u ON u.id=p.user_id WHERE u.banned=0 ORDER BY p.id`);
+  for (const p of rows.iterate()) {
+    total++;
+    classics += p.famous;
+    if (p.sample) continue;
+    authorCounts.set(p.user_id,(authorCounts.get(p.user_id) || 0) + 1);
+    // Distinguish identically titled pieces by the same author in the HTML
+    // title only. The poem, heading and original name are left untouched.
+    const key = p.user_id + ':' + p.title;
+    const occurrence = (titleCounts.get(key) || 0) + 1;
+    titleCounts.set(key,occurrence);
+    if (occurrence > 1) repeatedTitles.set(p.id,occurrence);
+    forms.add(p.form);
+    categories.add(p.category);
+    for (const category of (p.cats || '').split('|')) if (category) categories.add(category);
+    const words = searchKey(p.title + ' ' + plainPoem(p.body)).match(pattern);
+    if (words) for (const name of new Set(words.map(word => terms.get(word)))) topics.get(name).push(p.id);
+  }
+  for (const [name, matches] of topics) if (matches.length) categories.add(name);
+  const collections = {total, classics, categories: [...categories], forms: [...forms]};
+  const index = {version, topics, collections, repeatedTitles, authorCounts};
+  topicCache.set(lang, index);
+  return index;
+}
+
 function listPoems(uid, f = {}, x = {}) {
+  const topic = Object.hasOwn(PN.readingTopics, f.cat);
+  const ui = f.ui || (topic ? 'en' : undefined);
+  // Author and country reading links can show originals without translations.
+  // An explicit language filter still limits results to the requested language.
+  const multilingual = f.lang==='all' || (!f.lang && (f.country || f.poet));
+  if(f.lang==='all')f={...f,lang:''};
+  const source = f.lang || multilingual ? poemSource(f.lang || ui) : catalog(ui);
   const where = [], args = [];
+  if (!multilingual && f.sort==='new' && (!f.type || f.type==='all') && !f.cat && !f.form && !f.q && !f.minl && !f.maxl &&
+      !f.following && !f.poet && !x.unread && !x.likedBy && !x.favoritedOf && !bool(f.featured)) {
+    where.push(`p.id IN (SELECT id FROM (
+        SELECT p.id,p.created_at,row_number() OVER (PARTITION BY p.user_id ORDER BY p.created_at DESC,p.id DESC) AS pos
+        FROM ${catalog(f.lang||ui)} p JOIN users u ON u.id=p.user_id WHERE ${LISTED_POET}
+      ) WHERE pos=1 ORDER BY created_at DESC,id DESC LIMIT 200)`);
+  }
+  if (x.unread) {
+    where.push('p.user_id<>? AND NOT EXISTS(SELECT 1 FROM poem_reads r WHERE r.reader=? AND r.poem=p.id)');
+    args.push(uid,uid);
+  }
   if (x.likedBy) { where.push('p.id IN (SELECT poem_id FROM likes WHERE user_id=?)'); args.push(x.likedBy); }   // My Favorite Poems
   if (x.favoritedOf) { where.push('p.user_id=? AND EXISTS(SELECT 1 FROM likes l WHERE l.poem_id=p.id AND l.user_id<>p.user_id)'); args.push(x.favoritedOf); }   // my poems other members liked
-  if (!f.includeBanned) where.push('u.banned=0');
-  if (f.type === 'member') where.push('u.famous=0');
+  if (!x.includeBanned) where.push('u.banned=0');
+  if (f.type === 'member') where.push('u.famous=0 AND u.username IS NOT NULL');
   if (f.type === 'famous') where.push('u.famous=1');
-  if (f.cat) { where.push(`(p.category=? OR p.cats LIKE ? ESCAPE '\\')`); args.push(f.cat, likeEsc('|' + f.cat + '|')); }
+  if (topic) {
+    const lang = f.lang || ui;
+    const matches = ['ro','en'].includes(lang) ? readingIndex(lang).topics.get(f.cat) : [];
+    where.push(ELIGIBLE_SQL, 'p.id IN (SELECT value FROM json_each(?))');
+    args.push(JSON.stringify(matches));
+  } else if (f.cat) { where.push(`(p.category=? OR p.cats LIKE ? ESCAPE '\\')`); args.push(f.cat, likeEsc('|' + f.cat + '|')); }
   if (f.form) { where.push('p.form=?'); args.push(f.form); }
   if (f.lang) { where.push('p.lang=?'); args.push(f.lang); }
   if (f.poet) { where.push('u.slug=?'); args.push(f.poet); }
+  if (f.country) {
+    where.push('u.hide_dir=0',ELIGIBLE_SQL);
+    if(f.country==='United Kingdom') where.push("u.country IN ('United Kingdom','England','Scotland','Wales','Northern Ireland')");
+    else { where.push('u.country=?');args.push(f.country); }
+  }
+  if(bool(f.premium)) where.push(LISTED_POET,'u.premium=1');
   if (f.exclude) { where.push('p.slug<>?'); args.push(f.exclude); }
-  if (bool(f.featured) || f.sort === 'featured' || f.sort === 'recommended') where.push('p.featured=1');
+  let automatic = false;
+  if (bool(f.featured)) where.push(RECOMMENDED_SQL);
+  else if (f.sort === 'featured' || f.sort === 'recommended') {
+    const lang = f.lang || f.ui || '';
+    if (q1(`SELECT 1 FROM ${source} p JOIN users u ON u.id=p.user_id WHERE ${RECOMMENDED_SQL} AND (?='' OR p.lang=?) LIMIT 1`, lang, lang)) {
+      where.push(RECOMMENDED_SQL);
+    } else {
+      automatic = true;
+      const ids = weeklyIds(lang);
+      where.push(ids.length ? `p.id IN (${ids.map(() => '?').join(',')})` : '0');
+      args.push(...ids);
+    }
+  } else if (f.sort === 'liked' || f.sort === 'views' || x.eligible) where.push(ELIGIBLE_SQL);
   if (bool(f.following)) { where.push('p.user_id IN (SELECT followee_id FROM follows WHERE follower_id=?)'); args.push(uid); }
   const minl = parseInt(f.minl, 10), maxl = parseInt(f.maxl, 10);
   if (minl > 0) { where.push('p.lines>=?'); args.push(minl); }
   if (maxl > 0) { where.push('p.lines<=?'); args.push(maxl); }
+  let rankQuery;
   if (f.q) {
     // mode: exact = the whole phrase; all = every word somewhere (default); any = at least one word
-    const q = String(f.q).trim().slice(0, 100);
-    const words = f.mode === 'exact' ? [q] : [...new Set(q.split(/\s+/).filter(Boolean))].slice(0, 8);
-    const one = `(p.title LIKE ? ESCAPE '\\' OR p.body LIKE ? ESCAPE '\\' OR u.pen_name LIKE ? ESCAPE '\\' OR p.category LIKE ? ESCAPE '\\' OR p.form LIKE ? ESCAPE '\\' OR p.keywords LIKE ? ESCAPE '\\')`;
+    const q = searchKey(f.q).trim().slice(0, 100);
+    const words = f.mode === 'exact' && q ? [q] : [...new Set(q.split(/\s+/).filter(Boolean))].slice(0, 8);
     if (words.length) {
-      where.push('(' + words.map(() => one).join(f.mode === 'any' ? ' OR ' : ' AND ') + ')');
-      for (const w of words) { const l = likeEsc(w); args.push(l, l, l, l, l, l); }
-    }
+      where.push('(' + words.map(() => poemMatch).join(f.mode === 'any' ? ' OR ' : ' AND ') + ')');
+      args.push(...words);
+      if (!f.sort || f.sort === 'relevance') rankQuery = q;
+    } else if (String(f.q).trim()) where.push('0');
   }
   const W = where.length ? 'WHERE ' + where.join(' AND ') : '';
-  const order = f.sort === 'recommended' ? 'p.featured_at IS NULL, p.featured_at DESC, p.created_at DESC, p.id DESC'   // newest recommendations first
+  const order = rankQuery ? 'poem_rank(p.title,u.pen_name,?), p.created_at DESC, p.id DESC'
+    : f.sort === 'recommended' ? 'p.featured_at IS NULL, p.featured_at DESC, p.created_at DESC, p.id DESC'   // newest recommendations first
     : f.sort === 'short' ? 'p.lines, p.id DESC' : f.sort === 'long' ? 'p.lines DESC, p.id DESC' : f.sort === 'random' ? 'RANDOM()'
     : f.sort === 'liked' ? `${LIKES_EXPR} DESC, p.id DESC` : f.sort === 'title' ? 'p.title COLLATE NOCASE' : f.sort === 'views' ? 'p.views DESC'
     : (f.poet ? 'p.pinned DESC, ' : '') + 'p.created_at DESC, p.id DESC';   // on a poet's own list, poems they chose to show first
   const lim = Math.min(Math.max(parseInt(f.limit, 10) || 24, 1), 60), offset = Math.max(parseInt(f.offset, 10) || 0, 0);
-  const total = q1(`SELECT COUNT(*) n FROM poems p JOIN users u ON u.id=p.user_id ${W}`, ...args).n;
-  const items = qa(`SELECT ${POEM_COLS} FROM poems p JOIN users u ON u.id=p.user_id ${W} ORDER BY ${order} LIMIT ? OFFSET ?`, uid, uid, ...args, lim, offset).map(r => poemOut(r, bool(f.full)));
-  return { items, total };
+  const total = q1(`SELECT COUNT(*) n FROM ${source} p JOIN users u ON u.id=p.user_id ${W}`, ...args).n;
+  const items = qa(`SELECT ${POEM_COLS} FROM ${source} p JOIN users u ON u.id=p.user_id ${W} ORDER BY ${order} LIMIT ? OFFSET ?`, uid, uid, ...args, ...(rankQuery ? [rankQuery] : []), lim, offset).map(r => poemOut(r, bool(f.full)));
+  return { items, total, ...(automatic ? { automatic: true } : {}) };
 }
-const poemRaw = (uid, slug) => q1(`SELECT ${POEM_COLS} FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=?`, uid, uid, slug);
-const poemById = (uid, id) => q1(`SELECT ${POEM_COLS} FROM poems p JOIN users u ON u.id=p.user_id WHERE p.id=?`, uid, uid, id);
+const poemRaw = (uid, slug, ui) => q1(`SELECT ${POEM_COLS} FROM ${poemSource(ui)} p JOIN users u ON u.id=p.user_id WHERE p.slug=?`, uid, uid, slug);
 
 function poetOut(u) {
   return {
@@ -574,7 +796,7 @@ function contestStatus(c) { const t = today(); return t < c.opens ? 'soon' : t >
 function contestOut(c) {
   return {
     id: c.slug, title: c.title, title_ro: c.title_ro, desc: c.description, desc_ro: c.description_ro,
-    opens: c.opens, deadline: c.deadline, prize: c.prize, judge: c.judge, forms: c.forms, maxLines: c.max_lines,
+    opens: c.opens, deadline: c.deadline, prize: c.prize, judge: c.judge, forms: c.forms, maxLines: c.max_lines, maxEntries:c.max_entries,
     status: contestStatus(c), entries: c.base_entries + q1('SELECT COUNT(*) n FROM entries WHERE contest_id=?', c.id).n,
   };
 }
@@ -583,11 +805,14 @@ function contestAllowsForm(c, form) {
   return c.forms.split(',').map(s => s.trim().toLowerCase()).includes(String(form).toLowerCase());
 }
 function enterContest(user, contest, poem) {
+  if(q1('SELECT 1 FROM portal_hosts WHERE contest=? AND host=?',contest.id,user.id)) throw new HttpError(403,'The judge cannot compete.');
   if (contestStatus(contest) !== 'open') throw bad('This contest is not open for entries.');
   if (poem.user_id !== user.id) throw new HttpError(403, 'You can only enter your own poems.');
   if (lineCount(plainPoem(poem.body)) > contest.max_lines) throw bad('This contest allows at most {n} lines.', { n: contest.max_lines });
   if (!contestAllowsForm(contest, poem.form)) throw bad('This contest only accepts: {forms}.', { forms: contest.forms });
   if (q1('SELECT 1 FROM entries WHERE contest_id=? AND user_id=?', contest.id, user.id)) throw new HttpError(409, 'You have already entered this contest (one entry per member).');
+  if(contest.max_entries && contest.base_entries+q1('SELECT COUNT(*) AS n FROM entries WHERE contest_id=?',contest.id).n>=contest.max_entries)
+    throw new HttpError(409,'This contest is full.');
   run('INSERT INTO entries(contest_id, user_id, poem_id) VALUES (?,?,?)', contest.id, user.id, poem.id);
 }
 function challengeStatus(c) { const t = today(); return t < c.starts ? 'soon' : t > c.ends ? 'closed' : 'open'; }
@@ -614,7 +839,7 @@ route('GET', '/api/health', () => ({ ok: true }));
 /* ---------- auth ---------- */
 route('GET', '/api/me', ({ user }) => ({ user: publicUser(user), unread: user ? unreadCount(user.id) : 0,
   recovery: user ? { email: user.email || '', question: user.sec_q || '' } : null, settings: user ? settingsOut(user) : null }));
-const settingsOut = u => ({ notifyComments: u.notify_comments !== 0, notifyReplies: u.notify_replies !== 0,
+const settingsOut = u => ({ showOnline:!!u.show_online, allowMessages:!!u.allow_messages, notifyComments: u.notify_comments !== 0, notifyReplies: u.notify_replies !== 0,
   showInDirectory: u.hide_dir !== 1, allowComments: u.allow_comments !== 0 });
 const commentsClosed = u => !!(u && u.premium && u.allow_comments === 0);   // a Premium feature: lapses with Premium
 
@@ -731,6 +956,8 @@ route('PUT', '/api/me', (ctx) => {
     const yes = (v, cur) => v === undefined ? cur : (bool(v) ? 1 : 0);
     run('UPDATE users SET notify_comments=?, notify_replies=?, hide_dir=? WHERE id=?',
       yes(st.notifyComments, u.notify_comments), yes(st.notifyReplies, u.notify_replies), st.showInDirectory === undefined ? u.hide_dir : (bool(st.showInDirectory) ? 0 : 1), u.id);
+    run('UPDATE users SET show_online=?,allow_messages=? WHERE id=?',
+      yes(st.showOnline,u.show_online),yes(st.allowMessages,u.allow_messages),u.id);
     if (st.allowComments !== undefined && (u.premium || isStaff(u))) run('UPDATE users SET allow_comments=? WHERE id=?', bool(st.allowComments) ? 1 : 0, u.id);
   }
   const nu = q1('SELECT * FROM users WHERE id=?', u.id);
@@ -763,17 +990,23 @@ route('PUT', '/api/me/password', async (ctx) => {
 /* profile photo: the browser resizes the picture and sends it as a data: URL (JPEG, PNG or WebP, at most 600 KB) */
 const MAGIC = { jpg: b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff, png: b => b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
   webp: b => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' };
-route('PUT', '/api/me/photo', (ctx) => {
-  const u = needUser(ctx);
-  limit('photo:' + u.id, 20, 3600e3);
-  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(ctx.body.data || ''));
+function storePhoto(u, data) {
+  if (typeof data !== 'string') throw bad('Choose a JPG, PNG or WebP image.');
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(data);
   if (!m) throw bad('Choose a JPG, PNG or WebP image.');
   const ext = m[1] === 'jpeg' ? 'jpg' : m[1], buf = Buffer.from(m[2], 'base64');
   if (buf.length > AVATAR_MAX) throw new HttpError(413, 'That image is too large.');
   if (buf.length < 100 || !MAGIC[ext](buf)) throw bad('Choose a JPG, PNG or WebP image.');
   const name = `${u.slug.replace(/[^a-z0-9_-]/g, '').slice(0, 60) || 'user'}-${crypto.randomBytes(8).toString('hex')}.${ext}`;
-  fs.writeFileSync(path.join(AVATAR_DIR, name), buf, { mode: 0o600 });
+  fs.writeFileSync(path.join(AVATAR_DIR, name), buf, { mode: 0o600, flag: 'wx' });
+  return name;
+}
+route('PUT', '/api/me/photo', (ctx) => {
+  const u = needUser(ctx);
+  limit('photo:' + u.id, 20, 3600e3);
+  const name = storePhoto(u, ctx.body.data);
   run('UPDATE users SET photo=? WHERE id=?', name, u.id);
+  queueThumb(name);
   dropPhotoFile(u.photo);
   return { user: publicUser(q1('SELECT * FROM users WHERE id=?', u.id)) };
 }, { maxBody: 900 * 1024 });
@@ -790,14 +1023,25 @@ route('GET', '/api/me/export', (ctx) => {
   const { password_hash, ...profile } = q1('SELECT * FROM users WHERE id=?', id);
   ctx.res.setHeader('Content-Disposition', `attachment; filename="poetio-${u.slug}-${today()}.json"`);
   return {
-    exported_at: new Date().toISOString(), site: 'POETIO (contabo.space)',
+    ...members.exportData(id),
+    ...participation.exportData(id),
+    subscription:editions.status(id),
+    profile_cover:extra.meta('cover',id).revision?SITE_URL+'/api/art/cover/'+encodeURIComponent(u.slug):null,
+    attachments:qa('SELECT p.slug,a.caption,a.video,a.image IS NOT NULL has_image FROM poem_attachments a JOIN poems p ON p.id=a.poem_id WHERE p.user_id=?',id).map(a=>({...a,url:a.has_image?SITE_URL+'/api/art/poem/'+encodeURIComponent(a.slug):null})),
+    featured_selection:q1('SELECT p.slug FROM premium_selections s JOIN poems p ON s.poem_id=p.id WHERE s.user_id=?',id)?.slug||null,
+    quiz_history:qa('SELECT day,topic,score,step,done FROM daily_quizzes WHERE user_id=?',id),
+    campaign_requests:qa('SELECT brand,title,body,link,starts,ends,status FROM sponsor_requests WHERE owner=?',id),
+    recordings:qa('SELECT p.slug,r.updated FROM poem_recordings r JOIN poems p ON p.id=r.poem WHERE p.user_id=?',id)
+      .map(x=>({...x,url:SITE_URL+'/api/recordings/'+encodeURIComponent(x.slug)})),
+    blog_posts:qa('SELECT slug,title,title_ro,body,body_ro,created_at FROM posts WHERE user_id=?',id),
+    exported_at: new Date().toISOString(), site: `POETIO (${new URL(SITE_URL).host})`,
     profile: { ...profile, sec_a_hash: undefined, security_answer: profile.sec_a_hash ? '(stored only as a scrypt hash)' : null, password: password_hash ? '(stored only as a scrypt hash)' : null },
     poems: qa('SELECT slug, title, body, category, form, lang, views, created_at, updated_at FROM poems WHERE user_id=?', id),
     comments: qa('SELECT p.slug AS poem, c.body, c.created_at FROM comments c JOIN poems p ON p.id=c.poem_id WHERE c.user_id=?', id),
     blog_comments: qa('SELECT p.slug AS post, c.body, c.created_at FROM post_comments c JOIN posts p ON p.id=c.post_id WHERE c.user_id=?', id),
     forum_topics: qa('SELECT id, category, title, body, created_at FROM threads WHERE user_id=?', id),
     forum_replies: qa('SELECT thread_id, body, created_at FROM replies WHERE user_id=?', id),
-    books: qa('SELECT id, slug, kind, title, title_ro, description, description_ro, created_at FROM books WHERE user_id=?', id)
+    books: qa('SELECT id, slug, kind, title, title_ro, description, description_ro, buy_url, created_at FROM books WHERE user_id=?', id)
       .map(b => ({ ...b, poems: qa('SELECT p.slug FROM book_poems bp JOIN poems p ON p.id=bp.poem_id WHERE bp.book_id=? ORDER BY bp.position', b.id).map(r => r.slug) })),
     likes: qa('SELECT p.slug FROM likes l JOIN poems p ON p.id=l.poem_id WHERE l.user_id=?', id).map(r => r.slug),
     following: qa('SELECT u.slug FROM follows f JOIN users u ON u.id=f.followee_id WHERE f.follower_id=?', id).map(r => r.slug),
@@ -818,7 +1062,9 @@ route('DELETE', '/api/me', async (ctx) => {
     throw bad('You are the only admin. Make another member admin before deleting your account.');
   dropPhotoFile(u.photo);
   run('DELETE FROM users WHERE id=?', u.id);   // ON DELETE CASCADE removes poems, comments, topics, books, likes, follows, sessions…
+  access.forget(u.slug);
   corpus = null;
+  topicCache.clear();
   ctx.res.setHeader('Set-Cookie', sessionCookie(ctx.req, '', 0));
   return { ok: true };
 });
@@ -835,10 +1081,23 @@ route('POST', '/api/contact', (ctx) => {
 });
 
 /* ---------- home & sidebar ---------- */
-route('GET', '/api/home', ({ uid }) => {
-  const cand = qa(`SELECT p.id FROM poems p JOIN users u ON u.id=p.user_id WHERE u.famous=1 OR p.featured=1 ORDER BY p.id`);
-  const day = Math.floor(Date.now() / 864e5);
-  const potd = cand.length ? poemOut(poemById(uid, cand[day % cand.length].id), true) : null;
+function dailyPoem(uid = -1, ui) {
+  const slug = potdFor(siteDay(), ui);
+  return slug ? poemOut(poemRaw(uid, slug, ui), true) : null;
+}
+// Newest publication from each listed member.
+function homePoems(ui, dailyAuthor = '') {
+  return qa(`SELECT id, title, poet, poet_name, lang, famous FROM (
+    SELECT p.slug AS id, p.title, u.slug AS poet, u.pen_name AS poet_name, p.lang, u.famous, p.created_at, p.id AS seq,
+      row_number() OVER (PARTITION BY p.user_id ORDER BY p.created_at DESC, p.id DESC) AS position
+    FROM ${catalog(ui)} p JOIN users u ON u.id=p.user_id WHERE ${LISTED_POET}
+  ) WHERE position=1 ORDER BY poet=?, famous, created_at DESC, seq DESC LIMIT 3`, dailyAuthor);
+}
+route('GET', '/api/home', ({ uid, ui }) => {
+  const potd = dailyPoem(uid, ui);
+  const featured = listPoems(uid, { ui, sort: 'recommended', limit: 6 });
+  const members = qa(`SELECT slug, pen_name, photo, premium FROM users
+    WHERE ${REGISTERED_MEMBER} AND hide_dir=0 ORDER BY id DESC`);
   return {
     stats: {
       poems: q1('SELECT COUNT(*) n FROM poems').n,
@@ -848,60 +1107,128 @@ route('GET', '/api/home', ({ uid }) => {
     },
     potd,
     challenge: currentChallenge(),
-    featured: listPoems(uid, { featured: 1, limit: 6 }).items,
-    newMember: listPoems(uid, { type: 'member', limit: 6 }).items,
-    famousPoets: qa('SELECT * FROM users WHERE famous=1 ORDER BY id LIMIT 6').map(poetOut),
-    threads: qa(`SELECT t.id, t.title, t.category, u.pen_name AS name, substr(t.last_at,1,10) AS last,
-        ${REPLY_COUNT} AS replies FROM threads t JOIN users u ON u.id=t.user_id WHERE u.banned=0 ORDER BY t.last_at DESC LIMIT 5`),
-    posts: qa('SELECT slug AS id, title, title_ro, substr(created_at,1,10) AS date FROM posts ORDER BY created_at DESC LIMIT 3'),
-    // members with a profile photo first, then the other members, then classic poets
-    faces: qa('SELECT slug, pen_name, photo, banned FROM users WHERE banned=0 AND hide_dir=0 ORDER BY photo IS NULL, famous, created_at DESC, id DESC LIMIT 28')
+    ...extra.home(uid),
+    featured: featured.items,
+    automatic: !!featured.automatic,
+    newMember: homePoems(ui, potd?.poet),
+    famousPoets: qa('SELECT * FROM users WHERE famous=1 AND banned=0 AND hide_dir=0 ORDER BY id LIMIT 6').map(poetOut),
+    threads: qa(`SELECT t.id, ${threadTitle(ui)} AS title, t.category, u.pen_name AS name, substr(t.last_at,1,10) AS last,
+        ${REPLY_COUNT} AS replies FROM threads t JOIN users u ON u.id=t.user_id WHERE ${UNEXPIRED} AND ${ELIGIBLE_SQL} AND u.hide_dir=0 ORDER BY t.last_at DESC, t.id DESC LIMIT 5`),
+    posts: qa(`SELECT p.slug AS id, p.title, p.title_ro, substr(p.created_at,1,10) AS date,
+        substr(p.body,1,200) AS excerpt, substr(p.body_ro,1,200) AS excerpt_ro, u.pen_name AS author_name
+        FROM posts p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND u.role IN ('editor','admin')
+        ORDER BY p.created_at DESC, p.id DESC LIMIT 3`),
+    faces: qa(`SELECT slug, pen_name, photo, banned FROM users WHERE ${REGISTERED_MEMBER} AND hide_dir=0 ORDER BY photo IS NULL, created_at DESC, id DESC LIMIT 14`)
       .map(u => ({ id: u.slug, name: u.pen_name, photo: photoUrl(u) })),
     winners: qa('SELECT * FROM contests WHERE winners IS NOT NULL ORDER BY deadline DESC LIMIT 6').flatMap(c =>
       JSON.parse(c.winners).map((slug, i) => {
-        const w = q1('SELECT p.slug, p.title, u.slug AS poet, u.pen_name AS name FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=?', slug);
+        const w = q1(`SELECT p.slug, p.title, u.slug AS poet, u.pen_name AS name FROM ${catalog(ui)} p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND ${ELIGIBLE_SQL}`, slug);
         return w && { id: w.slug, title: w.title, poet: w.poet, name: w.name, place: i + 1, contest: c.slug, contest_title: c.title, contest_title_ro: c.title_ro };
       }).filter(Boolean)).slice(0, 6),
-    books: qa('SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0 ORDER BY b.kind=\'book\' DESC, b.created_at DESC LIMIT 4').map(bookOut),
-    premium: qa('SELECT slug AS id, pen_name AS name FROM users WHERE premium=1 AND banned=0 ORDER BY id DESC LIMIT 30'),
+    books: qa(`SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0 ORDER BY b.kind='book' DESC, b.created_at DESC LIMIT 4`).map(bookOut),
+    members: members.map(u => ({ id: u.slug, name: u.pen_name, photo: photoUrl(u) })),
+    // Older open tabs still read the Premium list on returning to the home page.
+    premium: members.filter(u => u.premium).map(u => ({ id: u.slug, name: u.pen_name })),
   };
 });
-route('GET', '/api/sidebar', ({ uid }) => ({
+route('GET', '/api/sidebar', ({ uid, ui }) => ({
   challenge: currentChallenge(),
   openContests: qa('SELECT * FROM contests ORDER BY deadline').filter(c => contestStatus(c) === 'open').slice(0, 4).map(contestOut),
-  topPoems: listPoems(uid, { sort: 'liked', limit: 5 }).items.map(noBody),
+  topPoems: listPoems(uid, { ui, sort: 'liked', limit: 5 }).items.map(noBody),
   comment: (() => {
-    const n = q1(`SELECT COUNT(*) n FROM comments c JOIN users u ON u.id=c.user_id JOIN poems p ON p.id=c.poem_id WHERE u.banned=0 AND ${NOT_BANNED('p.user_id')} AND length(c.body)>=20`).n;
+    const n = q1(`SELECT COUNT(*) n FROM comments c JOIN users u ON u.id=c.user_id JOIN poems p ON p.id=c.poem_id JOIN users author ON author.id=p.user_id WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0 AND author.banned=0 AND NOT ${SAMPLE_SQL('author')} AND length(c.body)>=20`).n;
     if (!n) return null;
     return q1(`SELECT c.body AS text, u.pen_name AS name, u.slug AS poet, p.slug AS poem, p.title FROM comments c JOIN users u ON u.id=c.user_id
-      JOIN poems p ON p.id=c.poem_id WHERE u.banned=0 AND ${NOT_BANNED('p.user_id')} AND length(c.body)>=20 ORDER BY c.id LIMIT 1 OFFSET ?`, Math.floor(Date.now() / 36e5) % n);
+      JOIN ${poemSource(ui)} p ON p.id=c.poem_id JOIN users author ON author.id=p.user_id WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0 AND author.banned=0 AND NOT ${SAMPLE_SQL('author')} AND length(c.body)>=20 ORDER BY c.id LIMIT 1 OFFSET ?`, Math.floor(Date.now() / 36e5) % n);
   })(),
-  threads: qa(`SELECT t.id, t.title, u.pen_name AS name, ${REPLY_COUNT} AS replies
-      FROM threads t JOIN users u ON u.id=t.user_id WHERE u.banned=0 ORDER BY t.last_at DESC LIMIT 8`),
-  posts: qa('SELECT p.slug AS id, p.title, p.title_ro, u.pen_name AS name FROM posts p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 4'),
+  threads: qa(`SELECT t.id, ${threadTitle(ui)} AS title, u.pen_name AS name, ${REPLY_COUNT} AS replies
+      FROM threads t JOIN users u ON u.id=t.user_id WHERE ${UNEXPIRED} AND ${ELIGIBLE_SQL} AND u.hide_dir=0 ORDER BY t.last_at DESC, t.id DESC LIMIT 8`),
+  posts: qa('SELECT p.slug AS id, p.title, p.title_ro, u.pen_name AS name FROM posts p JOIN users u ON u.id=p.user_id WHERE u.banned=0 ORDER BY p.created_at DESC LIMIT 4'),
 }));
 
 /* ---------- poems ---------- */
-// fill poems.lines for rows written before the column existed (and by the seeds)
+// All editions use the same source, language and catalog checks inside their transaction.
+function insertClassicPoems(poems) {
+  const ids = new Map();
+  for (const p of poems) {
+    const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+    if (!author || !CATEGORIES.has(p.category) || !FORMS.has(p.form) || !['ro','en'].includes(p.lang)
+        || !p.source.startsWith(`https://${p.lang}.wikisource.org/wiki/`) || !p.body.trim())
+      throw new Error('Invalid classic poem: ' + p.slug);
+    const row = run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines)
+      VALUES (?,?,?,?,?,?,?,?,?)`, p.slug, author.id, p.title, p.body, p.lang, p.category, p.form, p.source, lineCount(p.body));
+    ids.set(p.slug, row.lastInsertRowid);
+  }
+  return ids;
+}
+
+// v7 — public-domain readings, anthology additions and bilingual editorial discussions.
+// Commit the edition and its version together. Later restarts respect moderation and deletions.
+function seedReadings() {
+  if (Number(metaGet('seed_version')) >= 7) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-readings.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 7) return;
+    const staff = q1("SELECT id FROM users WHERE slug=? AND username IS NULL AND role='admin' AND banned=0", SEED2.staff.slug);
+    if (!staff) throw new Error('Missing POETIO editorial account');
+    const ids = insertClassicPoems(edition.poems);
+    const book = q1("SELECT id FROM books WHERE slug='classics-of-world-poetry' AND user_id=? AND kind='anthology'", staff.id);
+    if (book) {
+      let pos = q1('SELECT coalesce(max(position),-1) AS pos FROM book_poems WHERE book_id=?', book.id).pos;
+      for (const slug of edition.anthology)
+        run('INSERT INTO book_poems(book_id,poem_id,position) VALUES (?,?,?)', book.id, ids.get(slug), ++pos);
+    }
+    for (const t of edition.threads) {
+      if (!['articles','classifieds'].includes(t.category) || t.links.some(l => !/^\/[a-z][a-z0-9/?&=_-]*$/.test(l.href)))
+        throw new Error('Invalid editorial topic: ' + t.title);
+      run(`INSERT INTO threads(category,user_id,title,body,title_ro,body_ro,reading_links) VALUES (?,?,?,?,?,?,?)`,
+        t.category, staff.id, t.title, t.body, t.title_ro, t.body_ro, JSON.stringify(t.links));
+    }
+    metaSet('seed_version', 7);
+  });
+}
+// v8 — English classics. Insert only, so a slug conflict never overwrites a member or a poem.
+function seedEnglishClassics() {
+  if (Number(metaGet('seed_version')) >= 8) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-english.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 8) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets) addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro);
+    insertClassicPoems(edition.poems);
+    metaSet('seed_version', 8);
+  });
+}
 seedSamples();   // after the poems columns above exist
+seedReadings();
+seedEnglishClassics();
+// Retire the demo selections from older releases without removing any poems.
+run(`UPDATE poems SET featured=0, featured_at=NULL WHERE featured=1
+     AND user_id IN (SELECT u.id FROM users u WHERE ${SAMPLE_SQL('u')})`);
 for (const r of qa('SELECT id, body FROM poems WHERE lines IS NULL')) run('UPDATE poems SET lines=? WHERE id=?', lineCount(plainPoem(r.body)), r.id);
+route('GET', '/api/poem-collections', ({ query }) => readingIndex(textLanguage(query, 'en')).collections);
+route('GET','/api/poem-authors',()=>({
+  authors:qa(`SELECT u.slug,u.pen_name AS name,u.country FROM users u WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0
+    AND (u.famous=1 OR u.username IS NOT NULL) AND EXISTS(SELECT 1 FROM poems p WHERE p.user_id=u.id)
+    ORDER BY u.pen_name COLLATE NOCASE,u.slug`)
+}));
 route('GET', '/api/poems', ({ uid, query }) => listPoems(uid, Object.fromEntries(query)));
 /* Top 100 lists ("100 Best New Poems" and "Top 100 Poems All-time"): member poems ranked by what members did with them:
    likes first, then comments, then reads, then the newest. "New" means posted in the last TOP_NEW_DAYS days. */
 const TOP_NEW_DAYS = 14;
-function topPoems(period, noSamples = false) {
-  const where = ['u.famous=0', 'u.banned=0'];
+function topPoems(period, ui) {
+  const where = ['u.famous=0', ELIGIBLE_SQL];
   if (period === 'new') where.push(`p.created_at >= datetime('now', '-${TOP_NEW_DAYS} days')`);
-  if (noSamples) where.push(`NOT ${SAMPLE_SQL('u')}`);
   return qa(`SELECT p.slug AS id, p.title, u.slug AS poet, u.pen_name AS poet_name, ${SAMPLE_SQL('u')} AS sample, ${LIKES_EXPR} AS likes,
       (SELECT COUNT(*) FROM comments c WHERE c.poem_id=p.id AND c.user_id NOT IN (SELECT id FROM users WHERE banned=1)) AS comments, p.views
-    FROM poems p JOIN users u ON u.id=p.user_id WHERE ${where.join(' AND ')}
+    FROM ${catalog(ui)} p JOIN users u ON u.id=p.user_id WHERE ${where.join(' AND ')}
     ORDER BY likes DESC, comments DESC, p.views DESC, p.created_at DESC, p.id DESC LIMIT 100`)
     .map((r, i) => ({ rank: i + 1, ...r, sample: !!r.sample }));
 }
-route('GET', '/api/top', ({ query }) => {
+route('GET', '/api/top', ({ query, ui }) => {
   const period = query.get('period') === 'all' ? 'all' : 'new';
-  return { period, days: TOP_NEW_DAYS, items: topPoems(period) };
+  return { period, days: TOP_NEW_DAYS, items: topPoems(period, ui) };
 });
 
 const seen = new Map();   // "poemId:viewer" -> last counted view (ms)
@@ -916,39 +1243,47 @@ function countView(poemId, owner, uid, ip, req) {
 }
 /* Poem of the Day: every recommended poem in turn (a fixed shuffled order, so no poem comes twice in a row);
    classic poems if nothing is recommended. */
-function potdFor(day) {
-  let pool = qa('SELECT p.slug FROM poems p JOIN users u ON u.id=p.user_id WHERE p.featured=1 AND u.banned=0');
-  if (!pool.length) pool = qa('SELECT p.slug FROM poems p JOIN users u ON u.id=p.user_id WHERE u.famous=1');
+const siteDay = () => Date.parse(today() + 'T00:00:00Z') / 864e5;
+function potdFor(day, ui) {
+  const winner=participation.choice(day,ui);
+  if(winner)return winner;
+  let pool = qa(`SELECT p.slug FROM ${catalog(ui)} p JOIN users u ON u.id=p.user_id WHERE ${RECOMMENDED_SQL}`);
+  if (!pool.length) pool = qa(`SELECT p.slug FROM ${catalog(ui)} p JOIN users u ON u.id=p.user_id WHERE ${ELIGIBLE_SQL} AND u.famous=1`);
   if (!pool.length) return null;
   pool.sort((a, b) => sha256(a.slug) < sha256(b.slug) ? -1 : 1);
   return pool[((day % pool.length) + pool.length) % pool.length].slug;
 }
-route('GET', '/api/potd', ({ uid }) => {
-  const today = Math.floor(Date.now() / 864e5);
+route('GET', '/api/potd', ({ uid, ui }) => {
+  const today = siteDay();
   const iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
-  const slug = potdFor(today);
+  const slug = potdFor(today, ui);
   if (!slug) return { date: iso(today), poem: null, previous: [] };
   const previous = [];
   for (let d = today - 1; d >= today - 7; d--) {
-    const r = poemRaw(uid, potdFor(d));
+    const r = poemRaw(uid, potdFor(d, ui), ui);
     if (r) previous.push({ date: iso(d), poem: poemOut(r) });
   }
-  return { date: iso(today), poem: poemOut(poemRaw(uid, slug), true), previous };
+  return { date:iso(today), byVotes:!!participation.choice(today,ui), poem: poemOut(poemRaw(uid, slug, ui), true), previous };
 });
-route('GET', '/api/poems/:slug', ({ uid, user, params, ip, req }) => {
-  const r = poemRaw(uid, params.slug);
+route('GET', '/api/poems/:slug', ({ uid, user, params, ip, req, ui, query }) => {
+  const r = poemRaw(uid, params.slug, query.get('original') === '1' ? null : textLanguage(query, ui));
   if (!r) throw new HttpError(404, 'Poem not found.');
   const poemId = r._id, owner = r._uid;
   const author = q1('SELECT * FROM users WHERE id=?', owner);
   if (author.banned && !isStaff(user)) throw new HttpError(404, 'Poem not found.');
   if (countView(poemId, owner, uid, ip, req)) r.views++;
   const poem = poemOut(r, true);
+  poem.art=extra.meta('poem',poemId);
+  poem.selected=owner===uid && !!q1('SELECT 1 FROM premium_selections WHERE poem_id=?',poemId);
+  poem.audio = !!q1('SELECT 1 FROM poem_recordings WHERE poem=?',poemId);
+  poem.bilingual = hasTranslation(poemId);
+  if(author.famous)poem.analysis=require('./interpretations').render(poem.id,ui==='ro',he);
   const staff = isStaff(user) ? 1 : 0;
   const comments = qa(`SELECT c.id, c.body AS text, substr(c.created_at,1,10) AS date, u.pen_name AS name, u.slug AS poet, u.premium, ${SAMPLE_SQL('u')} AS sample,
       (c.user_id=? OR ?=? OR ?=1) AS canDelete FROM comments c JOIN users u ON u.id=c.user_id WHERE c.poem_id=? AND (u.banned=0 OR ?=1) ORDER BY c.created_at, c.id`,
     uid, owner, uid, staff, poemId, staff).map(c => ({ ...c, canDelete: !!c.canDelete, premium: !!c.premium, sample: !!c.sample }));
-  const related = listPoems(uid, { poet: author.slug, exclude: poem.id, sort: 'liked', limit: 3 }).items
-    .concat(listPoems(uid, { cat: poem.category, exclude: poem.id, sort: 'liked', limit: 5 }).items)
+  const related = listPoems(uid, { lang: poem.lang, poet: author.slug, exclude: poem.id, sort: 'liked', limit: 3 }).items
+    .concat(listPoems(uid, { lang: poem.lang, cat: poem.category, exclude: poem.id, sort: 'liked', limit: 5 }).items)
     .filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).slice(0, 5).map(noBody);
   const contests = qa('SELECT c.slug AS id, c.title, c.title_ro FROM entries e JOIN contests c ON c.id=e.contest_id WHERE e.poem_id=?', poemId);
   const challenges = qa('SELECT c.id, c.title, c.title_ro FROM challenge_entries e JOIN challenges c ON c.id=e.challenge_id WHERE e.poem_id=?', poemId);
@@ -957,8 +1292,8 @@ route('GET', '/api/poems/:slug', ({ uid, user, params, ip, req }) => {
 });
 
 const MAX_CATS = 6, MAX_KEYWORDS = 7, POEMS_PER_DAY = 5;
-function poemInput(b) {
-  const title = text(b.title, 'Title', { required: true, max: 120 });
+function poemInput(b, titleLimit = 120) {
+  const title = text(b.title, 'Title', { required: true, max: titleLimit });
   const body = poemFormat(text(b.body, 'Poem', { required: true, max: 10000, multiline: true }));
   if (lineCount(plainPoem(body)) > 400) throw bad('Poems can be at most {n} lines.', { n: 400 });
   const cats = [...new Set(Array.isArray(b.categories) ? b.categories.map(String) : [String(b.category || '')])].filter(Boolean);
@@ -987,6 +1322,7 @@ route('POST', '/api/poems', (ctx) => {
   return tx(() => {
     const r = run('INSERT INTO poems(slug, user_id, title, body, category, cats, form, lang, keywords, notes, pinned, lines) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
       slug, u.id, p.title, p.body, p.category, p.cats, p.form, p.lang, p.keywords, p.notes, p.pinned, lineCount(plainPoem(p.body)));
+    topicCache.clear();
     const poem = q1('SELECT * FROM poems WHERE id=?', r.lastInsertRowid);
     const out = { id: slug, entered: false, entryError: null };
     const attempt = (fn) => { try { fn(); out.entered = true; } catch (e) { if (!(e instanceof HttpError)) throw e; out.entryError = e.message; out.entryKey = e.key; out.entryParams = e.params; } };
@@ -1004,7 +1340,8 @@ function editablePoem(ctx) {
 route('PUT', '/api/poems/:slug', (ctx) => {
   const { u, p } = editablePoem(ctx);
   if (p.user_id !== u.id) throw new HttpError(403, 'You can only change your own poems.');
-  const n = poemInput(ctx.body);
+  // Imported first lines can exceed the normal new-poem limit. Keep them editable.
+  const n = poemInput(ctx.body, Math.max(120, p.title.length));
   for (const c of qa('SELECT c.* FROM entries e JOIN contests c ON c.id=e.contest_id WHERE e.poem_id=?', p.id)) {
     const st = contestStatus(c);
     if (st === 'closed' && !c.winners) throw new HttpError(409, 'This poem is being judged in {contest} and cannot be changed until the results are out.', { contest: c.title });
@@ -1013,11 +1350,13 @@ route('PUT', '/api/poems/:slug', (ctx) => {
   }
   run(`UPDATE poems SET title=?, body=?, category=?, cats=?, form=?, lang=?, keywords=?, notes=?, pinned=?, lines=?, updated_at=datetime('now') WHERE id=?`,
     n.title, n.body, n.category, n.cats, n.form, n.lang, n.keywords, n.notes, n.pinned, lineCount(plainPoem(n.body)), p.id);
+  topicCache.clear();
   return { id: p.slug };
 });
 route('DELETE', '/api/poems/:slug', (ctx) => {
   const { u, p } = editablePoem(ctx);
   if (p.user_id !== u.id && !isStaff(u)) throw new HttpError(403, 'You can only change your own poems.');
+  topicCache.clear();
   run('DELETE FROM poems WHERE id=?', p.id);
   return { ok: true };
 });
@@ -1027,7 +1366,9 @@ route('POST', '/api/poems/:slug/like', (ctx) => {
   const p = q1(`SELECT p.id, p.user_id, p.slug, p.title FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`, ctx.params.slug);
   if (!p) throw new HttpError(404, 'Poem not found.');
   const had = run('DELETE FROM likes WHERE user_id=? AND poem_id=?', u.id, p.id).changes > 0;
-  if (!had) { run('INSERT INTO likes(user_id, poem_id) VALUES (?,?)', u.id, p.id); notify(p.user_id, u.id, 'like', p.slug, p.title); }
+  if (!had) { run('INSERT INTO likes(user_id, poem_id) VALUES (?,?)', u.id, p.id);
+    run('INSERT INTO portal_daily_votes(voter,poem,day) VALUES(?,?,?)',u.id,p.id,today());
+    notify(p.user_id, u.id, 'like', p.slug, p.title); }
   else unnotify(p.user_id, u.id, 'like', p.slug);
   return { liked: !had, likes: q1('SELECT base_likes + (SELECT COUNT(*) FROM likes WHERE poem_id=?) n FROM poems WHERE id=?', p.id, p.id).n };
 });
@@ -1064,29 +1405,31 @@ route('POST', '/api/reports', (ctx) => {
 });
 
 /* ---------- poets ---------- */
-route('GET', '/api/poets', ({ query }) => {
+route('GET', '/api/poets', ({query}) => poetList(query));
+function poetList(query) {
   const type = query.get('type'), country = String(query.get('country') || '').slice(0, 60), q = String(query.get('q') || '').trim().slice(0, 60);
-  const where = [type === 'famous' ? 'u.famous=1' : type === 'member' ? 'u.famous=0' : '1'], args = [];
+  const where = [type === 'famous' ? 'u.famous=1' : type === 'member' ? 'u.famous=0 AND u.username IS NOT NULL' : '1'], args = [];
+  where.push(type === 'sample' ? SAMPLE_SQL('u') : 'NOT ' + SAMPLE_SQL('u'));
   if (country) {   // classic poets from England/Scotland/Wales also count as United Kingdom
     if (country === 'United Kingdom') where.push(`u.country IN ('United Kingdom','England','Scotland','Wales','Northern Ireland')`);
     else { where.push('u.country=?'); args.push(country); }
   }
-  if (q) { where.push(`u.pen_name LIKE ? ESCAPE '\\'`); args.push(likeEsc(q)); }
+  if (q) { where.push('name_contains(u.pen_name, ?)'); args.push(searchKey(q)); }
   const sort = query.get('sort');
+  if (['poems', 'liked', 'active'].includes(sort)) where.push(ELIGIBLE_SQL);
   const order = sort === 'new' ? 'u.famous, u.created_at DESC, u.id DESC'   // newest members first
     : sort === 'liked' ? '(SELECT COUNT(*) FROM likes l JOIN poems p ON p.id=l.poem_id WHERE p.user_id=u.id AND l.user_id<>u.id) DESC, n DESC, u.id'
     : sort === 'active' ? '((SELECT COUNT(*) FROM comments c WHERE c.user_id=u.id) + (SELECT COUNT(*) FROM replies r WHERE r.user_id=u.id)) DESC, n DESC, u.id'
     : sort === 'poems' ? 'n DESC, u.id' : 'u.famous DESC, n DESC, u.id';
-  const cond = `${where.join(' AND ')} AND u.banned=0 AND u.hide_dir=0 AND (u.famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`;
+  const cond = `${where.join(' AND ')} AND u.banned=0 AND u.hide_dir=0 AND (u.famous=1 OR u.username IS NOT NULL OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`;
   const lim = Math.min(300, Math.max(1, parseInt(query.get('limit'), 10) || 300)), off = Math.max(0, parseInt(query.get('offset'), 10) || 0);
   const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u WHERE ${cond} ORDER BY ${order} LIMIT ? OFFSET ?`, ...args, lim, off);
   return { items: rows.map(poetOut), total: q1(`SELECT COUNT(*) n FROM users u WHERE ${cond}`, ...args).n };
-});
+}
 /* member poets per country (for the poets hub table), and how many of them are real members, not samples */
 route('GET', '/api/poet-countries', () => {
-  const rows = qa(`SELECT u.country, COUNT(*) n, SUM(CASE WHEN ${SAMPLE_SQL('u')} THEN 0 ELSE 1 END) nreal FROM users u
-     WHERE u.famous=0 AND u.banned=0 AND u.hide_dir=0 AND EXISTS(SELECT 1 FROM poems WHERE user_id=u.id) GROUP BY u.country`);
-  return { countries: Object.fromEntries(rows.filter(r => r.country).map(r => [r.country, r.n])), real: rows.reduce((a, r) => a + r.nreal, 0) };
+  const rows = qa(`SELECT country, COUNT(*) n FROM users WHERE ${REGISTERED_MEMBER} AND hide_dir=0 GROUP BY country`);
+  return { countries: Object.fromEntries(rows.filter(r => r.country).map(r => [r.country, r.n])), real: rows.reduce((a, r) => a + r.n, 0) };
 });
 function poetBySlug(ctx) {
   const slug = ctx.params.slug === 'me' ? needUser(ctx).slug : ctx.params.slug;
@@ -1098,7 +1441,11 @@ route('GET', '/api/poets/:slug', (ctx) => {
   const u = poetBySlug(ctx);
   return {
     poet: {
-      ...poetOut(u), me: ctx.uid === u.id, banned: !!u.banned,
+      badges:u.username&&!u.hide_dir&&!u.banned?q1('SELECT count(*) games,sum(score) points,max(score=json_array_length(questions)) perfect FROM daily_quizzes WHERE user_id=? AND done=1',u.id):null,
+      cover: extra.meta('cover',u.id),
+      hasQuotes: u.famous ? PN.quotes.some(x=>x.by===u.pen_name) : false,
+      publications: u.username&&!u.hide_dir&&!u.banned ? qa("SELECT DISTINCT category FROM threads WHERE user_id=? AND category IN ('quotes','stories','articles')",u.id).map(x=>x.category) : [],
+      ...poetOut(u), canMessage: !!(u.username && !u.famous && !u.banned && u.allow_messages && ctx.uid !== u.id), me: ctx.uid === u.id, banned: !!u.banned, canManage: canManagePoet(ctx.user, u),
       likes: q1(`SELECT COALESCE(SUM(${LIKES_EXPR}),0) n FROM poems p WHERE p.user_id=?`, u.id).n,
       followers: q1('SELECT COUNT(*) n FROM follows WHERE followee_id=?', u.id).n,
       followingCount: q1('SELECT COUNT(*) n FROM follows WHERE follower_id=?', u.id).n,
@@ -1128,18 +1475,19 @@ route('POST', '/api/poets/:slug/follow', (ctx) => {
 
 /* ---------- contests ---------- */
 route('GET', '/api/contests', () => ({ items: qa('SELECT * FROM contests ORDER BY deadline').map(contestOut) }));
-route('GET', '/api/contests/:slug', ({ uid, user, params }) => {
+route('GET', '/api/contests/:slug', ({ uid, user, params, ui }) => {
   const c = q1('SELECT * FROM contests WHERE slug=?', params.slug);
   if (!c) throw new HttpError(404, 'Contest not found.');
   const out = contestOut(c);
-  const pick = slug => { const p = poemRaw(uid, slug); return p ? noBody(poemOut(p)) : null; };
+  out.hosting=!!q1('SELECT 1 FROM portal_hosts WHERE contest=? AND host=?',c.id,uid);
+  const pick = slug => { const p = poemRaw(uid, slug, ui); return p && !p.poet_sample ? noBody(poemOut(p)) : null; };
   out.winners = c.winners ? JSON.parse(c.winners).map(pick).filter(Boolean) : null;
-  out.winnerSlugs = c.winners ? JSON.parse(c.winners) : [];
+  out.winnerSlugs = (out.winners || []).map(p => p.id);
   out.myEntry = null; out.myPoems = [];
   if (user) {
     const e = q1('SELECT p.slug FROM entries e JOIN poems p ON p.id=e.poem_id WHERE e.contest_id=? AND e.user_id=?', c.id, user.id);
     if (e) out.myEntry = pick(e.slug);
-    out.myPoems = qa('SELECT slug AS id, title, form, body FROM poems WHERE user_id=? ORDER BY created_at DESC', user.id)
+    out.myPoems = qa(`SELECT t.slug AS id, t.title, t.form, p.body FROM ${catalog(ui)} t JOIN poems p ON p.id=t.id WHERE t.user_id=? ORDER BY t.created_at DESC`, user.id)
       .map(p => ({ id: p.id, title: p.title, form: p.form, eligible: lineCount(plainPoem(p.body)) <= c.max_lines && contestAllowsForm(c, p.form) }));
   }
   if (isStaff(user)) out.entryList = qa('SELECT p.slug FROM entries e JOIN poems p ON p.id=e.poem_id WHERE e.contest_id=? ORDER BY e.created_at', c.id).map(r => pick(r.slug));
@@ -1162,13 +1510,14 @@ route('GET', '/api/challenges', () => {
   const upcoming = qa('SELECT * FROM challenges WHERE starts>? ORDER BY starts LIMIT 6', today()).map(challengeOut);
   return { current, past, upcoming };
 });
-route('GET', '/api/challenges/:id', ({ uid, user, params }) => {
+route('GET', '/api/challenges/:id', ({ uid, user, params, ui }) => {
   const c = q1('SELECT * FROM challenges WHERE id=?', Number(params.id) || 0);
   if (!c) throw new HttpError(404, 'Challenge not found.');
   const out = challengeOut(c);
-  out.poems = qa(`SELECT ${POEM_COLS} FROM challenge_entries e JOIN poems p ON p.id=e.poem_id JOIN users u ON u.id=p.user_id WHERE e.challenge_id=? ORDER BY e.created_at DESC`, uid, uid, c.id).map(r => poemOut(r));
+  out.poems = qa(`SELECT ${POEM_COLS} FROM challenge_entries e JOIN ${poemSource(ui)} p ON p.id=e.poem_id JOIN users u ON u.id=p.user_id WHERE e.challenge_id=? ORDER BY e.created_at DESC`, uid, uid, c.id).map(r => poemOut(r));
   out.myEntry = user ? (out.poems.find(p => p.mine) || null) : null;
-  out.myPoems = user ? qa('SELECT slug AS id, title FROM poems WHERE user_id=? ORDER BY created_at DESC LIMIT 100', user.id) : [];
+  if (ui === 'en' || ui === 'ro') out.poems = out.poems.filter(p => p.lang === ui);
+  out.myPoems = user ? qa(`SELECT slug AS id, title FROM ${catalog(ui)} WHERE user_id=? ORDER BY created_at DESC LIMIT 100`, user.id) : [];
   return out;
 });
 route('POST', '/api/challenges/:id/enter', (ctx) => {
@@ -1183,24 +1532,24 @@ route('POST', '/api/challenges/:id/enter', (ctx) => {
 
 /* ---------- library: books & anthologies ---------- */
 function bookOut(b) {
-  const u = q1('SELECT slug, pen_name, premium FROM users WHERE id=?', b.user_id);
+  const u = q1(`SELECT slug, pen_name, ${SAMPLE_SQL('u')} AS sample FROM users u WHERE id=?`, b.user_id);
   return {
-    id: b.slug, kind: b.kind, title: b.title, title_ro: b.title_ro, description: b.description, description_ro: b.description_ro,
-    date: b.created_at.slice(0, 10), author: u.slug, author_name: u.pen_name,
+    id: b.slug, buyUrl:b.buy_url||'', kind: b.kind, title: b.title, title_ro: b.title_ro, description: b.description, description_ro: b.description_ro,
+    date: b.created_at.slice(0, 10), author: u.slug, author_name: u.pen_name, sample: !!u.sample,
     poems: q1('SELECT COUNT(*) n FROM book_poems WHERE book_id=?', b.id).n,
   };
 }
 route('GET', '/api/books', ({ query }) => {
   const kind = query.get('kind');
   const rows = kind === 'book' || kind === 'anthology'
-    ? qa('SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0 AND b.kind=? ORDER BY b.created_at DESC', kind)
-    : qa('SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0 ORDER BY b.created_at DESC');
+    ? qa('SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0 AND b.kind=? AND (b.kind<>\'book\' OR (u.username IS NOT NULL AND u.hide_dir=0)) ORDER BY b.created_at DESC', kind)
+    : qa('SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0 AND (b.kind<>\'book\' OR u.hide_dir=0) ORDER BY b.created_at DESC');
   return { items: rows.map(bookOut) };
 });
-route('GET', '/api/books/:slug', ({ uid, user, params }) => {
+route('GET', '/api/books/:slug', ({ uid, user, params, ui, query }) => {
   const b = q1('SELECT * FROM books WHERE slug=?', params.slug);
   if (!b || (q1('SELECT banned FROM users WHERE id=?', b.user_id).banned && !isStaff(user))) throw new HttpError(404, 'Book not found.');
-  const poems = qa(`SELECT ${POEM_COLS} FROM book_poems bp JOIN poems p ON p.id=bp.poem_id JOIN users u ON u.id=p.user_id WHERE bp.book_id=? AND u.banned=0 ORDER BY bp.position`, uid, uid, b.id).map(r => poemOut(r, true));
+  const poems = qa(`SELECT ${POEM_COLS} FROM book_poems bp JOIN ${query.get('original') === '1' ? 'poems' : catalog(ui)} p ON p.id=bp.poem_id JOIN users u ON u.id=p.user_id WHERE bp.book_id=? AND u.banned=0 ORDER BY bp.position`, uid, uid, b.id).map(r => poemOut(r, true));
   return { book: { ...bookOut(b), canEdit: !!user && (user.id === b.user_id || isStaff(user)) }, poems };
 });
 function bookInput(ctx, existing) {
@@ -1220,7 +1569,8 @@ function bookInput(ctx, existing) {
     if (kind === 'book' && p.user_id !== (existing ? existing.user_id : u.id)) throw new HttpError(403, 'A book can only contain your own poems.');
     return p.id;
   });
-  return { u, kind, title: title || title_ro, title_ro, description, description_ro, ids };
+  return { u, kind, title: title || title_ro, title_ro, description, description_ro, ids,
+    buyUrl:kind==='book'?participation.buyUrl(b.buyUrl??existing?.buy_url):'' };
 }
 function saveBookPoems(bookId, ids) {
   run('DELETE FROM book_poems WHERE book_id=?', bookId);
@@ -1235,6 +1585,7 @@ route('POST', '/api/books', (ctx) => {
   tx(() => {
     const r = run('INSERT INTO books(slug, user_id, kind, title, title_ro, description, description_ro) VALUES (?,?,?,?,?,?,?)', slug, d.u.id, d.kind, d.title, d.title_ro, d.description, d.description_ro);
     saveBookPoems(r.lastInsertRowid, d.ids);
+    run('UPDATE books SET buy_url=? WHERE id=?',d.buyUrl,r.lastInsertRowid);
   });
   return { id: slug };
 });
@@ -1250,49 +1601,55 @@ route('PUT', '/api/books/:slug', (ctx) => {
   tx(() => {
     run(`UPDATE books SET title=?, title_ro=?, description=?, description_ro=?, updated_at=datetime('now') WHERE id=?`, d.title, d.title_ro, d.description, d.description_ro, b.id);
     saveBookPoems(b.id, d.ids);
+    run('UPDATE books SET buy_url=? WHERE id=?',d.buyUrl,b.id);
   });
   return { id: b.slug };
 });
 route('DELETE', '/api/books/:slug', (ctx) => { run('DELETE FROM books WHERE id=?', editableBook(ctx).id); return { ok: true }; });
 
 /* ---------- forum ---------- */
-route('GET', '/api/forum', () => ({
+route('GET', '/api/forum', ({ ui }) => ({
   categories: FORUM.map(f => {
-    const T = `t.category=? AND ${NOT_BANNED('t.user_id')}`;
-    const last = q1(`SELECT t.id, t.title, substr(t.last_at,1,10) AS date FROM threads t WHERE ${T} ORDER BY t.last_at DESC LIMIT 1`, f.id);
+    const T = `t.category=? AND ${UNEXPIRED} AND ${NOT_BANNED('t.user_id')}`;
+    const last = q1(`SELECT t.id, ${threadTitle(ui)} AS title, ${SAMPLE_SQL('u')} AS sample, substr(t.last_at,1,10) AS date FROM threads t JOIN users u ON u.id=t.user_id WHERE ${T} ORDER BY t.last_at DESC, t.id DESC LIMIT 1`, f.id);
     const threads = q1(`SELECT COUNT(*) n FROM threads t WHERE ${T}`, f.id).n;
     return { ...f, threads,
       posts: q1(`SELECT COUNT(*) n FROM replies r JOIN threads t ON t.id=r.thread_id WHERE ${T} AND ${NOT_BANNED('r.user_id')}`, f.id).n + threads, last: last || null };
   }),
 }));
-route('GET', '/api/forum/:cat', ({ params, query }) => {
+route('GET', '/api/forum/:cat', ({ params, query, ui }) => {
   const f = FORUM.find(x => x.id === params.cat);
   if (!f) throw new HttpError(404, 'Forum not found.');
   const offset = Math.max(parseInt(query.get('offset'), 10) || 0, 0);
-  const items = qa(`SELECT t.id, t.title, t.pinned, t.locked, substr(t.created_at,1,10) AS date, substr(t.last_at,1,10) AS last,
-      u.slug AS poet, u.pen_name AS name, ${REPLY_COUNT} AS replies
-      FROM threads t JOIN users u ON u.id=t.user_id WHERE t.category=? AND u.banned=0 ORDER BY t.pinned DESC, t.last_at DESC LIMIT 30 OFFSET ?`, f.id, offset)
+  const items = qa(`SELECT t.id, ${threadTitle(ui)} AS title,
+      CASE WHEN t.category IN ('wall','quotes') THEN t.body END AS text, t.pinned, t.locked, substr(t.created_at,1,10) AS date, substr(t.last_at,1,10) AS last,
+      u.slug AS poet, u.pen_name AS name, ${SAMPLE_SQL('u')} AS sample, ${REPLY_COUNT} AS replies
+      FROM threads t JOIN users u ON u.id=t.user_id WHERE t.category=? AND ${UNEXPIRED} AND u.banned=0 ORDER BY t.pinned DESC, t.last_at DESC, t.id DESC LIMIT 30 OFFSET ?`, f.id, offset)
     .map(t => ({ ...t, pinned: !!t.pinned, locked: !!t.locked }));
-  return { forum: f, items, total: q1(`SELECT COUNT(*) n FROM threads t WHERE t.category=? AND ${NOT_BANNED('t.user_id')}`, f.id).n };
+  return { forum: f, items, total: q1(`SELECT COUNT(*) n FROM threads t WHERE t.category=? AND ${UNEXPIRED} AND ${NOT_BANNED('t.user_id')}`, f.id).n };
 });
 route('POST', '/api/forum/:cat/threads', (ctx) => {
   const u = needUser(ctx);
   if (!FORUM_IDS.has(ctx.params.cat)) throw new HttpError(404, 'Forum not found.');
+  if (ctx.params.cat==='memorial') needStaff(ctx);
   limit('thread:' + u.id, 10, 3600e3);
-  const title = text(ctx.body.title, 'Title', { required: true, min: 3, max: 150 });
-  const body = text(ctx.body.body, 'Message', { required: true, max: 10000, multiline: true });
-  const r = run('INSERT INTO threads(category, user_id, title, body) VALUES (?,?,?,?)', ctx.params.cat, u.id, title, body);
+  const body = text(ctx.body.body,'Message',{required:true,max:ctx.params.cat==='wall'?1200:10000,multiline:true});
+  const title = ctx.params.cat==='wall' ? members.wallTitle(body)
+    : text(ctx.body.title, 'Title', { required: true, min: 3, max: 150 });
+  const {genre,expires}=participation.listing(ctx.params.cat,ctx.body);
+  const r = run('INSERT INTO threads(category,user_id,title,body,genre,expires) VALUES (?,?,?,?,?,?)',ctx.params.cat,u.id,title,body,genre,expires);
   return { id: Number(r.lastInsertRowid) };
 });
-route('GET', '/api/threads/:id', ({ uid, user, params }) => {
+route('GET', '/api/threads/:id', ({ uid, user, params, ui }) => {
   const t = q1(`SELECT t.*, u.slug AS poet, u.pen_name AS name, u.premium, u.role, u.banned AS author_banned, ${SAMPLE_SQL('u')} AS sample FROM threads t JOIN users u ON u.id=t.user_id WHERE t.id=?`, Number(params.id) || 0);
   const staff = isStaff(user);
-  if (!t || (t.author_banned && !staff)) throw new HttpError(404, 'Thread not found.');
+  if (!t || (t.expires && t.expires<today()) || (t.author_banned && !staff)) throw new HttpError(404, 'Thread not found.');
   const replies = qa(`SELECT r.id, r.body, substr(r.created_at,1,16) AS date, u.slug AS poet, u.pen_name AS name, u.premium, u.role, ${SAMPLE_SQL('u')} AS sample, r.user_id
       FROM replies r JOIN users u ON u.id=r.user_id WHERE r.thread_id=? AND (u.banned=0 OR ?=1) ORDER BY r.created_at, r.id`, t.id, staff ? 1 : 0)
     .map(({ user_id, ...r }) => ({ ...r, premium: !!r.premium, sample: !!r.sample, canDelete: user_id === uid || staff }));
   return {
-    thread: { id: t.id, category: t.category, title: t.title, body: t.body, date: t.created_at.slice(0, 16), poet: t.poet, name: t.name,
+    thread: { id: t.id, category: t.category, title: (ui === 'ro' && t.title_ro) || t.title,
+      body: (ui === 'ro' && t.body_ro) || t.body, links: readingLinks(t), date: t.created_at.slice(0, 16), poet: t.poet, name: t.name,
       premium: !!t.premium, role: t.role, sample: !!t.sample, pinned: !!t.pinned, locked: !!t.locked, canDelete: t.user_id === uid || staff, canModerate: staff },
     forum: FORUM.find(f => f.id === t.category), replies,
   };
@@ -1301,7 +1658,7 @@ route('POST', '/api/threads/:id/replies', (ctx) => {
   const u = needUser(ctx);
   limit('reply:' + u.id, 60, 3600e3);
   const t = q1(`SELECT t.*, u.banned AS author_banned FROM threads t JOIN users u ON u.id=t.user_id WHERE t.id=?`, Number(ctx.params.id) || 0);
-  if (!t || (t.author_banned && !isStaff(u))) throw new HttpError(404, 'Thread not found.');
+  if (!t || (t.expires && t.expires<today()) || (t.author_banned && !isStaff(u))) throw new HttpError(404, 'Thread not found.');
   if (t.locked && !isStaff(u)) throw new HttpError(403, 'This thread is locked.');
   run('INSERT INTO replies(thread_id, user_id, body) VALUES (?,?,?)', t.id, u.id, text(ctx.body.body, 'Message', { required: true, max: 10000, multiline: true }));
   run(`UPDATE threads SET last_at=datetime('now') WHERE id=?`, t.id);
@@ -1336,23 +1693,27 @@ route('DELETE', '/api/replies/:id', (ctx) => {
 /* ---------- blog ---------- */
 const postOut = p => ({
   id: p.slug, title: p.title, title_ro: p.title_ro, body: p.body, body_ro: p.body_ro, date: p.created_at.slice(0, 10),
-  author: p.author, author_name: p.author_name, comments: q1(`SELECT COUNT(*) n FROM post_comments WHERE post_id=? AND ${NOT_BANNED('user_id')}`, p.id).n,
+  author: p.author, author_name: p.author_name, role:p.role, comments: q1(`SELECT COUNT(*) n FROM post_comments WHERE post_id=? AND ${NOT_BANNED('user_id')}`, p.id).n,
 });
-const POST_SQL = 'SELECT p.*, u.slug AS author, u.pen_name AS author_name FROM posts p JOIN users u ON u.id=p.user_id';
-route('GET', '/api/blog', () => ({ items: qa(`${POST_SQL} ORDER BY p.created_at DESC LIMIT 100`).map(postOut) }));
+const POST_SQL = 'SELECT p.*, u.slug AS author, u.pen_name AS author_name,u.role FROM posts p JOIN users u ON u.id=p.user_id';
+function blogPosts(query){
+  const author=query.get('author')||'';
+  return qa(`${POST_SQL} WHERE u.banned=0 AND (?='' OR u.slug=?) ORDER BY p.created_at DESC,p.id DESC LIMIT 100`,author,author);
+}
+route('GET','/api/blog',({query})=>({items:blogPosts(query).map(postOut)}));
 route('GET', '/api/blog/:slug', ({ uid, user, params }) => {
-  const p = q1(`${POST_SQL} WHERE p.slug=?`, params.slug);
+  const p = q1(`${POST_SQL} WHERE u.banned=0 AND p.slug=?`, params.slug);
   if (!p) throw new HttpError(404, 'Post not found.');
   const staff = isStaff(user);
   const comments = qa(`SELECT c.id, c.body AS text, substr(c.created_at,1,10) AS date, u.slug AS poet, u.pen_name AS name, u.premium, c.user_id
       FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=? AND (u.banned=0 OR ?=1) ORDER BY c.created_at, c.id`, p.id, staff ? 1 : 0)
     .map(({ user_id, ...c }) => ({ ...c, premium: !!c.premium, canDelete: user_id === uid || staff }));
-  return { post: { ...postOut(p), canEdit: staff }, comments };
+  return { post: { ...postOut(p), canEdit: staff || p.user_id===uid }, comments };
 });
 route('POST', '/api/blog/:slug/comments', (ctx) => {
   const u = needUser(ctx);
   limit('comment:' + u.id, 60, 3600e3);
-  const p = q1('SELECT id FROM posts WHERE slug=?', ctx.params.slug);
+  const p = q1('SELECT p.id FROM posts p JOIN users u ON p.user_id=u.id WHERE u.banned=0 AND p.slug=?', ctx.params.slug);
   if (!p) throw new HttpError(404, 'Post not found.');
   run('INSERT INTO post_comments(post_id, user_id, body) VALUES (?,?,?)', p.id, u.id, text(ctx.body.text, 'Comment', { required: true, max: 2000, multiline: true }));
   return { ok: true };
@@ -1372,66 +1733,104 @@ function postInput(b) {
   return { title: title || title_ro, title_ro, body: body || body_ro, body_ro };
 }
 route('POST', '/api/blog', (ctx) => {
-  const u = needStaff(ctx), d = postInput(ctx.body), slug = uniqueSlug('posts', d.title);
+  const u = needUser(ctx), d = postInput(ctx.body), slug = uniqueSlug('posts',d.title);
+  limit('blog:'+u.id,12,864e5);
   run('INSERT INTO posts(slug, user_id, title, title_ro, body, body_ro) VALUES (?,?,?,?,?,?)', slug, u.id, d.title, d.title_ro, d.body, d.body_ro);
   return { id: slug };
 });
 route('PUT', '/api/blog/:slug', (ctx) => {
-  needStaff(ctx);
+  const u=needUser(ctx);
   const p = q1('SELECT * FROM posts WHERE slug=?', ctx.params.slug);
   if (!p) throw new HttpError(404, 'Post not found.');
+  if(p.user_id!==u.id&&!isStaff(u))throw new HttpError(403,'Permission denied.');
   const d = postInput(ctx.body);
   run(`UPDATE posts SET title=?, title_ro=?, body=?, body_ro=?, updated_at=datetime('now') WHERE id=?`, d.title, d.title_ro, d.body, d.body_ro, p.id);
   return { id: p.slug };
 });
 route('DELETE', '/api/blog/:slug', (ctx) => {
-  needStaff(ctx);
+  const u=needUser(ctx);
+  if(!isStaff(u)&&!q1('SELECT 1 FROM posts WHERE slug=? AND user_id=?',ctx.params.slug,u.id))throw new HttpError(403,'Permission denied.');
   if (!run('DELETE FROM posts WHERE slug=?', ctx.params.slug).changes) throw new HttpError(404, 'Post not found.');
   return { ok: true };
 });
 
 /* ---------- community ---------- */
-route('GET', '/api/community', () => {
+route('GET', '/api/community', ({ ui }) => {
+  // One recent poem per author leaves room for conversations and new members.
   const activity = qa(`
+    WITH recent AS (
+      SELECT p.slug, p.title, u.slug AS poet, u.pen_name, p.created_at,
+        row_number() OVER (PARTITION BY p.user_id ORDER BY p.created_at DESC, p.id DESC) AS position
+      FROM ${catalog(ui)} p JOIN users u ON u.id=p.user_id WHERE u.famous=0 AND ${ELIGIBLE_SQL} AND u.hide_dir=0
+    )
     SELECT * FROM (
-      SELECT 'poem' AS type, p.slug AS target, p.title AS title, u.slug AS poet, u.pen_name AS name, p.created_at AS at
-        FROM poems p JOIN users u ON u.id=p.user_id WHERE u.famous=0 AND u.banned=0
+      SELECT 'poem' AS type, slug AS target, title, poet, pen_name AS name, created_at AS at FROM recent WHERE position=1
       UNION ALL SELECT 'comment', p.slug, p.title, u.slug, u.pen_name, c.created_at
-        FROM comments c JOIN poems p ON p.id=c.poem_id JOIN users u ON u.id=c.user_id WHERE u.banned=0 AND ${NOT_BANNED('p.user_id')}
-      UNION ALL SELECT 'thread', CAST(t.id AS TEXT), t.title, u.slug, u.pen_name, t.created_at
-        FROM threads t JOIN users u ON u.id=t.user_id WHERE u.banned=0
-      UNION ALL SELECT 'reply', CAST(t.id AS TEXT), t.title, u.slug, u.pen_name, r.created_at
-        FROM replies r JOIN threads t ON t.id=r.thread_id JOIN users u ON u.id=r.user_id WHERE u.banned=0 AND ${NOT_BANNED('t.user_id')}
+        FROM comments c JOIN ${catalog(ui)} p ON p.id=c.poem_id JOIN users u ON u.id=c.user_id WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0 AND ${NOT_BANNED('p.user_id')}
+      UNION ALL SELECT 'thread', CAST(t.id AS TEXT), ${threadTitle(ui)}, u.slug, u.pen_name, t.created_at
+        FROM threads t JOIN users u ON u.id=t.user_id WHERE ${UNEXPIRED} AND ${ELIGIBLE_SQL} AND u.hide_dir=0
+      UNION ALL SELECT 'reply', CAST(t.id AS TEXT), ${threadTitle(ui)}, u.slug, u.pen_name, r.created_at
+        FROM replies r JOIN threads t ON t.id=r.thread_id JOIN users u ON u.id=r.user_id WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0 AND ${UNEXPIRED} AND ${NOT_BANNED('t.user_id')}
       UNION ALL SELECT 'book', b.slug, b.title, u.slug, u.pen_name, b.created_at
-        FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0
+        FROM books b JOIN users u ON u.id=b.user_id WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0
       UNION ALL SELECT 'join', u.slug, '', u.slug, u.pen_name, u.created_at
-        FROM users u WHERE u.famous=0 AND u.username IS NOT NULL AND u.banned=0 AND u.hide_dir=0
+        FROM users u WHERE u.famous=0 AND u.username IS NOT NULL AND ${ELIGIBLE_SQL} AND u.hide_dir=0
     ) ORDER BY at DESC LIMIT 40`).map(a => ({ ...a, at: a.at.slice(0, 10) }));
   const newest = qa('SELECT * FROM users WHERE famous=0 AND banned=0 AND hide_dir=0 AND username IS NOT NULL ORDER BY created_at DESC LIMIT 8').map(poetOut);
   const topPoets = qa(`SELECT u.*, COALESCE((SELECT SUM(${LIKES_EXPR}) FROM poems p WHERE p.user_id=u.id),0) AS score FROM users u
-      WHERE u.famous=0 AND u.banned=0 ORDER BY score DESC LIMIT 8`).map(u => ({ ...poetOut(u), likes: u.score }));
+      WHERE u.famous=0 AND u.hide_dir=0 AND u.username IS NOT NULL AND u.banned=0 ORDER BY score DESC, u.id LIMIT 8`).map(u => ({ ...poetOut(u), likes: u.score }));
   return {
     stats: {
-      members: q1(REAL_MEMBERS_SQL).n, poems: q1('SELECT COUNT(*) n FROM poems').n,
-      comments: q1('SELECT COUNT(*) n FROM comments').n + q1('SELECT COUNT(*) n FROM replies').n,
-      threads: q1('SELECT COUNT(*) n FROM threads').n,
+      members: q1(REAL_MEMBERS_SQL).n,
+      poems: q1(`SELECT COUNT(*) n FROM poems p JOIN users u ON u.id=p.user_id WHERE ${ELIGIBLE_SQL} AND u.famous=0`).n,
+      comments: q1(`SELECT COUNT(*) n FROM comments c JOIN users u ON u.id=c.user_id WHERE ${ELIGIBLE_SQL}`).n
+        + q1(`SELECT COUNT(*) n FROM replies r JOIN users u ON u.id=r.user_id WHERE ${ELIGIBLE_SQL}`).n,
+      threads: q1(`SELECT COUNT(*) n FROM threads t JOIN users u ON u.id=t.user_id WHERE ${UNEXPIRED} AND ${ELIGIBLE_SQL}`).n,
     },
     activity, newest, topPoets,
   };
 });
 
 /* ---------- search ---------- */
-route('GET', '/api/search', ({ uid, query }) => {
-  const q = String(query.get('q') || '').trim().slice(0, 100);
-  if (!q) return { poems: [], poets: [], threads: [], books: [], posts: [] };
-  const l = likeEsc(q);
+route('GET', '/api/search', ({ uid, query, ui }) => {
+  const q = searchKey(query.get('q')).trim().slice(0, 100);
+  if (!q) return { poems: [], poemTotal: 0, poets: [], threads: [], books: [], posts: [] };
+  const poems = listPoems(uid, { ui, q, limit: 50 });
   return {
-    poems: listPoems(uid, { q, limit: 50 }).items,
-    poets: qa(`SELECT * FROM users WHERE banned=0 AND (pen_name LIKE ? ESCAPE '\\' OR (bio LIKE ? ESCAPE '\\' AND (famous=1 OR id IN (SELECT user_id FROM poems)))) LIMIT 20`, l, l).map(poetOut),
-    threads: qa(`SELECT id, title, category FROM threads WHERE ${NOT_BANNED('user_id')} AND (title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\') ORDER BY last_at DESC LIMIT 20`, l, l),
-    books: qa(`SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0 AND (b.title LIKE ? ESCAPE '\\' OR b.title_ro LIKE ? ESCAPE '\\' OR b.description LIKE ? ESCAPE '\\') LIMIT 20`, l, l, l).map(bookOut),
-    posts: qa(`SELECT slug AS id, title, title_ro, substr(created_at,1,10) AS date FROM posts WHERE title LIKE ? ESCAPE '\\' OR title_ro LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\' OR body_ro LIKE ? ESCAPE '\\' LIMIT 20`, l, l, l, l),
+    poems: poems.items, poemTotal: poems.total,
+    terms: PN.dictionary.filter(d=>PN.dictionaryKeys(d).includes(q)),
+    poets: qa(`SELECT * FROM users u WHERE ${ELIGIBLE_SQL} AND hide_dir=0 AND (${searchIn('pen_name')} OR (${searchIn('bio','bio_ro')} AND (famous=1 OR id IN (SELECT user_id FROM poems))))
+      ORDER BY name_contains(pen_name, ?) DESC, length(pen_name), id LIMIT 20`, q, q, q).map(poetOut),
+    threads: qa(`SELECT t.id, ${threadTitle(ui)} AS title, t.category, ${SAMPLE_SQL('u')} AS sample FROM threads t JOIN users u ON u.id=t.user_id WHERE u.banned=0 AND ${UNEXPIRED} AND ${searchIn('t.title','t.body','t.title_ro','t.body_ro')} ORDER BY t.last_at DESC, t.id DESC LIMIT 20`, q),
+    books: qa(`SELECT b.* FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0 AND ${searchIn('b.title','b.title_ro','b.description','b.description_ro')} LIMIT 20`, q).map(bookOut),
+    posts: qa(`SELECT slug AS id, title, title_ro, substr(created_at,1,10) AS date FROM posts WHERE ${NOT_BANNED("user_id")} AND ${searchIn('title','title_ro','body','body_ro')} LIMIT 20`, q),
   };
+});
+
+/* Read-only lexical index, independent of user data. See build-lexicon.py.
+   Fold accents for lookup but prefer the exact spelling for ambiguous words. */
+const lexicon = new DatabaseSync(path.join(__dirname,'lexicon.sqlite'),{readOnly:true});
+const lookupWord = lexicon.prepare('SELECT word,pos,meaning,syn,ant FROM lex WHERE lang=? AND k=? ORDER BY priority,rowid LIMIT 100');
+route('GET','/api/tools/words', ({query,ip}) => {
+  limit('words:'+ip,180,600e3);
+  const lang=query.get('lang')==='ro'?'ro':'en';
+  const word=(query.get('w')||'').trim().normalize('NFC').replace(/’/g,"'").replace(/\s+/g,' ');
+  if (!/^[\p{L}][\p{L}\p{M} '-]{0,69}$/u.test(word)) throw bad('Enter a word.');
+  const rows=lookupWord.all(lang,searchKey(word));
+  const exact=rows.filter(row=>row.word.toLowerCase()===word.toLowerCase());
+  const senses=[], seen=new Set();
+  const variants=exact.length && searchKey(word)===word.toLowerCase()
+    ? [...exact,...rows.filter(row=>!exact.includes(row))] : exact.length?exact:rows;
+  for(const row of variants){
+    const different=w=>w && w.toLowerCase()!==row.word.toLowerCase();
+    const synonyms=row.syn.split(',').filter(different);
+    const antonyms=row.ant.split(',').filter(different);
+    const key=JSON.stringify([row.word,row.pos,synonyms,antonyms]);
+    if(seen.has(key) || (!synonyms.length && !antonyms.length)) continue;
+    seen.add(key);
+    senses.push({word:row.word,pos:row.pos,meaning:row.meaning,synonyms,antonyms});
+  }
+  return {word,lang,senses};
 });
 
 /* ---------- tools: rhyme finder over the words used in POETIO poems ---------- */
@@ -1504,7 +1903,7 @@ route('GET', '/api/me/poems', (ctx) => {
     const m = raw.match(/^["“„](.+)["”]$/);
     const words = m ? [m[1]] : [...new Set(raw.split(/\s+/))].slice(0, 8);
     const plain = ['b', 'i', 'center'].reduce((e, tg) => `replace(replace(${e},'<${tg}>',''),'</${tg}>','')`, 'p.body');   // ignore the formatting tags
-    for (const w of words) { where.push(`(p.title LIKE ? ESCAPE '\\' OR ${plain} LIKE ? ESCAPE '\\')`); const l = likeEsc(w); args.push(l, l); }
+    for (const w of words) { where.push(searchIn('p.title', plain)); args.push(searchKey(w)); }
   }
   const COLS = { title: 'p.title COLLATE NOCASE', views: 'p.views', comments: 'ncom', likes: 'nlik', date: 'p.created_at', featured: 'p.featured', form: 'p.form COLLATE NOCASE' };
   const sort = COLS[q.get('sort')] ? q.get('sort') : 'date', dir = q.get('dir') === 'asc' ? 'ASC' : q.get('dir') === 'desc' ? 'DESC' : (sort === 'title' || sort === 'form' ? 'ASC' : 'DESC');
@@ -1513,9 +1912,9 @@ route('GET', '/api/me/poems', (ctx) => {
   const items = qa(`SELECT p.slug AS id, p.title, p.views, substr(p.created_at,1,10) AS date, p.featured, p.form, p.pinned,
       (SELECT COUNT(*) FROM comments c WHERE c.poem_id=p.id AND ${NOT_BANNED('c.user_id')}) AS ncom,
       (SELECT COUNT(*) FROM likes l WHERE l.poem_id=p.id) AS nlik
-    FROM poems p WHERE ${W} ORDER BY ${COLS[sort]} ${dir}, p.id DESC LIMIT ? OFFSET ?`, ...args, MY_POEMS_PAGE, (page - 1) * MY_POEMS_PAGE)
+    FROM ${catalog(ctx.ui)} p WHERE ${W} ORDER BY ${COLS[sort]} ${dir}, p.id DESC LIMIT ? OFFSET ?`, ...args, MY_POEMS_PAGE, (page - 1) * MY_POEMS_PAGE)
     .map(r => ({ id: r.id, title: r.title, views: r.views, date: r.date, featured: !!r.featured, form: r.form, pinned: !!r.pinned, comments: r.ncom, likes: r.nlik }));
-  return { items, total: q1(`SELECT COUNT(*) n FROM poems p WHERE ${W}`, ...args).n, all: q1('SELECT COUNT(*) n FROM poems WHERE user_id=?', u.id).n,
+  return { items, total: q1(`SELECT COUNT(*) n FROM ${catalog(ctx.ui)} p WHERE ${W}`, ...args).n, all: q1('SELECT COUNT(*) n FROM poems WHERE user_id=?', u.id).n,
     perPage: MY_POEMS_PAGE, sort, dir: dir.toLowerCase(), url: `${SITE_URL}/poet/${u.slug}` };
 });
 /* pin or unpin one of my poems (pinned poems come first on my public page) */
@@ -1531,18 +1930,18 @@ route('POST', '/api/me/poems/:slug/pin', (ctx) => {
 /* My Favorite Poems (poems I liked) and My Poems that are Member Favorites (my poems liked by others) */
 route('GET', '/api/me/favorites', (ctx) => {
   const u = needUser(ctx), q = ctx.query;
-  return listPoems(u.id, { limit: 30, offset: q.get('offset') }, { likedBy: u.id });
+  return listPoems(u.id, { ui: ctx.ui, limit: 30, offset: q.get('offset') }, { likedBy: u.id });
 });
 route('GET', '/api/me/favorited', (ctx) => {
   const u = needUser(ctx), q = ctx.query;
-  return listPoems(u.id, { sort: 'liked', limit: 30, offset: q.get('offset'), includeBanned: true }, { favoritedOf: u.id });
+  return listPoems(u.id, { ui: ctx.ui, sort: 'liked', limit: 30, offset: q.get('offset') }, { favoritedOf: u.id });
 });
 /* My Inbox = comments other members left on my poems; My Outbox = comments I wrote */
 route('GET', '/api/me/comments', (ctx) => {
   const u = needUser(ctx), out = ctx.query.get('box') === 'out';
   const lim = 30, off = Math.max(0, parseInt(ctx.query.get('offset'), 10) || 0);
   const cond = out ? 'c.user_id=? AND a.banned=0' : `p.user_id=? AND c.user_id<>p.user_id AND ${NOT_BANNED('c.user_id')}`;
-  const from = 'FROM comments c JOIN poems p ON p.id=c.poem_id JOIN users w ON w.id=c.user_id JOIN users a ON a.id=p.user_id';
+  const from = `FROM comments c JOIN ${poemSource(ctx.ui)} p ON p.id=c.poem_id JOIN users w ON w.id=c.user_id JOIN users a ON a.id=p.user_id`;
   const items = qa(`SELECT c.id, c.body AS text, substr(c.created_at,1,10) AS date, p.slug AS poem, p.title AS poem_title,
       w.slug AS poet, w.pen_name AS name, a.slug AS author, a.pen_name AS author_name ${from} WHERE ${cond} ORDER BY c.created_at DESC, c.id DESC LIMIT ? OFFSET ?`, u.id, lim, off);
   return { items, total: q1(`SELECT COUNT(*) n ${from} WHERE ${cond}`, u.id).n };
@@ -1553,6 +1952,7 @@ route('GET', '/api/me/home', (ctx) => {
   const n = (sql, ...a) => q1(sql, ...a).n;
   return {
     poems: n('SELECT COUNT(*) n FROM poems WHERE user_id=?', id),
+    unreadMessages: n('SELECT COUNT(*) n FROM member_messages m JOIN users u ON u.id=m.sender WHERE m.recipient=? AND m.read_at IS NULL AND u.banned=0',id),
     pinned: n('SELECT COUNT(*) n FROM poems WHERE user_id=? AND pinned=1', id),
     followers: n('SELECT COUNT(*) n FROM follows WHERE followee_id=?', id),
     following: n('SELECT COUNT(*) n FROM follows WHERE follower_id=?', id),
@@ -1560,7 +1960,7 @@ route('GET', '/api/me/home', (ctx) => {
     likes: n('SELECT COUNT(*) n FROM likes l JOIN poems p ON p.id=l.poem_id WHERE p.user_id=? AND l.user_id<>?', id, id),
     comments: n(`SELECT COUNT(*) n FROM comments c JOIN poems p ON p.id=c.poem_id WHERE p.user_id=? AND c.user_id<>? AND ${NOT_BANNED('c.user_id')}`, id, id),
     entries: qa(`SELECT c.slug AS contest, c.title, c.title_ro, p.slug AS poem, p.title AS poem_title FROM entries e
-      JOIN contests c ON c.id=e.contest_id JOIN poems p ON p.id=e.poem_id WHERE e.user_id=? ORDER BY c.deadline DESC LIMIT 10`, id),
+      JOIN contests c ON c.id=e.contest_id JOIN ${poemSource(ctx.ui)} p ON p.id=e.poem_id WHERE e.user_id=? ORDER BY c.deadline DESC LIMIT 10`, id),
     premiumRequest: q1('SELECT status, substr(created_at,1,10) AS date FROM premium_requests WHERE user_id=? ORDER BY id DESC LIMIT 1', id) || null,
     unread: unreadCount(id),
     inbox: n(`SELECT COUNT(*) n FROM comments c JOIN poems p ON p.id=c.poem_id WHERE p.user_id=? AND c.user_id<>? AND ${NOT_BANNED('c.user_id')}`, id, id),
@@ -1573,6 +1973,7 @@ route('GET', '/api/me/home', (ctx) => {
 route('GET', '/api/premium', (ctx) => {
   const u = ctx.user;
   const req = u ? q1('SELECT id, status, substr(created_at,1,10) AS date FROM premium_requests WHERE user_id=? ORDER BY id DESC LIMIT 1', u.id) : null;
+  if (ctx.query.get('status') === '1') return { premium: !!u?.premium, request: req };
   const members = qa('SELECT slug AS id, pen_name AS name FROM users WHERE premium=1 AND banned=0 AND hide_dir=0 ORDER BY pen_name COLLATE NOCASE LIMIT 1000');
   return { premium: !!(u && u.premium), request: req || null, freeBookLimit: FREE_BOOK_LIMIT, poemsPerDay: POEMS_PER_DAY, members };
 });
@@ -1590,7 +1991,7 @@ route('GET', '/api/me/stats', (ctx) => {
   const poems = qa(`SELECT p.slug AS id, p.title, substr(p.created_at,1,10) AS date, p.views, ${LIKES_EXPR} AS likes,
       (SELECT COUNT(*) FROM comments c WHERE c.poem_id=p.id) AS comments,
       (SELECT COUNT(*) FROM book_poems bp WHERE bp.poem_id=p.id) AS books
-      FROM poems p WHERE p.user_id=? ORDER BY p.created_at DESC`, u.id);
+      FROM ${poemSource(ctx.ui)} p WHERE p.user_id=? ORDER BY p.created_at DESC`, u.id);
   const sum = k => poems.reduce((s, p) => s + p[k], 0);
   return {
     totals: { poems: poems.length, views: sum('views'), likes: sum('likes'), comments: sum('comments'),
@@ -1616,25 +2017,121 @@ route('GET', '/api/admin/overview', (ctx) => {
     },
   };
 });
+// The owner can manage registered poets, including suspended accounts. No public name grants access.
+const ownerAccount = u => u.slug === 'danenache' && u.username === 'DanEnache';
+const managesPoets = actor => isAdmin(actor) && !actor.banned && ownerAccount(actor);
+const canManagePoet = (actor, target) => managesPoets(actor) && actor.id !== target.id &&
+  !!target.username && !ownerAccount(target) && !target.famous && target.role !== 'admin';
+
+function poetAccount(ctx) {
+  const actor = needAdmin(ctx);
+  if (!managesPoets(actor)) throw new HttpError(403, 'Only the site owner can manage poet accounts.');
+  const u = q1(`SELECT id, slug, username, pen_name, bio, country, role, famous, photo, created_at, banned, premium
+    FROM users WHERE slug=?`, ctx.params.slug);
+  if (!u) throw new HttpError(404, 'Poet not found.');
+  if (!canManagePoet(actor, u)) throw new HttpError(403, 'This account is protected.');
+  return u;
+}
+
+function accountSummary(u) {
+  const counts = q1(`SELECT
+    (SELECT COUNT(*) FROM poems WHERE user_id=?) AS poems,
+    (SELECT COUNT(*) FROM books WHERE user_id=?) AS books,
+    (SELECT COUNT(*) FROM threads WHERE user_id=?) AS topics,
+    (SELECT COUNT(*) FROM posts WHERE user_id=?) AS posts`, u.id, u.id, u.id, u.id);
+  return { id: u.slug, name: u.pen_name, username: u.username, country: u.country, bio: u.bio,
+    photo: photoUrl(u), hasPhoto: !!u.photo, counts, revision: sha256(JSON.stringify([u, counts])) };
+}
+function checkAccountRevision(ctx, u) {
+  if (accountSummary(u).revision !== ctx.body.revision)
+    throw new HttpError(409, 'This account has changed. Reopen it and check the details.');
+}
+route('GET', '/api/admin/users/:slug', ctx => accountSummary(poetAccount(ctx)));
+
+route('PUT', '/api/admin/users/:slug/profile', async ctx => {
+  const activeAccount = () => {
+    const u = poetAccount({ ...ctx, user: currentUser(ctx.req) });
+    checkAccountRevision(ctx, u);
+    return u;
+  };
+  const u = activeAccount(), b = ctx.body;
+  if (typeof b.name !== 'string' || typeof b.country !== 'string' || typeof b.bio !== 'string')
+    throw bad('Check the profile fields and try again.');
+  const fields = [penName(b.name), text(b.country, 'Country', { max: 40 }), text(b.bio, 'Bio', { max: 300 })];
+  if (!Object.hasOwn(b, 'photo')) {
+    run('UPDATE users SET pen_name=?, country=?, bio=? WHERE id=?', ...fields, u.id);
+    return { ok: true };
+  }
+
+  limit('admin-photo:' + ctx.uid, 60, 3600e3);
+  const name = storePhoto(u, b.photo);
+  try {
+    try { await makeThumb(name, true); }
+    catch { throw bad('This image could not be read.'); }
+    // Access or the member's own photo may have changed while decoding.
+    tx(() => {
+      activeAccount();
+      if (run('UPDATE users SET pen_name=?, country=?, bio=?, photo=? WHERE id=?', ...fields, name, u.id).changes !== 1)
+        throw new HttpError(404, 'Poet not found.');
+    });
+  } catch (err) {
+    dropPhotoFile(name);
+    throw err;
+  }
+  dropPhotoFile(u.photo);
+  return { ok: true };
+}, { maxBody: 900 * 1024 });
+
+route('DELETE', '/api/admin/users/:slug', async ctx => {
+  const u = poetAccount(ctx);
+  const actor = ctx.user;
+  if (ctx.body.confirmUsername !== u.username) throw bad('Type the exact username to confirm deletion.');
+  checkAccountRevision(ctx, u);
+  limit('del:' + actor.id, 10, 900e3);
+  if (typeof ctx.body.current !== 'string' || !ctx.body.current || ctx.body.current.length > 200 ||
+      !(await checkPassword(ctx.body.current, actor.password_hash))) throw new HttpError(403, 'Current password is wrong.');
+  // Recheck identity, privileges and the selected account after the asynchronous password check.
+  tx(() => {
+    const active = currentUser(ctx.req);
+    if (!active || active.id !== actor.id || active.password_hash !== actor.password_hash)
+      throw new HttpError(403, 'Please sign in first.');
+    const current = poetAccount({ ...ctx, user: active });
+    checkAccountRevision(ctx, current);
+    if (current.id !== u.id || current.username !== ctx.body.confirmUsername)
+      throw new HttpError(409, 'This account has changed. Reopen it and check the details.');
+    if (run('DELETE FROM users WHERE id=?', current.id).changes !== 1)
+      throw new HttpError(404, 'Poet not found.');
+  });
+  // Foreign keys remove sessions and account content. Clean up files only after commit.
+  access.forget(u.slug);
+  dropPhotoFile(u.photo);
+  corpus = null;
+  topicCache.clear();
+  return { ok: true };
+});
+
 route('GET', '/api/admin/users', (ctx) => {
-  needAdmin(ctx);
+  const actor = needAdmin(ctx);
+  const scope = ctx.query.get('scope');
+  const filter = scope === 'registered' ? 'AND u.username IS NOT NULL' : scope === 'sample' ? 'AND u.username IS NULL' : '';
   const q = String(ctx.query.get('q') || '').trim();
-  const l = likeEsc(q);
-  const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u WHERE u.famous=0
-      ${q ? "AND (u.username LIKE ? ESCAPE '\\' OR u.pen_name LIKE ? ESCAPE '\\')" : ''} ORDER BY u.created_at DESC LIMIT 200`, ...(q ? [l, l] : []));
-  return { items: rows.map(u => ({ id: u.slug, username: u.username, name: u.pen_name, role: u.role, premium: !!u.premium, banned: !!u.banned, poems: u.n, joined: u.created_at.slice(0, 10), canLogin: !!u.password_hash, photo: !!u.photo })) };
+  const rows = qa(`SELECT u.*, (SELECT COUNT(*) FROM poems WHERE user_id=u.id) AS n FROM users u WHERE u.famous=0 ${filter}
+      ${q ? 'AND (name_contains(u.username, ?) OR name_contains(u.pen_name, ?))' : ''} ORDER BY u.created_at DESC LIMIT 200`, ...(q ? [searchKey(q),searchKey(q)] : []));
+  return { items: rows.map(u => ({ id: u.slug, username: u.username, name: u.pen_name, role: u.role, premium: !!u.premium, banned: !!u.banned, poems: u.n, joined: u.created_at.slice(0, 10), canLogin: !!u.password_hash, photo: !!u.photo, photoUrl: photoUrl(u), canManage: canManagePoet(actor, u), protectedOwner: ownerAccount(u) && u.id !== actor.id, canResetPassword: !!u.username && !ownerAccount(u) })) };
 });
 route('PUT', '/api/admin/users/:slug', (ctx) => {
   const me = needAdmin(ctx);
   const u = q1('SELECT * FROM users WHERE slug=?', ctx.params.slug);
   if (!u) throw new HttpError(404, 'Poet not found.');
   const b = ctx.body;
+  if (ownerAccount(u) && u.id !== me.id) throw new HttpError(403, 'This account is protected.');
   if (u.id === me.id && (('role' in b && b.role !== 'admin') || bool(b.banned))) throw bad('You cannot demote or ban yourself.');
   const role = 'role' in b ? (ROLES.includes(b.role) ? b.role : (() => { throw bad('Invalid role.'); })()) : u.role;
   const premium = 'premium' in b ? (bool(b.premium) ? 1 : 0) : u.premium;
   const banned = 'banned' in b ? (bool(b.banned) ? 1 : 0) : u.banned;
   tx(() => {
     run('UPDATE users SET role=?, premium=?, banned=? WHERE id=?', role, premium, banned, u.id);
+    if (banned !== u.banned || role !== u.role) topicCache.clear();
     if (banned) run('DELETE FROM sessions WHERE user_id=?', u.id);
     if (bool(b.removePhoto) && u.photo) { run('UPDATE users SET photo=NULL WHERE id=?', u.id); dropPhotoFile(u.photo); }
     if (premium && !u.premium) run(`UPDATE premium_requests SET status='approved', decided_at=datetime('now') WHERE user_id=? AND status='pending'`, u.id);
@@ -1648,15 +2145,19 @@ route('POST', '/api/admin/users/:slug/password', async (ctx) => {
   needAdmin(ctx);
   const u = q1('SELECT * FROM users WHERE slug=?', ctx.params.slug);
   if (!u || !u.username) throw new HttpError(404, 'Poet not found.');
+  // The owner's password can only be changed through the normal account/recovery flow.
+  if (ownerAccount(u)) throw new HttpError(403, 'This account is protected.');
   const password = tempPassword();
   run('UPDATE users SET password_hash=? WHERE id=?', await hashPassword(password), u.id);
   run('DELETE FROM sessions WHERE user_id=?', u.id);
   return { password };
 });
-route('GET', '/api/admin/poems', (ctx) => { needStaff(ctx); return listPoems(ctx.uid, { q: ctx.query.get('q') || '', featured: ctx.query.get('featured'), limit: 60, offset: ctx.query.get('offset'), includeBanned: true }); });
+route('GET', '/api/admin/poems', (ctx) => { needStaff(ctx); return listPoems(ctx.uid, { q: ctx.query.get('q') || '', featured: ctx.query.get('featured'), limit: 60, offset: ctx.query.get('offset') }, { includeBanned: true }); });
 route('PUT', '/api/admin/poems/:slug', (ctx) => {
   needStaff(ctx);
   const on = bool(ctx.body.featured);
+  if (on && q1(`SELECT 1 FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=? AND NOT (${LISTED_POET})`, ctx.params.slug))
+    throw bad('Only poems by listed members can be recommended.');
   if (!run(`UPDATE poems SET featured=?, featured_at=${on ? "datetime('now')" : 'NULL'} WHERE slug=?`, on ? 1 : 0, ctx.params.slug).changes) throw new HttpError(404, 'Poem not found.');
   return { ok: true };
 });
@@ -1773,8 +2274,7 @@ route('DELETE', '/api/admin/challenges/:id', (ctx) => {
    nginx serves real files (css/js/fonts) itself and sends every other GET here (location @app).
    We answer with the SPA shell (index.html) plus, per URL: <title>, description, canonical, Open Graph tags,
    the main content as plain HTML (for crawlers and link previews) and a real 404 status for unknown pages. */
-const WEB_ROOT = process.env.WEB_ROOT || '/var/www/html';
-const SITE_URL = (process.env.SITE_URL || 'https://contabo.space').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://poetio.online').replace(/\/$/, '');
 const he = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let shell = null, shellMtime = 0;
 function getShell() {
@@ -1782,21 +2282,36 @@ function getShell() {
   if (!shell || m !== shellMtime) { shell = fs.readFileSync(f, 'utf8'); shellMtime = m; }
   return shell;
 }
-const SPA_PAGES = new Set(['', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'quotes', 'about',
+const SPA_PAGES = new Set(['quote','collections','sponsors','rewards','poetry','resources', 'explore', '', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'dictionary', 'quotes', 'about',
   'contests', 'contest', 'challenges', 'challenge', 'library', 'book', 'books', 'forum', 'thread', 'blog', 'post', 'community',
   'tools', 'game', 'premium', 'stats', 'admin', 'privacy', 'terms', 'contact', 'notifications', 'links', 'my', 'featured', 'potd', 'recover', 'top']);
 const PRIVATE_PAGES = new Set(['write', 'join', 'recover', 'account', 'search', 'stats', 'admin', 'books', 'notifications', 'my']);
+const RESOURCES = {
+  dictionary: ['Poetry Dictionary (Glossary)','Dicționar de poezie',
+    'Explore poetic terms in English and Romanian, find synonyms, antonyms and rhymes, and count syllables.',
+    'Descoperă termeni poetici în română și engleză, caută sinonime, antonime și rime sau numără silabe.'],
+  'tools/syllables': ['Syllable Counter','Numărător de silabe','Count syllables line by line in a poem or check a haiku.','Numără silabele din fiecare vers și verifică ritmul unui haiku.'],
+  'tools/rhymes': ['Rhyme Finder','Căutător de rime','Find rhymes from the POETIO collection in several languages.','Găsește rime în versurile din colecția POETIO, în mai multe limbi.'],
+  'tools/prompts': ['Poetry Writing Prompts','Idei de scris','Try a new theme, poetic form and word for your next poem.','Alege o temă, o formă poetică și un cuvânt pentru următoarea ta poezie.'],
+  'game/trivia': ['Poetry Trivia','Test de poezie','Choose a quiz and test your knowledge of poets and poetry.','Alege unul dintre cele trei niveluri și verifică ce știi despre poeți și poezie.'],
+  'game/duel': ['Poetry Duel','Duel poetic','Two poets take turns writing on the same theme.','Doi poeți scriu pe rând despre aceeași temă.'],
+  'game/magnetic': ['Magnetic Poetry','Poezie magnetică','Arrange this week’s words into a poem.','Mută cuvintele săptămânii pe tablă și așază-le în versuri.'],
+  'game/blackout': ['Blackout Poetry','Poezie prin ștergere','Find a poem by hiding words in a paragraph.','Descoperă poezia dintr-un paragraf ascunzând cuvinte.'],
+  'game/wheel': ['Poetry Wheel','Roata poeziei','Spin the wheel for a theme and start writing.','Învârte roata pentru a alege o temă și scrie o poezie.'],
+  'game/verse': ['Complete the Verse','Completează versul','Guess the missing word in a classic poem.','Ghicește cuvântul care lipsește dintr-o poezie clasică.'],
+  'game/author': ['Who Wrote It?','Cine a scris?','Recognize a poet from two lines of verse.','Recunoaște autorul unei poezii după două versuri.'],
+};
 const GENERIC = {
   '': ['POETIO – Poems, Poets, Contests & Community', 'POETIO – Poezii, poeți, concursuri și comunitate',
-    'An international poetry community: publish and read poems, follow poets, enter contests and weekly challenges. In Romanian and English.',
-    'O comunitate internațională de poezie: publică și citește poezii, urmărește poeți, participă la concursuri și provocări săptămânale.'],
+    'Read classic and contemporary poetry, publish your own poems and join free writing contests. Explore a community of poets in English and Romanian.',
+    'Citește poezii clasice și contemporane în română și engleză. Publică versurile tale, urmărește poeții preferați și participă la concursuri gratuite.'],
   poems: ['Poems by Form, Theme & Occasion', 'Poezii pe forme, teme și ocazii', 'Search and read poems by POETIO members and classic poets: by form, theme, length, language and words.', 'Caută și citește poezii ale membrilor POETIO și ale poeților clasici: după formă, temă, lungime, limbă și cuvinte.'],
-  poets: ['Poets', 'Poeți', 'Member poets and classic poets on POETIO.', 'Poeții membri și poeții clasici de pe POETIO.'],
-  contests: ['Poetry Contests', 'Concursuri de poezie', 'Free poetry contests on POETIO: one entry per member.', 'Concursuri de poezie gratuite pe POETIO: o înscriere de membru.'],
-  challenges: ['Weekly Challenges', 'Provocări săptămânale', 'A new writing prompt every Monday.', 'O temă nouă în fiecare luni.'],
-  library: ['Library', 'Bibliotecă', "Members' books and editors' anthologies.", 'Cărțile membrilor și antologiile editorilor.'],
-  forum: ['Forum', 'Forum', 'Talk craft, ask for feedback and meet other poets.', 'Discuții despre tehnică, feedback și poeți.'],
-  blog: ['Blog', 'Blog', 'News, craft notes and announcements from the POETIO team.', 'Noutăți, note de tehnică și anunțuri de la echipa POETIO.'],
+  poets: ['Poets by country and name', 'Poeți după țară și nume', 'Discover contemporary and classic poets from around the world. Browse by country, search by name and read their poems.', 'Descoperă poeți contemporani și clasici. Caută un autor după nume sau țară, citește-i poeziile și urmărește-i activitatea.'],
+  contests: ['Free poetry contests', 'Concursuri gratuite de poezie', 'Find poetry contests, read the rules and deadlines, enter an original poem and view the winners of past competitions.', 'Descoperă concursurile de poezie, temele și termenele de înscriere. Participă cu o poezie originală și citește creațiile câștigătoare.'],
+  challenges: ['Weekly poetry writing challenges', 'Provocări săptămânale de poezie', 'Write a poem inspired by a new prompt every Monday. Read the responses and explore previous poetry challenges.', 'Descoperă în fiecare luni o temă de scris. Participă cu o poezie, citește răspunsurile și explorează provocările anterioare.'],
+  library: ['Poetry books and anthologies', 'Cărți și antologii de poezie', 'Explore poetry books by POETIO members and anthologies curated by our editors. Browse each volume and read the poems online.', 'Citește online cărțile membrilor și antologiile de poezie alcătuite de editorii POETIO. Descoperă autorii și cuprinsul fiecărui volum.'],
+  forum: ['Poetry forum and writing workshop', 'Forum și atelier de poezie', 'Discuss poems, exchange writing advice, share drafts in the workshop and read articles by members of the poetry community.', 'Discută despre poezie, cere păreri despre versurile tale în atelier și citește articolele membrilor comunității.'],
+  blog: ['Poetry blog and writing tips', 'Blog de poezie și sfaturi de scriere', 'Read about poetic forms, editing a poem and giving useful feedback. Follow the latest news from the POETIO team.', 'Citește despre forme poetice, revizuirea versurilor și felul în care poți ajuta un autor prin comentarii. Află noutățile comunității POETIO.'],
   community: ['Community', 'Comunitate', "What's happening on POETIO right now.", 'Ce se întâmplă acum pe POETIO.'],
   tools: ['Tools & Games', 'Unelte și jocuri', 'Syllable counter, rhyme finder, writing prompts and poetry games.', 'Numărător de silabe, căutător de rime, idei de scris și jocuri.'],
   forms: ['Types of Poems: 30 Popular Poetry Forms With Examples', 'Tipuri de poezii: 30 de forme poetice populare, cu exemple',
@@ -1804,7 +2319,7 @@ const GENERIC = {
     'Principalele tipuri de poezii și forme poetice, de la haiku și sonet la sestină și vers liber: definiție, lungime, schemă de rimă sau metru și un exemplu celebru pentru fiecare, plus un ghid de la A la Z.'],
   quotes: ['Poetry Quotes', 'Citate despre poezie', 'What poets have said about poetry.', 'Ce au spus poeții despre poezie.'],
   about: ['About POETIO', 'Despre POETIO', 'An international home for poets and poetry readers.', 'O casă internațională pentru poeți și cititori de poezie.'],
-  premium: ['POETIO Premium', 'POETIO Premium', 'Unlimited books, statistics and the poem analysis tool.', 'Cărți nelimitate, statistici și analiza poeziei.'],
+  premium: ['Premium membership request', 'Cerere de membru Premium', 'You become a Premium member once an administrator approves your request.', 'Devii membru Premium după ce un administrator îți aprobă cererea.'],
   privacy: ['Privacy Policy', 'Politica de confidențialitate', 'What personal data POETIO keeps and your rights.', 'Ce date personale păstrează POETIO și drepturile tale.'],
   terms: ['Terms of Use', 'Termeni de utilizare', 'The rules of the POETIO community.', 'Regulile comunității POETIO.'],
   contact: ['Contact', 'Contact', 'Write to the POETIO team.', 'Scrie echipei POETIO.'],
@@ -1820,28 +2335,225 @@ const snippet = (s, n = 160) => { const t = String(s || '').replace(/\s*\n\s*/g,
 const paras = s => String(s || '').split(/\n{2,}/).map(p => `<p>${he(p).replace(/\n/g, '<br>')}</p>`).join('');
 const linkList = items => items.length ? `<ul>${items.map(([href, text]) => `<li><a href="${he(href)}">${he(text)}</a></li>`).join('')}</ul>` : '';
 
-function pageFor(parts, ro) {
+// Only curated catalog views have their own search result. Never put user
+// searches, account-specific filters or tracking parameters into public URLs.
+const languageURL = (path, lang, key = 'ui') => path + (path.includes('?') ? '&' : '?') + key + '=' + lang;
+const pageURL = (path, n) => n > 1 ? path + (path.includes('?') ? '&' : '?') + 'page=' + n : path;
+const pageSuffix = (n, ro) => n > 1 ? (ro ? ' – pagina ' : ' – page ') + n : '';
+const pageNum = query => Math.max(1, Math.min(100000, parseInt(query.get('page'), 10) || 1));
+const localized = (o, field, ro) => ro && o[field + '_ro'] || o[field] || o[field + '_ro'] || '';
+const poemPath = (slug, lang) => '/poem/' + encodeURIComponent(slug) + (['ro','en'].includes(lang) ? '?lang=' + lang : '');
+const section = (title, items) => items.length ? '<h2>' + he(title) + '</h2>' + linkList(items) : '';
+const topicLabel = (k, ro) => ro && Object.hasOwn(ROMANIAN, k) ? ROMANIAN[k] : k;
+function pageNavigation(path, n, more, ui) {
+  const links = [];
+  if (n > 1) links.push([languageURL(pageURL(path,n-1),ui),ui === 'ro' ? 'Pagina anterioară' : 'Previous page']);
+  if (more) links.push([languageURL(pageURL(path,n+1),ui),ui === 'ro' ? 'Pagina următoare' : 'Next page']);
+  return links.length ? '<nav>' + linkList(links) + '</nav>' : '';
+}
+function poemCollection(query, ui) {
+  const lang = textLanguage(query, ui), ro = lang === 'ro';
+  const cat = query.get('cat'), form = query.get('form'), sort = query.get('sort'), type = query.get('type');
+  const selected = [cat, form, type && type !== 'all'].filter(Boolean).length;
+  const filtered = ['cat','form','type','lang','sort','minl','maxl','following','q','mode','poet','country','premium'].some(k => query.has(k));
+  if (!filtered) return null;
+  const omit = { noindex:true, title:ro ? 'Selecție de poezii' : 'Poem selection', desc:'', html:'' };
+  if (selected > 1 || ['q','following','minl','maxl','mode','poet','country','premium'].some(k=>query.has(k)) ||
+      (query.has('lang') && !textLanguage(query)) || (sort && sort !== 'new')) return omit;
+  const { collections } = readingIndex(lang);
+  let title, desc, path, other = true;
+  if (cat || form) {
+    const key = cat ? 'cat' : 'form', list = cat ? 'categories' : 'forms';
+    const value = cat || form, f = form && PN.forms.find(f => f.name === form);
+    if (!collections[list].includes(value) || (form && !f)) return omit;
+    other = readingIndex(ro ? 'en' : 'ro').collections[list].includes(value);
+    const label = f ? localized(f, 'name', ro) : topicLabel(cat, ro);
+    path = '/poems?' + new URLSearchParams({[key]:value});
+    if (f) {
+      title = ro ? 'Poezii în formă de ' + label.toLowerCase() : label + ' poems';
+      desc = snippet(localized(f, 'def', ro));
+    } else {
+      title = ro ? (cat === 'Inspirational' ? 'Poezii inspiraționale' : 'Poezii despre ' + label.toLowerCase()) : label + ' poems';
+      desc = ro ? 'Descoperă colecția „' + label + '”. Citește versurile, află cine le-a scris și explorează alte poezii ale acelorași autori.'
+                : 'Explore the ' + label.toLowerCase() + ' collection. Read the poems, meet their authors and discover more of their work.';
+    }
+  } else if (type === 'famous') {
+    path = '/poems?type=famous';
+    title = ro ? 'Poezii celebre și clasice' : 'Famous poems by classic poets';
+    desc = ro ? 'Citește poezii clasice în limba română. Descoperă autorii și alege versuri după temă, formă sau lungime.'
+              : 'Read classic poems in English. Discover the poets behind them and browse the collection by theme, form or length.';
+  } else if (type === 'member') {
+    path = '/poems?type=member';
+    title = ro ? 'Poeziile membrilor POETIO' : 'Poems by POETIO members';
+    desc = ro ? 'Descoperă creațiile membrilor comunității. Citește versurile publicate recent și găsește autori de urmărit.'
+              : 'Browse original poems from the community, read recent work and find poets to follow.';
+  } else if ((!type || type === 'all') && (sort === 'new' || query.has('lang') || type === 'all')) {
+    path = '/poems?sort=new';
+    title = ro ? 'Poezii noi în limba română' : 'New poems in English';
+    desc = ro ? 'Cele mai recente poezii în limba română. Alege un titlu pentru a citi poezia integral și a descoperi autorul.'
+              : 'Explore the latest poems in English. Open any title to read the full poem and discover more writing by its author.';
+  } else return omit;
+  const result = listPoems(-1, {ui:lang,lang,cat,form,type,sort,limit:24}, {eligible:true});
+  if (!result.items.length) return omit;
+  const links = result.items.map(p=>[poemPath(p.id,p.lang),p.title+' – '+p.poet_name]);
+  const guide = form && PN.forms.find(f=>f.name===form);
+  return { path, title, desc, lang, languageKey:'lang', translated:other,
+    html:'<section lang="'+lang+'"><h1>'+he(title)+'</h1><p>'+he(desc)+'</p>'+
+      (guide ? '<a href="/form/'+guide.id+'">'+he(localized(guide,'name',ro))+'</a>' : '')+linkList(links)+'</section>' };
+}
+function poetDirectory(query, ui, base) {
+  const ro = ui === 'ro', type = query.get('type'), n = pageNum(query);
+  if (type === 'sample' || query.has('q') || query.has('country') || query.has('sort') ||
+      (type && !['all','member','famous'].includes(type))) return {...base,noindex:true};
+  const isList = query.has('type');
+  if (type === 'famous') {
+    base.title = ro ? 'Poeți celebri și poeziile lor' : 'Famous poets and their poems';
+    base.desc = ro ? 'Descoperă poeți clasici din România și din întreaga lume. Alege un autor pentru a-i citi biografia și poeziile.'
+                   : 'Explore classic poets from around the world. Choose a poet to read a biography and browse their poems.';
+  } else if (type === 'member') {
+    base.title = ro ? 'Poeții comunității POETIO' : 'Poets in the POETIO community';
+    base.desc = ro ? 'Citește poeziile membrilor, descoperă profiluri și urmărește autorii preferați.'
+                   : 'Read work by community members, explore their profiles and follow your favourite poets.';
+  }
+  const route = isList ? '/poets?type='+(type || 'all') : '/poets';
+  const page = isList ? n : 1;
+  const rows = poetList(new URLSearchParams({type:type || 'member',limit:48,offset:(page-1)*48}));
+  if (isList && !rows.items.length) return {...base,noindex:true};
+  base.path = pageURL(route,page);
+  base.title += pageSuffix(page,ro);
+  const links = rows.items.map(p=>['/poet/'+encodeURIComponent(p.id),p.name]);
+  base.html = '<h1>'+he(base.title)+'</h1><p>'+he(base.desc)+'</p>' +
+    (isList ? '' : linkList([['/poets?type=member',ro?'Poeți membri':'Member poets'],['/poets?type=famous',ro?'Poeți celebri':'Famous poets']])) +
+    linkList(links) + (isList ? pageNavigation(route,page,rows.total>page*48,ui) : '');
+  if (!isList) base.html += linkList(explore.links(ro))+linkList(resources.links(ro,'reading'));
+  return base;
+}
+function libraryPage(query, ro, base) {
+  const kind = query.get('kind');
+  if (kind && kind !== 'book' && kind !== 'anthology') return {...base,noindex:true};
+  if (kind) {
+    base.path = '/library?kind=' + kind;
+    base.title = kind === 'book' ? (ro?'Cărțile membrilor':'Books by members') : (ro?'Antologii de poezie':'Poetry anthologies');
+    base.desc = kind === 'book' ? (ro?'Explorează cărțile de poezie publicate de membrii POETIO.':'Browse poetry books published by POETIO members.')
+      : (ro?'Citește antologiile de poezie alcătuite de editorii POETIO. Descoperă volumele, autorii și cuprinsul fiecărei selecții.'
+           :'Read poetry anthologies curated by POETIO editors. Discover the authors and explore the contents of each volume.');
+  }
+  const books = qa(`SELECT b.*,u.pen_name FROM books b JOIN users u ON u.id=b.user_id
+      WHERE ${ELIGIBLE_SQL} AND (b.kind<>'book' OR u.hide_dir=0) AND (?='' OR b.kind=?) ORDER BY b.created_at DESC`,kind||'',kind||'');
+  base.noindex = !books.length;
+  base.html = '<h1>'+he(base.title)+'</h1><p>'+he(base.desc)+'</p>'+
+    linkList(books.map(b=>['/book/'+encodeURIComponent(b.slug),localized(b,'title',ro)+' – '+b.pen_name]));
+  return base;
+}
+
+// The public profile lists 30 poems per page. A classic author's page can
+// include the original when no translation into the selected language exists.
+const ORIGINAL_COUNT = '(SELECT COUNT(*) FROM poems p WHERE p.user_id=u.id) AS originals';
+function profilePages(u) {
+  const minimum = (u.bio || u.bio_ro) ? 1 : 0;
+  const count = lang => u.famous ? u.originals : readingIndex(lang).authorCounts.get(u.id) || 0;
+  return {ro:Math.max(minimum,Math.ceil(count('ro')/30)), en:Math.max(minimum,Math.ceil(count('en')/30))};
+}
+function pageFor(parts, ro, query) {
+  const reading = textLanguage(query);
+  const ui = ro ? 'ro' : 'en';
   const [name = '', a] = parts;
   const L = (o, f) => (ro ? o[f + '_ro'] || o[f] : o[f] || o[f + '_ro']) || '';
-  if (!SPA_PAGES.has(name)) return null;
+  if (!SPA_PAGES.has(name) || parts.some(p=>p.includes('/'))) return null;
+  if (!PRIVATE_PAGES.has(name) && parts.length>2 && !(parts.length===3 &&
+      ((name==='poet' && ['followers','following'].includes(parts[2])) ||
+       (name==='forum' && parts[2]==='new') || (['book','post'].includes(name) && parts[2]==='edit')))) return null;
+  if (['thread','challenge'].includes(name) && !/^[1-9][0-9]{0,14}$/.test(a || '')) return null;
+  if (PRIVATE_PAGES.has(name) || (name === 'poet' && a === 'me') || parts.length > 2 ||
+      (name === 'tools' && a === 'analysis') || (name === 'blog' && a === 'new')) {
+    const title = name === 'join' ? (ro ? 'Autentificare și înscriere' : 'Sign in or join') : 'POETIO';
+    return { title, desc: GENERIC[''][ro ? 3 : 2], noindex: true, html: `<h1>${title}</h1>` };
+  }
+  if ((!a && name==='dictionary' && query.has('q')) || (name==='tools' && a==='rhymes' && query.has('w'))) {
+    return {title:ro?'Rezultatul căutării':'Search results',desc:'',noindex:true};
+  }
+  if (extra.topics.includes(name)) return extra.render(name,a,ro,query);
+  if (name==='poetry') return portal.render(a||'',ro,query,null);
+  if (name === 'resources') return resources.render(a || '',ro);
+  if (name === 'explore') return explore.render(a || 'classics',ro);
+  if (name === 'dictionary') {
+    const term = a && PN.dictionary.find(d => d.id === a);
+    if (a && !term) return null;
+    const info = RESOURCES.dictionary, heading = info[ro ? 1 : 0];
+    const title = term ? L(term,'name') + ' – ' + heading : heading;
+    const desc = term ? L(term,'def') : info[ro ? 3 : 2];
+    const example = term && L(term,'example');
+    const card = term ? `<section id="definition"><h2>${he(L(term,'name'))}</h2><p>${he(desc)}</p>${example ? `<blockquote>${he(example)}</blockquote>` : ''}</section>` : `<p>${he(desc)}</p>`;
+    return { title, desc, term:term && L(term,"name"), html: `<div class="grid"><div class="dictionary"><div class="breadcrumb-box"><a href="/">${ro?'Acasă':'Home'}</a> » <a href="/dictionary?ui=${ui}">${he(heading)}</a></div>
+      <h1>${he(heading)}</h1>${card}${term ? '<p><a href="/dictionary?ui='+ui+'">'+he(heading)+' A–Z</a></p>'+(term.form ? '<a href="/form/'+he(term.form)+'">'+(ro?'Ghid și exemple':'Guide and examples')+'</a>' : '') : PN.dictionaryIndex(ro,a,he,'?ui='+ui)}</div></div>` };
+  }
+  if (name === 'game' || (name === 'tools' && a)) {
+    const info = RESOURCES[parts.join('/')];
+    if (!info) return null;
+    const title = info[ro ? 1 : 0], desc = info[ro ? 3 : 2];
+    return { title, desc, html: `<h1>${he(title)}</h1><p>${he(desc)}</p><a href="/tools">${ro ? 'Unelte și jocuri' : 'Tools and games'}</a>` };
+  }
+  if (name === 'forum' && a) {
+    const group = FORUM.find(x => x.id === a);
+    if (!group) return null;
+    const n=pageNum(query), route='/forum/'+group.id;
+    const title=L(group,'name')+pageSuffix(n,ro), desc=L(group,'desc');
+    const topics=qa(`SELECT t.id, ${threadTitle(ui)} AS title, ${SAMPLE_SQL('u')} AS sample
+      FROM threads t JOIN users u ON u.id=t.user_id WHERE t.category=? AND ${UNEXPIRED} AND u.banned=0
+      ORDER BY t.pinned DESC,t.last_at DESC,t.id DESC LIMIT 31 OFFSET ?`,group.id,(n-1)*30);
+    const links=topics.slice(0,30).filter(t=>!t.sample).map(t=>['/thread/'+t.id,t.title]);
+    return {path:pageURL(route,n),title,desc,noindex:n>1 && !links.length,
+      html:`<h1>${he(title)}</h1><p>${he(desc)}</p>${linkList(links)}${pageNavigation(route,n,topics.length>30,ui)}<a href="/forum">Forum</a>`};
+  }
+  if (['poem','poet','book','contest','challenge','post','thread','form'].includes(name) ? !a : a && name !== 'top') return null;
   if (name === 'poem' && a) {
-    const p = q1(`SELECT p.*, u.slug AS poet, u.pen_name, u.famous, u.years, u.banned, ${SAMPLE_SQL('u')} AS sample FROM poems p JOIN users u ON u.id=p.user_id WHERE p.slug=?`, a);
+    const p = q1(`SELECT p.*, u.slug AS poet, u.pen_name, u.famous, u.years, u.banned, ${SAMPLE_SQL('u')} AS sample
+      FROM ${poemSource(reading || ui)} p JOIN users u ON u.id=p.user_id WHERE p.slug=?`, a);
     if (!p || p.banned) return null;
-    return { title: `${p.title} – ${p.pen_name}`, desc: snippet(plainPoem(p.body)), type: 'article', lang: p.lang, noindex: !!p.sample,
-      html: `<article class="card"><h1>${he(p.title)}</h1><p>${ro ? 'de' : 'by'} <a href="/poet/${he(p.poet)}">${he(p.pen_name)}</a>${p.famous && p.years ? ` (${he(p.years)})` : ''}</p><div class="poem-full" lang="${he(p.lang)}">${he(plainPoem(p.body))}</div>${p.notes ? `<h2>${ro ? 'Note' : 'Notes'}</h2>${paras(p.notes)}` : ''}</article>` };
+    const bilingual = hasTranslation(p.id);
+    const textRo = p.lang === 'ro';
+    const alt = textRo ? 'en' : 'ro';
+    const category = '/poems?'+new URLSearchParams({cat:p.category,lang:p.lang});
+    const form = PN.forms.find(f=>f.name===p.form);
+    const authorPath = '/poet/'+encodeURIComponent(p.poet);
+    const about = [[category,topicLabel(p.category,textRo)]];
+    if (form) about.push(['/form/'+form.id,localized(form,'name',textRo)]);
+    const excerpt = snippet(plainPoem(p.body), 155);
+    const occurrence = ['ro','en'].includes(p.lang) && readingIndex(p.lang).repeatedTitles.get(p.id);
+    const label = p.title + (occurrence ? ' ('+occurrence+')' : '');
+    return { title: label+' – '+p.pen_name, desc: excerpt || p.title+' – '+p.pen_name, type: 'article', lang: p.lang,
+      noindex: !!p.sample, translated:bilingual, languageKey:'lang', work:p.title, author:p.pen_name, authorId:p.poet,
+      html: `<article class="card" lang="${he(p.lang)}"><h1>${he(p.title)}</h1><p>${textRo?'de':'by'} <a href="${authorPath}">${he(p.pen_name)}</a>${p.famous && p.years ? ' ('+he(p.years)+')' : ''}</p>
+        <div class="poem-full" lang="${he(p.lang)}">${he(plainPoem(p.body))}</div>
+        ${p.famous?require('./interpretations').render(p.slug,ro,he):''}
+        ${p.source_url ? '<p><a href="'+he(p.source_url)+'">'+(ro?'Sursa textului':'Text source')+'</a></p>' : ''}
+        ${bilingual ? '<p><a hreflang="'+alt+'" href="'+poemPath(p.slug,alt)+'">'+(textRo?'Read in English':'Citește în română')+'</a></p>' : ''}
+        ${p.notes ? '<h2>'+(ro?'Note':'Notes')+'</h2>'+paras(p.notes) : ''}${linkList(about)}</article>` };
   }
   if (name === 'poet' && a && a !== 'me') {
-    const u = q1('SELECT * FROM users WHERE slug=?', a);
+    const u = q1(`SELECT u.*, ${ORIGINAL_COUNT} FROM users u WHERE u.slug=?`,a);
     if (!u || u.banned) return null;
-    const poems = qa('SELECT slug, title FROM poems WHERE user_id=? ORDER BY created_at DESC LIMIT 100', u.id);
-    return { title: u.pen_name, desc: snippet(L(u, 'bio') || `${u.pen_name} – ${poems.length} poems on POETIO`), type: 'profile', image: photoUrl(u), noindex: isSample(u),
-      html: `<h1>${he(u.pen_name)}</h1>${u.years ? `<p>${he(u.years)}</p>` : ''}<p>${he(L(u, 'bio'))}</p>${linkList(poems.map(p => ['/poem/' + p.slug, p.title]))}` };
+    const n = pageNum(query), route = '/poet/'+encodeURIComponent(u.slug);
+    const source = u.famous ? poemSource(ui) : catalog(ui);
+    const poems = qa(`SELECT slug,title,lang FROM ${source} WHERE user_id=? ORDER BY pinned DESC, created_at DESC, id DESC LIMIT 31 OFFSET ?`,u.id,(n-1)*30);
+    const bio = L(u,'bio');
+    const pages = profilePages(u);
+    const pageTitle = u.pen_name + (bio && n===1 ? (ro?' – poezii și biografie':' – poems and biography') : (ro?' – poezii':' – poems')) + pageSuffix(n,ro);
+    const sampleTitles = poems.slice(0,3).map(p=>p.title).join(', ');
+    const summary = n===1 && bio ? bio : (ro?'Poezii de ':'Poems by ')+u.pen_name+pageSuffix(n,ro)+(sampleTitles ? '. '+sampleTitles : '');
+    return { path:pageURL(route,n), title:pageTitle, work:u.pen_name, desc:snippet(summary), type:'profile', image:photoUrl(u),
+      noindex:isSample(u) || !!u.hide_dir || n>pages[ui], translated:n<=Math.min(pages.en,pages.ro),
+      localeOnly:n>Math.min(pages.en,pages.ro),
+      html: '<h1>'+he(u.pen_name)+'</h1>'+(u.years?'<p>'+he(u.years)+'</p>':'')+(n===1?paras(bio):'')+
+        section((ro?'Poezii':'Poems')+pageSuffix(n,ro),poems.slice(0,30).map(p=>[poemPath(p.slug,p.lang),p.title]))+
+        pageNavigation(route,n,poems.length>30,ui) };
   }
   if (name === 'book' && a) {
-    const b = q1('SELECT b.*, u.pen_name, u.slug AS author, u.banned FROM books b JOIN users u ON u.id=b.user_id WHERE b.slug=?', a);
+    const b = q1(`SELECT b.*, u.pen_name, u.slug AS author, u.banned, ${SAMPLE_SQL('u')} AS sample FROM books b JOIN users u ON u.id=b.user_id WHERE b.slug=?`, a);
     if (!b || b.banned) return null;
-    const poems = qa('SELECT p.slug, p.title FROM book_poems bp JOIN poems p ON p.id=bp.poem_id WHERE bp.book_id=? ORDER BY bp.position', b.id);
-    return { title: `${L(b, 'title')} – ${b.pen_name}`, desc: snippet(L(b, 'description') || L(b, 'title')), type: 'book',
+    const poems = qa(`SELECT p.slug, p.title FROM book_poems bp JOIN ${catalog(ui)} p ON p.id=bp.poem_id JOIN users u ON u.id=p.user_id WHERE bp.book_id=? AND ${ELIGIBLE_SQL} ORDER BY bp.position`, b.id);
+    return { title: `${L(b, 'title')} – ${b.pen_name}`, desc: snippet(L(b, 'description') || L(b, 'title')), type: 'book', work: L(b,'title'), author: b.pen_name, authorId: b.author,
+      noindex:!!b.sample, translated: !!b.description_ro && b.description_ro !== b.description,
       html: `<h1>${he(L(b, 'title'))}</h1><p><a href="/poet/${he(b.author)}">${he(b.pen_name)}</a></p>${paras(L(b, 'description'))}${linkList(poems.map(p => ['/poem/' + p.slug, p.title]))}` };
   }
   if (name === 'contest' && a) {
@@ -1855,93 +2567,303 @@ function pageFor(parts, ro) {
     return { title: L(c, 'title'), desc: snippet(L(c, 'prompt')), html: `<h1>${he(L(c, 'title'))}</h1>${paras(L(c, 'prompt'))}` };
   }
   if (name === 'post' && a) {
-    const p = q1('SELECT * FROM posts WHERE slug=?', a);
+    const p = q1(POST_SQL + ' WHERE u.banned=0 AND p.slug=?', a);
     if (!p) return null;
-    return { title: L(p, 'title'), desc: snippet(L(p, 'body')), type: 'article', html: `<article class="card"><h1>${he(L(p, 'title'))}</h1>${paras(L(p, 'body'))}</article>` };
+    return { title: L(p, 'title'), desc: snippet(L(p, 'body')), type: 'article', author: p.author_name, authorId: p.author, translated: !!p.body_ro && p.body_ro !== p.body, html: `<article class="card"><h1>${he(L(p, 'title'))}</h1>${paras(L(p, 'body'))}</article>` };
   }
   if (name === 'thread' && a) {
-    const t = q1('SELECT t.*, u.banned FROM threads t JOIN users u ON u.id=t.user_id WHERE t.id=?', Number(a) || 0);
-    if (!t || t.banned) return null;
-    return { title: t.title, desc: snippet(t.body), html: `<h1>${he(t.title)}</h1>${paras(t.body)}` };
+    const t = q1(`SELECT t.*, u.banned, ${SAMPLE_SQL('u')} AS sample FROM threads t JOIN users u ON u.id=t.user_id WHERE t.id=?`, Number(a) || 0);
+    if (!t || t.banned || (t.expires && t.expires<today())) return null;
+    const title = L(t, 'title'), body = L(t, 'body');
+    const links = readingLinks(t).map(link => [link.href, L(link, 'label')]);
+    return { title, desc:snippet(body), noindex:!!t.sample, translated:!!t.title_ro, html: `<h1>${he(title)}</h1>${paras(body)}${linkList(links)}` };
   }
   if (name === 'form' && a) {
-    const f = [...FORMS].find(x => formSlug(x) === a);
-    return f ? { title: f, desc: GENERIC.forms[ro ? 3 : 2], html: `<h1>${he(f)}</h1><p><a href="/forms">${ro ? 'Tipuri de poezii' : 'Types of Poems'}</a></p>` } : null;
+    const f = PN.forms.find(x => x.id === a);
+    if (!f) return null;
+    const title = L(f,'name'), definition = L(f,'def');
+    const examples = listPoems(-1,{ui,form:f.name,sort:'liked',limit:12}).items;
+    return { title:title + (ro?' – definiție și exemple':' – definition and examples'), desc:snippet(definition),
+      html:'<h1>'+he(title)+'</h1><p>'+he(L(f,'lines'))+'</p><p>'+he(definition)+'</p><p>'+he(L(f,'example'))+
+        '</p><p><a href="/forms">'+(ro?'Tipuri de poezii':'Types of poems')+'</a></p>'+
+        linkList(examples.map(p=>[poemPath(p.id,p.lang),p.title+' – '+p.poet_name])) };
   }
   if (name === 'top') {   // /top/new (also /top) and /top/all-time
     const all = a === 'all-time';
     if (a && !all && a !== 'new') return null;
-    const title = all ? (ro ? 'Top 100 poezii din toate timpurile' : 'Top 100 Poems All-time') : (ro ? 'Cele mai bune 100 de poezii noi' : '100 Best New Poems');
-    const desc = all ? (ro ? 'Cele mai apreciate, comentate și citite 100 de poezii publicate vreodată de membrii POETIO.' : 'The 100 most liked, commented and read poems ever posted by POETIO members.')
-      : (ro ? `Cele mai apreciate, comentate și citite 100 de poezii publicate pe POETIO în ultimele ${TOP_NEW_DAYS / 7} săptămâni.` : `The 100 most liked, commented and read poems posted on POETIO in the past ${TOP_NEW_DAYS / 7} weeks.`);
-    const list = topPoems(all ? 'all' : 'new', true);
-    return { title, desc, html: `<h1>${he(title)}</h1><p>${he(desc)}</p>${linkList(list.map(p => ['/poem/' + p.id, `${p.title} – ${p.poet_name}`]))}` };
+    const list = topPoems(all ? 'all' : 'new', ui);
+    const label = all ? (ro ? 'Topul poeziilor membrilor' : 'Top Member Poems') : (ro ? 'Topul poeziilor noi' : 'Top New Poems');
+    const title = `${label} (${list.length})`;
+    const desc = all ? (ro ? 'Poeziile membrilor, în ordinea aprecierilor, comentariilor și lecturilor.' : 'Member poems ranked by likes, comments and reads.')
+      : (ro ? `Poeziile membrilor din ultimele ${TOP_NEW_DAYS} zile, în ordinea aprecierilor, comentariilor și lecturilor.` : `Member poems published in the last ${TOP_NEW_DAYS} days, ranked by likes, comments and reads.`);
+    return { path:all?'/top/all-time':'/top/new',title, desc, html: `<h1>${he(title)}</h1><p>${he(desc)}</p>${linkList(list.map(p => [poemPath(p.id,ui), `${p.title} – ${p.poet_name}`]))}` };
   }
   const g = GENERIC[name];
   const base = { title: g ? g[ro ? 1 : 0] : 'POETIO', desc: g ? g[ro ? 3 : 2] : GENERIC[''][ro ? 3 : 2], noindex: PRIVATE_PAGES.has(name) };
-  if (name === '' || name === 'poems') {   // a crawlable list of recent poems
-    const recent = qa(`SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND NOT ${SAMPLE_SQL('u')} ORDER BY p.created_at DESC LIMIT 40`);
-    base.html = `<h1>${he(name ? base.title : 'POETIO')}</h1><p>${he(base.desc)}</p>${linkList(recent.map(p => ['/poem/' + p.slug, `${p.title} – ${p.pen_name}`]))}`;
+  if (name === 'poets') return poetDirectory(query,ui,base);
+  if (name === 'library') return libraryPage(query,ro,base);
+  const intro = '<h1>'+he(base.title)+'</h1><p>'+he(base.desc)+'</p>';
+  if (name === 'poems') {
+    const selection = poemCollection(query,ui);
+    if (selection) return selection;
+    const {collections} = readingIndex(ui);
+    const categoryLinks = collections.categories.map(c=>['/poems?'+new URLSearchParams({cat:c,lang:ui}),topicLabel(c,ro)]);
+    const formLinks = PN.forms.filter(f=>collections.forms.includes(f.name)).map(f=>['/poems?'+new URLSearchParams({form:f.name,lang:ui}),L(f,'name')]);
+    const poems = listPoems(-1,{ui,limit:24},{eligible:true}).items;
+    base.html = intro + section(ro?'Poezii după temă':'Poems by topic',categoryLinks)+
+      section(ro?'Poezii după formă':'Poems by form',formLinks)+
+      section(ro?'Poezii recente':'Recent poems',poems.map(p=>[poemPath(p.id,p.lang),p.title+' – '+p.poet_name]));
+  } else if (name === '') {
+    const daily = dailyPoem(-1, ui);
+    const recent = homePoems(ui,daily?.poet).map(p=>[poemPath(p.id,p.lang),p.title+' – '+p.poet_name]);
+    const posts = qa('SELECT slug,title,title_ro FROM posts WHERE user_id IN (SELECT id FROM users WHERE banned=0) ORDER BY created_at DESC LIMIT 4');
+    base.html = '<div class="grid home"><div class="home-main">'+PN.homeLead(daily,ro,he)+
+      section(ro?'Descoperă poeți':'Discover more poets',recent)+section(ro?'Din blog':'From the blog',posts.map(p=>['/post/'+p.slug,L(p,'title')]))+'</div></div>';
+  } else if (name === 'community') {
+    base.html=intro+linkList(['wall','quotes','stories','articles','memorial'].map(id=>['/forum/'+id,L(FORUM.find(f=>f.id===id),'name')]))+linkList(explore.links(ro));
+  } else if (name === 'blog') {
+    const posts=blogPosts(query);
+    if(query.has('author'))base.noindex=true;
+    base.html = intro + posts.map(p=>'<article><h2><a href="/post/'+encodeURIComponent(p.slug)+'">'+he(L(p,'title'))+'</a></h2><p>'+he(snippet(L(p,'body'),240))+'</p></article>').join('');
+  } else if (name === 'contests' || name === 'challenges') {
+    const contests = name==='contests';
+    const rows = contests ? qa('SELECT * FROM contests ORDER BY deadline DESC') : qa('SELECT * FROM challenges ORDER BY starts DESC');
+    base.html = intro + rows.map(row=>'<article><h2><a href="'+(contests?'/contest/'+encodeURIComponent(row.slug):'/challenge/'+row.id)+'">'+
+      he(L(row,'title'))+'</a></h2><p>'+he(snippet(L(row,contests?'description':'prompt'),225))+'</p></article>').join('');
+  } else if (name === 'quotes') {
+    if (query.has('topic')) return {...base,noindex:true};
+    base.html = intro + PN.quotes.map((q,i)=>'<figure><blockquote><a href="/quote/'+(i+1)+'">'+he(L(q,'text'))+'</a></blockquote><figcaption>'+he(q.by)+' · '+he(q.src)+'</figcaption></figure>').join('');
+  } else if (name === 'links') {
+    base.html = intro + linkList(Object.entries(GENERIC).filter(([k])=>k && k!=='links').map(([k,v])=>['/'+k,v[ro?1:0]])) +
+      linkList([['/sponsors',ro?'Publicitate':'Advertising'],['/rewards',ro?'Jocul zilei':'Daily quiz'],['/collections',ro?'Clasamente de poeți':'Poet rankings']]) +
+      section(ro?'Descoperă poeți':'Explore poets',explore.links(ro)) +
+      section(ro?'Portal de poezie':'Poetry portal',portal.links(ro)) +
+      section(ro?'Resurse și colecții':'Resources and collections',[['/resources',ro?'Toate resursele':'All resources'],...resources.links(ro)]) +
+      section(ro?'Resurse pentru poeți':'Poetry resources',Object.entries(RESOURCES).map(([k,v])=>['/'+k,v[ro?1:0]])) +
+      section(ro?'Forme poetice':'Poetic forms',PN.forms.map(f=>['/form/'+f.id,L(f,'name')]));
+  } else if (name === 'potd') {
+    const p = dailyPoem(-1, ui);
+    if (p) {
+      base.desc = snippet(`${p.title} – ${p.poet_name}. ${plainPoem(p.body)}`);
+      base.html = `<h1>${he(base.title)}</h1><article class="potd"><h2><a href="/poem/${he(p.id)}">${he(p.title)}</a></h2><a href="/poet/${he(p.poet)}">${he(p.poet_name)}</a><div class="poem-full" lang="${he(p.lang)}">${he(plainPoem(p.body))}</div></article>`;
+    } else base.html = `<h1>${he(base.title)}</h1>`;
   } else if (name === 'featured') {
-    const rec = qa(`SELECT p.slug, p.title, u.pen_name FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND p.featured=1
-      ORDER BY p.featured_at IS NULL, p.featured_at DESC, p.created_at DESC LIMIT 60`);
-    base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList(rec.map(p => ['/poem/' + p.slug, `${p.title} – ${p.pen_name}`]))}`;
+    const n = pageNum(query);
+    const rec = listPoems(-1, {ui,sort:'recommended',limit:10,offset:(n-1)*10});
+    if (n>1 && !rec.items.length) return {...base,noindex:true};
+    base.path=pageURL('/featured',n);
+    base.title+=pageSuffix(n,ro);
+    if (n>1) base.translated=false;
+    if (rec.automatic) base.desc = ro ? 'Selecție automată săptămânală, cu câte o poezie de la fiecare autor ales.' : 'An automatic weekly selection with one poem per selected poet.';
+    base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList(rec.items.map(p => [poemPath(p.id,p.lang), `${p.title} – ${p.poet_name}`]))}`+pageNavigation('/featured',n,rec.total>n*10,ui);
+  } else if (name === 'tools' || name === 'forum') {
+    const items = name === 'forum' ? FORUM.map(f => ['/forum/'+f.id, L(f,'name')])
+      : Object.entries(RESOURCES).map(([route,labels])=>['/'+route, labels[ro ? 1 : 0]]);
+    base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList(items)}`;
   } else if (name === 'forms') {
-    base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList([...FORMS].map(f => ['/form/' + formSlug(f), f]))}`;
+    base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>${linkList(PN.forms.map(f => ['/form/' + f.id, L(f,'name')]))}`;
   } else base.html = `<h1>${he(base.title)}</h1><p>${he(base.desc)}</p>`;
   return base;
 }
 
-function sendPage(req, res, url) {
-  const ro = /^ro\b/i.test(String(req.headers['accept-language'] || ''));
-  let parts; try { parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); } catch { parts = ['\u0000']; }
-  let page = null;
-  try { page = pageFor(parts, ro); } catch (e) { console.error('page', url.pathname, e); }
-  const status = page ? 200 : 404;
-  page = page || { title: ro ? 'Pagina nu a fost găsită' : 'Page not found', desc: '', noindex: true, html: `<h1>${ro ? 'Pagina nu a fost găsită' : 'Page not found'}</h1><p><a href="/">POETIO</a></p>` };
-  const fullTitle = parts.length ? `${page.title} – POETIO` : page.title;
-  const canonical = SITE_URL + (parts.length ? '/' + parts.map(encodeURIComponent).join('/') : '/');
-  const head = [
-    `<title>${he(fullTitle)}</title>`,
-    `<meta name="description" content="${he(page.desc)}">`,
-    page.noindex || status !== 200 ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${he(canonical)}">`,
-    `<meta property="og:site_name" content="POETIO">`, `<meta property="og:type" content="${he(page.type || 'website')}">`,
-    `<meta property="og:title" content="${he(page.title)}">`, `<meta property="og:description" content="${he(page.desc)}">`,
-    `<meta property="og:url" content="${he(canonical)}">`, `<meta property="og:locale" content="${ro ? 'ro_RO' : 'en_US'}">`,
-    `<meta name="twitter:card" content="summary">`,
-    page.image ? `<meta property="og:image" content="${he(SITE_URL + page.image)}">` : '',
-  ].filter(Boolean).join('\n');
-  const html = getShell()
-    .replace(/<html lang="[^"]*">/, `<html lang="${ro ? 'ro' : 'en'}">`)
-    .replace(/<title>[\s\S]*?<\/title>\s*<meta name="description"[^>]*>/, head)
-    .replace(/(<main [^>]*id="app"[^>]*>)/, `$1<div class="ssr">${page.html || ''}</div>`);
-  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Vary': 'Accept-Language' });
-  res.end(html);
+// The same metadata is used for direct visits and navigation within the app.
+// Only generated paths enter canonicals, never raw request/search parameters.
+const parents = {explore:'poets',poem:'poems',poet:'poets',form:'forms',book:'library',post:'blog',thread:'forum',
+  contest:'contests',challenge:'challenges',game:'tools',tools:'tools',dictionary:'dictionary',top:'poems'};
+const lists = new Set(['poems','poets','library','forms','tools','blog','forum','contests','challenges','featured','quotes','top']);
+const ogLocales = {ro:'ro_RO',en:'en_US',de:'de_DE',es:'es_ES',it:'it_IT',fr:'fr_FR'};
+function pageInfo(pathname, explicit, ro, query) {
+  let parts;
+  try { parts = pathname.split('/').filter(Boolean).map(decodeURIComponent); } catch { parts = ['\u0000']; }
+  const name = parts[0] || '';
+  const locale = ro ? 'ro' : 'en';
+  const missing = ro ? 'Pagina nu a fost găsită' : 'Page not found';
+  const result = pageFor(parts, ro, query);
+  const page = result || { title: missing, desc: '', noindex: true, html: '<h1>'+missing+'</h1><p><a href="/">POETIO</a></p>' };
+  const fullTitle = name && !/\bpoetio\b/i.test(page.title) ? page.title+' – POETIO' : page.title;
+  const meta = { description: snippet(page.desc || page.title, 165) };
+  const links = [], properties = {};
+  if (page.noindex) {
+    meta.robots = 'noindex';
+    return { status: result ? 200 : 404, html:page.html || '<h1>'+he(page.title)+'</h1>', head:{title:fullTitle,meta,links,properties} };
+  }
+  const base = SITE_URL + (page.path || '/'+parts.map(encodeURIComponent).join('/'));
+  const translated = page.translated !== false;
+  const lang = page.lang && page.lang !== 'other' ? page.lang : locale;
+  const isText = page.languageKey==='lang' && (translated || name==='poems');
+  const alternate = l => languageURL(base,l,isText?'lang':'ui');
+  const canonical = isText ? alternate(lang) : (page.localeOnly || (translated && explicit)) ? alternate(locale) : base;
+  links.push({rel:'canonical',href:canonical});
+  if (translated) {
+    for (const l of ['ro','en']) links.push({rel:'alternate',hreflang:l,href:alternate(l)});
+    links.push({rel:'alternate',hreflang:'x-default',href:isText ? alternate('en') : base});
+  }
+  const image = SITE_URL + (page.image || '/images/poetio-share.jpg');
+  const alt = page.image ? page.work || page.title : (lang==='ro'?'Poetio – un caiet deschis lângă fereastră':'Poetio – an open notebook by the window');
+  Object.assign(properties, {
+    'og:site_name':'POETIO', 'og:type':page.type || 'website', 'og:title':page.title,
+    'og:description':meta.description, 'og:url':canonical, 'og:locale':ogLocales[lang] || ogLocales[locale],
+    'og:image':image, 'og:image:alt':alt
+  });
+  if (translated) properties['og:locale:alternate'] = lang==='ro' ? 'en_US' : 'ro_RO';
+  if (!page.image) Object.assign(properties, {'og:image:width':'1200', 'og:image:height':'630', 'og:image:type':'image/jpeg'});
+  Object.assign(meta, {
+    'twitter:card':page.image ? 'summary' : 'summary_large_image', 'twitter:title':page.title,
+    'twitter:description':meta.description, 'twitter:image':image, 'twitter:image:alt':alt
+  });
+  const kind = {resources:'CollectionPage',explore:'CollectionPage',poem:'CreativeWork', book:'Book', poet:'ProfilePage', post:'Article',about:'AboutPage',contact:'ContactPage'}[name] ||
+    (lists.has(name) && !parts[1] ? 'CollectionPage' : name ? 'WebPage' : 'WebSite');
+  const data = {
+    '@context':'https://schema.org', '@type':kind, name:name ? page.work || page.title : 'POETIO',
+    url:canonical, description:meta.description, image, inLanguage:lang,
+    publisher:{'@type':'Organization', name:'POETIO', url:SITE_URL+'/'}
+  };
+  if (page.author) data.author = {'@type':'Person', name:page.author, url:SITE_URL+'/poet/'+encodeURIComponent(page.authorId)};
+  if (name==='poem') data.genre = lang==='ro'?'Poezie':'Poetry';
+  if (name==='post') data.headline = page.title;
+  if (name==='poet') data.mainEntity = {'@type':'Person',name:page.work,url:canonical};
+  if (page.term) data.mainEntity = {'@type':'DefinedTerm',name:page.term,description:page.desc,
+    inDefinedTermSet:{'@type':'DefinedTermSet',name:RESOURCES.dictionary[ro?1:0],url:languageURL(SITE_URL+'/dictionary',locale)}};
+  let breadcrumbs;
+  if (name) {
+    const parent = parts[1] ? parents[name] : page.path?.includes('?') ? name : null;
+    const steps = [['POETIO',SITE_URL+'/']];
+    if (parent) {
+      const labels = GENERIC[parent] || RESOURCES[parent];
+      steps.push([labels[lang==='ro'?1:0],languageURL(SITE_URL+'/'+parent,lang==='ro'?'ro':'en')]);
+    }
+    steps.push([page.term || page.work || page.title,canonical]);
+    breadcrumbs = {'@context':'https://schema.org','@type':'BreadcrumbList',
+      itemListElement:steps.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))};
+  }
+  return {status:200,html:page.html,head:{title:fullTitle,meta,links,properties,data,breadcrumbs}};
 }
 
-function serveAvatar(req, res, name) {
+const jsonScript = value => value ? '<script type="application/ld+json">'+JSON.stringify(value).replace(/</g,'\\u003c')+'</script>' : '';
+function headHtml({title,meta,links,properties,data,breadcrumbs}) {
+  return [
+    '<title>'+he(title)+'</title>',
+    ...Object.entries(meta).map(([name,value])=>`<meta name="${name}" content="${he(value)}">`),
+    ...links.map(l=>`<link rel="${l.rel}"${l.hreflang ? ' hreflang="'+l.hreflang+'"' : ''} href="${he(l.href)}">`),
+    ...Object.entries(properties).map(([name,value])=>`<meta property="${name}" content="${he(value)}">`),
+    jsonScript(data),jsonScript(breadcrumbs)
+  ].filter(Boolean).join('\n');
+}
+
+route('GET', '/api/page-meta', ({ query }) => {
+  const pathname = query.get('path') || '/';
+  if (!pathname.startsWith('/') || pathname.length > 512 || /[?#]/.test(pathname)) throw bad('Invalid address.');
+  return pageInfo(pathname, query.get('explicit') === '1', query.get('locale') === 'ro', query).head;
+});
+
+function sendPage(req, res, url) {
+  const ui = url.searchParams.get('ui');
+  const explicit = ui === 'ro' || ui === 'en';
+  const ro = explicit ? ui === 'ro' : /^ro\b/i.test(String(req.headers['accept-language'] || ''));
+  const info = pageInfo(url.pathname, explicit, ro, url.searchParams);
+  const preloads = url.pathname === '/' ? ['home','sidebar'].map(name =>
+    `\n<link rel="preload" href="/api/${name}?ui=${ro ? 'ro' : 'en'}" as="fetch" crossorigin>`).join('') : '';
+  const html = getShell()
+    .replace(/<html lang="[^"]*">/, `<html lang="${ro ? 'ro' : 'en'}">`)
+    .replace(/<title>[\s\S]*?<\/title>\s*<meta name="description"[^>]*>/, () => headHtml(info.head)+preloads)
+    .replace(/<main [^>]*id="app"[^>]*>/, tag => tag + (info.html || ''));
+  res.writeHead(info.status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Vary': 'Accept-Language' });
+  res.end(html);
+  if (req.method==='GET' && info.status===200 && !/prefetch/i.test(req.headers['sec-purpose'] || req.headers.purpose || ''))
+    access.record(req,undefined,url.pathname,textLanguage(url.searchParams,ro?'ro':'en'));
+}
+
+function serveAvatar(req, res, name, small) {
   const u = AVATAR_RE.test(name) && q1('SELECT 1 FROM users WHERE photo=? AND banned=0', name);
-  let data = null;
-  if (u) { try { data = fs.readFileSync(path.join(AVATAR_DIR, name)); } catch { /* missing file */ } }
+  let data = null, preview = false;
+  if (u) {
+    if (small) {
+      try { data = fs.readFileSync(thumbPath(name)); preview = true; } catch { /* still generating */ }
+    }
+    if (!data) { try { data = fs.readFileSync(path.join(AVATAR_DIR, name)); } catch { /* missing original */ } }
+  }
   if (!data) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end('Not found'); }
-  const type = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[name.split('.').pop()];
+  const type = preview ? 'image/webp' : { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[name.split('.').pop()];
   // the name changes with every upload, so the picture can be cached for good
-  res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Cache-Control': 'public, max-age=31536000, immutable' });
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Cache-Control': small && !preview ? 'no-cache' : 'public, max-age=31536000, immutable' });
   res.end(req.method === 'HEAD' ? undefined : data);
 }
 
 function sendSitemap(res) {
-  const rows = [['/', null], ...['poems', 'poets', 'contests', 'challenges', 'library', 'forum', 'blog', 'community', 'tools', 'forms', 'quotes', 'about', 'premium', 'privacy', 'terms', 'contact', 'links', 'featured', 'potd', 'top/new', 'top/all-time'].map(p => ['/' + p, null])];
-  for (const p of qa(`SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS d FROM poems p JOIN users u ON u.id=p.user_id WHERE u.banned=0 AND NOT ${SAMPLE_SQL('u')} ORDER BY p.id`)) rows.push(['/poem/' + p.slug, p.d]);
-  for (const u of qa(`SELECT slug FROM users u WHERE banned=0 AND NOT ${SAMPLE_SQL('u')} AND (famous=1 OR EXISTS(SELECT 1 FROM poems WHERE user_id=u.id))`)) rows.push(['/poet/' + u.slug, null]);
-  for (const b of qa('SELECT b.slug, COALESCE(b.updated_at, b.created_at) AS d FROM books b JOIN users u ON u.id=b.user_id WHERE u.banned=0')) rows.push(['/book/' + b.slug, b.d]);
-  for (const f of FORMS) rows.push(['/form/' + formSlug(f), null]);
-  for (const c of qa('SELECT slug FROM contests')) rows.push(['/contest/' + c.slug, null]);
-  for (const p of qa('SELECT slug, COALESCE(updated_at, created_at) AS d FROM posts')) rows.push(['/post/' + p.slug, p.d]);
-  for (const t of qa(`SELECT id, last_at AS d FROM threads WHERE ${NOT_BANNED('user_id')}`)) rows.push(['/thread/' + t.id, t.d]);
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    rows.map(([loc, d]) => `<url><loc>${he(SITE_URL + loc)}</loc>${d ? `<lastmod>${he(String(d).slice(0, 10))}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n';
-  res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+  // The XML contains only canonical, public destinations. Each localized page
+  // advertises its reciprocal language links directly in its HTML head.
+  const rows = new Map();
+  const add = (path, date) => rows.set(path, date ? String(date).slice(0,10) : '');
+  function bilingual(path, date) {
+    add(path,date);
+    for (const lang of ['ro','en']) add(languageURL(path,lang),date);
+  }
+  for (const name of Object.keys(GENERIC)) bilingual('/'+name);
+  for(const key of extra.topics)if(key!=='quote')bilingual('/'+key);
+  PN.quotes.forEach((x,i)=>bilingual('/quote/'+(i+1)));
+  for(const [url] of portal.links(false,true)) bilingual(url);
+  bilingual('/resources');
+  for (const [url] of resources.links(false)) bilingual(url);
+  for (const key of explore.sections()) bilingual('/explore/'+key);
+  for (const path of ['/top/new','/top/all-time','/poets?type=famous','/poets?type=member']) bilingual(path);
+  for (const lang of ['ro','en']) {
+    const {collections} = readingIndex(lang);
+    for (const filters of [{sort:'new'},{type:'famous'},{type:'member'}]) {
+      if (listPoems(-1,{...filters,lang,limit:1},{eligible:true}).items.length)
+        add('/poems?'+new URLSearchParams({...filters,lang}));
+    }
+    for (const cat of collections.categories) add('/poems?'+new URLSearchParams({cat,lang}));
+    for (const form of collections.forms) {
+      if (PN.forms.some(f=>f.name===form)) add('/poems?'+new URLSearchParams({form,lang}));
+    }
+  }
+  // created_at on historical works can be centuries old. Omit lastmod unless
+  // there is an actual change timestamp, never use a work's year of composition.
+  for (const p of qa(`SELECT p.slug, p.updated_at, EXISTS(
+      SELECT 1 FROM poem_translations t WHERE t.poem_id=p.id AND t.current=1) AS bilingual
+      FROM poems p JOIN users u ON u.id=p.user_id WHERE ${ELIGIBLE_SQL} ORDER BY p.id`)) {
+    if (p.bilingual) {
+      for (const lang of ['ro','en']) add(poemPath(p.slug,lang));
+    } else add(poemPath(p.slug),p.updated_at);
+  }
+  for (const u of qa(`SELECT u.id,u.slug,u.famous,u.bio,u.bio_ro,${ORIGINAL_COUNT} FROM users u WHERE ${ELIGIBLE_SQL} AND u.hide_dir=0 AND
+      (u.famous=1 OR EXISTS(SELECT 1 FROM poems p WHERE p.user_id=u.id))`)) {
+    const pages = profilePages(u);
+    for (let n=1;n<=Math.max(pages.en,pages.ro);n++) {
+      const path = pageURL('/poet/'+encodeURIComponent(u.slug),n);
+      if (n<=Math.min(pages.en,pages.ro)) bilingual(path);
+      else add(languageURL(path,n<=pages.ro?'ro':'en'));
+    }
+  }
+  const kinds = new Set();
+  for (const b of qa(`SELECT b.slug,b.kind,b.updated_at,b.description,b.description_ro FROM books b JOIN users u ON u.id=b.user_id WHERE ${ELIGIBLE_SQL}`)) {
+    const include = b.description_ro && b.description_ro!==b.description ? bilingual : add;
+    include('/book/'+encodeURIComponent(b.slug),b.updated_at);
+    kinds.add(b.kind);
+  }
+  for (const kind of kinds) bilingual('/library?kind='+kind);
+  for (const f of PN.forms) bilingual('/form/'+f.id);
+  for (const term of PN.dictionary) bilingual('/dictionary/'+term.id);
+  for (const resource of Object.keys(RESOURCES)) bilingual('/'+resource);
+  for (const category of FORUM) {
+    const route='/forum/'+category.id;
+    bilingual(route);
+    const pages=qa(`SELECT DISTINCT CAST((position-1)/30 AS INTEGER)+1 AS n FROM (
+      SELECT row_number() OVER (ORDER BY t.pinned DESC,t.last_at DESC,t.id DESC) AS position,
+        ${SAMPLE_SQL('u')} AS sample FROM threads t JOIN users u ON u.id=t.user_id
+      WHERE t.category=? AND ${UNEXPIRED} AND u.banned=0
+    ) WHERE position>30 AND NOT sample ORDER BY n`,category.id);
+    for(const {n} of pages) bilingual(pageURL(route,n));
+  }
+  for (const c of qa('SELECT id FROM challenges')) bilingual('/challenge/'+c.id);
+  for (const c of qa('SELECT slug FROM contests')) bilingual('/contest/'+encodeURIComponent(c.slug));
+  for (const p of qa('SELECT slug,updated_at,body_ro<>body AS translated FROM posts WHERE user_id IN (SELECT id FROM users WHERE banned=0)'))
+    (p.translated ? bilingual : add)('/post/'+encodeURIComponent(p.slug),p.updated_at);
+  for (const t of qa(`SELECT t.id,t.title_ro FROM threads t JOIN users u ON u.id=t.user_id WHERE ${UNEXPIRED} AND ${ELIGIBLE_SQL}`))
+    (t.title_ro ? bilingual : add)('/thread/'+t.id);
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    Array.from(rows, ([loc,d]) => '<url><loc>'+he(SITE_URL+loc)+'</loc>'+(d?'<lastmod>'+he(d)+'</lastmod>':'')+'</url>').join('\n') + '\n</urlset>\n';
+  res.writeHead(200, { 'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600' });
   res.end(xml);
 }
 
@@ -1967,15 +2889,43 @@ function readBody(req, max = MAX_BODY) {
   });
 }
 
+const members = require('./members')({
+  db,q1,qa,run,tx,addCol,route,needUser,isStaff,text,bool,limit,bad,HttpError,
+  notify,listPoems,photoUrl,searchKey,cookies,sha256
+});
+require('./recordings')({db,q1,run,route,limit,HttpError,needUser,isStaff});
+const portalData=require(path.join(WEB_ROOT,'js','portal-data.js'));
+const editions=require('./editions')({db,q1,qa,run,siteDay,catalog,potdFor,LISTED_POET,route,limit,needUser,HttpError,SITE_URL});
+const participation=require('./participation')({portalData,db,qa,q1,run,tx,route,needUser,needStaff,needAdmin,isStaff,notify,limit,HttpError,bad,text,isoDate,today,contestInput,uniqueSlug,notifyWinners,addCol,metaGet,metaSet,plainPoem,PN,catalog});
+const resources = require('./resources')({
+  qa,he,route,bad,limit,HttpError,DATA_DIR,
+  registry:require(path.join(WEB_ROOT,'js','resources.js')).resources
+});
+const explore = require('./explore')({qa,PN,he,localized,searchKey,today,poemSource});
+route('GET','/api/explore/:section',({params,ui})=>{
+  const result=explore.render(params.section,ui==='ro');
+  if (!result) throw new HttpError(404,'Not found.');
+  return result;
+});
+
+const portal=require('./portal')({qa,q1,editions,he,PN,today,localized,siteDay,plainPoem,catalog,poemSource,isStaff,
+  members,participation,route,HttpError,explore,topicLabel,searchKey,LISTED_POET,SITE_URL,
+  data:portalData});
+const extra=require('./community-extra')({db,q1,qa,run,route,needUser,needStaff,isStaff,limit,HttpError,text,isoDate,today,siteDay,he,PN,explore,LIKES_EXPR})
+require('./quiz')({db,q1,qa,run,route,needUser,today,HttpError,limit})
+const access = require('./access')({
+  DATA_DIR, route, needAdmin, currentUser, SPA_PAGES, PRIVATE_PAGES, q1, poemSource, limit, searchKey, HttpError
+});
 const server = http.createServer(async (req, res) => {
   const started = Date.now();
   try {
     const url = new URL(req.url, 'http://localhost');
     if ((req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
       if (url.pathname === '/sitemap.xml') return sendSitemap(res);
-      if (url.pathname.startsWith('/media/avatars/')) return serveAvatar(req, res, url.pathname.slice(15));
+      if (url.pathname.startsWith('/media/avatars/')) return serveAvatar(req, res, url.pathname.slice(15), url.searchParams.get('size') === '96');
       return sendPage(req, res, url);
     }
+    res.setHeader('X-Robots-Tag','noindex');
     const r = routes.find(r => r.method === req.method && r.re.test(url.pathname));
     if (!r) {
       const exists = routes.some(r => r.re.test(url.pathname));
@@ -1986,12 +2936,18 @@ const server = http.createServer(async (req, res) => {
     const params = { ...(url.pathname.match(r.re).groups || {}) };
     try { for (const k in params) params[k] = decodeURIComponent(params[k]); } catch { throw bad('Invalid address.'); }
     const user = currentUser(req);
+    if(url.pathname.startsWith('/api/me/recordings/') && !user)throw new HttpError(401,'Please sign in first.');
     const ctx = {
       req, res, user, uid: user ? user.id : -1, params, query: url.searchParams,
+      ui: url.searchParams.get('ui'),
       body: req.method === 'GET' ? {} : await readBody(req, r.maxBody),
       ip: req.headers['x-real-ip'] || req.socket.remoteAddress,
     };
-    send(res, 200, await r.fn(ctx));
+    // A login in another tab can replace the cookie while a private view is open.
+    if (req.headers['x-pn-member'] && req.headers['x-pn-member']!==user?.slug)
+      throw new HttpError(401,'Please sign in first.');
+    const result=await r.fn(ctx);
+    if(!res.writableEnded) send(res,200,result);
   } catch (e) {
     if (e instanceof HttpError) send(res, e.status, { error: e.message, key: e.key, params: e.params });
     else { console.error(new Date().toISOString(), req.method, req.url, e); send(res, 500, { error: 'Server error, please try again.', key: 'Server error, please try again.' }); }
@@ -1999,5 +2955,5 @@ const server = http.createServer(async (req, res) => {
   if (Date.now() - started > 1000) console.warn('slow', req.method, req.url, Date.now() - started + 'ms');
 });
 server.listen(PORT, HOST, () => console.log(`POETIO API on http://${HOST}:${PORT}`));
-const stop = () => server.close(() => { db.close(); process.exit(0); });
+const stop = () => server.close(() => { access.close(); db.close(); process.exit(0); });
 process.on('SIGTERM', stop); process.on('SIGINT', stop);

@@ -1,0 +1,816 @@
+{
+  "poets": [
+    {
+      "id": "william-ernest-henley",
+      "name": "William Ernest Henley",
+      "years": "1849 – 1903",
+      "country": "England",
+      "bio": "English poet and editor. His poem “Invictus” gives a voice to the resolve to face suffering on one’s own terms.",
+      "bio_ro": "Poet și editor englez. În „Invictus”, un om pus la încercare de suferință își afirmă hotărârea de a rămâne stăpân pe propriul destin."
+    },
+    {
+      "id": "emily-bronte",
+      "name": "Emily Brontë",
+      "years": "1818 – 1848",
+      "country": "England",
+      "bio": "English poet and author of Wuthering Heights. She published poems under the name Ellis Bell in a volume she shared with her sisters Charlotte and Anne.",
+      "bio_ro": "Poetă engleză și autoarea romanului „La răscruce de vânturi”. A semnat cu pseudonimul Ellis Bell în volumul de poezii publicat împreună cu surorile ei, Charlotte și Anne."
+    },
+    {
+      "id": "emma-lazarus",
+      "name": "Emma Lazarus",
+      "years": "1849 – 1887",
+      "country": "United States",
+      "bio": "New York poet and translator. Her sonnet “The New Colossus” is inscribed on a plaque inside the pedestal of the Statue of Liberty.",
+      "bio_ro": "Poetă și traducătoare din New York. Sonetul ei „The New Colossus” este gravat pe o placă din interiorul soclului Statuii Libertății."
+    },
+    {
+      "id": "samuel-taylor-coleridge",
+      "name": "Samuel Taylor Coleridge",
+      "years": "1772 – 1834",
+      "country": "England",
+      "bio": "English Romantic poet and critic. He and William Wordsworth published Lyrical Ballads together in 1798. His poems include “Kubla Khan” and “The Rime of the Ancient Mariner”.",
+      "bio_ro": "Poet romantic și critic englez. A publicat în 1798, împreună cu William Wordsworth, volumul „Lyrical Ballads”. A scris „Kubla Khan” și „Balada bătrânului marinar”."
+    },
+    {
+      "id": "claude-mckay",
+      "name": "Claude McKay",
+      "years": "1889 – 1948",
+      "country": "Jamaica",
+      "bio": "Jamaican-born poet and novelist of the Harlem Renaissance. His collection Harlem Shadows includes sonnets of protest and poems about life far from home.",
+      "bio_ro": "Poet și romancier născut în Jamaica, reprezentant al Renașterii din Harlem. În volumul „Harlem Shadows”, sonetele de protest se întâlnesc cu poezii despre dorul de casă."
+    },
+    {
+      "id": "ella-wheeler-wilcox",
+      "name": "Ella Wheeler Wilcox",
+      "years": "1850 – 1919",
+      "country": "United States",
+      "bio": "American poet and novelist from Wisconsin. In “Solitude”, from Poems of Passion, she asks how much of another person’s joy or sorrow we can share.",
+      "bio_ro": "Poetă și romancieră americană din Wisconsin. În „Solitude”, din volumul „Poems of Passion”, se întreabă cât din bucuria sau tristețea altuia putem împărtăși."
+    },
+    {
+      "id": "paul-laurence-dunbar",
+      "name": "Paul Laurence Dunbar",
+      "years": "1872 – 1906",
+      "country": "United States",
+      "bio": "Poet, novelist and short story writer from Dayton, Ohio. In “We Wear the Mask” and “Sympathy” he explores the pain of concealing one’s feelings and the longing for freedom.",
+      "bio_ro": "Poet, romancier și autor de proză scurtă din Dayton, Ohio. În „We Wear the Mask” și „Sympathy” scrie despre durerea ascunsă în spatele unui zâmbet și despre dorința de libertate."
+    },
+    {
+      "id": "rabindranath-tagore",
+      "name": "Rabindranath Tagore",
+      "years": "1861 – 1941",
+      "country": "India",
+      "bio": "Bengali poet, composer and playwright. He translated a selection of his own poems into English for Gitanjali and received the Nobel Prize in Literature in 1913.",
+      "bio_ro": "Poet, compozitor și dramaturg bengalez. Și-a tradus în engleză o selecție de poeme pentru volumul „Gitanjali”. A primit Premiul Nobel pentru Literatură în 1913."
+    },
+    {
+      "id": "matthew-arnold",
+      "name": "Matthew Arnold",
+      "years": "1822 – 1888",
+      "country": "England",
+      "bio": "English poet and critic of the Victorian era. In “Dover Beach”, the sound of pebbles drawn back by the tide leads the speaker to reflect on faith and doubt.",
+      "bio_ro": "Poet și critic englez din epoca victoriană. În „Dover Beach”, sunetul pietrelor trase de valuri înapoi în mare deschide o meditație despre credință și îndoială."
+    },
+    {
+      "id": "edward-lear",
+      "name": "Edward Lear",
+      "years": "1812 – 1888",
+      "country": "England",
+      "bio": "English artist and poet. His drawings and playful verse fill A Book of Nonsense, a collection that helped popularize the limerick.",
+      "bio_ro": "Desenator și poet englez. A ilustrat cu propriile desene versurile din „A Book of Nonsense”, volum care a contribuit la popularizarea limerickului."
+    },
+    {
+      "id": "edna-st-vincent-millay",
+      "name": "Edna St. Vincent Millay",
+      "years": "1892 – 1950",
+      "country": "United States",
+      "bio": "American poet and playwright. Her work ranges from the four lines of “First Fig” to intricate sonnets. She won the Pulitzer Prize for Poetry in 1923.",
+      "bio_ro": "Poetă și dramaturgă americană. A scris deopotrivă poeme scurte, precum catrenul „First Fig”, și sonete elaborate. A primit Premiul Pulitzer pentru poezie în 1923."
+    },
+    {
+      "id": "henry-wadsworth-longfellow",
+      "name": "Henry Wadsworth Longfellow",
+      "years": "1807 – 1882",
+      "country": "United States",
+      "bio": "American poet and translator of Dante. His poems include “A Psalm of Life”, “The Village Blacksmith” and the narrative poem “Paul Revere’s Ride”.",
+      "bio_ro": "Poet american și traducător al lui Dante. Printre poemele sale se numără „A Psalm of Life”, „The Village Blacksmith” și poemul narativ „Paul Revere’s Ride”."
+    },
+    {
+      "id": "thomas-hardy",
+      "name": "Thomas Hardy",
+      "years": "1840 – 1928",
+      "country": "England",
+      "bio": "English novelist and poet from Dorset. In poems such as “Neutral Tones” and “The Darkling Thrush”, winter landscapes frame moments of loss and unexpected hope.",
+      "bio_ro": "Romancier și poet englez din Dorset. În „Neutral Tones” și „The Darkling Thrush”, peisajele de iarnă însoțesc despărțiri și momente de speranță neașteptată."
+    },
+    {
+      "id": "robert-browning",
+      "name": "Robert Browning",
+      "years": "1812 – 1889",
+      "country": "England",
+      "bio": "English poet and playwright known for his dramatic monologues. In “My Last Duchess”, a duke reveals his character as he shows a visitor a portrait.",
+      "bio_ro": "Poet și dramaturg englez cunoscut pentru monologurile sale dramatice. În „My Last Duchess”, un duce își dezvăluie firea în timp ce îi arată unui oaspete un portret."
+    },
+    {
+      "id": "frances-ellen-watkins-harper",
+      "name": "Frances Ellen Watkins Harper",
+      "years": "1825 – 1911",
+      "country": "United States",
+      "bio": "American poet, novelist and abolitionist. Through public lectures and poems such as “Bury Me in a Free Land”, she called for an end to slavery.",
+      "bio_ro": "Poetă, romancieră și militantă aboliționistă americană. A pledat pentru desființarea sclaviei în conferințe publice și în poeme precum „Bury Me in a Free Land”."
+    },
+    {
+      "id": "john-donne",
+      "name": "John Donne",
+      "years": "1572 – 1631",
+      "country": "England",
+      "bio": "English metaphysical poet and preacher. In “A Valediction: Forbidding Mourning”, the two legs of a compass become an image of lovers separated by distance.",
+      "bio_ro": "Poet metafizic și predicator englez. În „A Valediction: Forbidding Mourning”, cele două brațe ale unui compas îi întruchipează pe îndrăgostiții despărțiți de distanță."
+    },
+    {
+      "id": "john-milton",
+      "name": "John Milton",
+      "years": "1608 – 1674",
+      "country": "England",
+      "bio": "English poet and essayist, author of the epic Paradise Lost. His sonnet “On His Blindness” considers the meaning of service when sight is lost.",
+      "bio_ro": "Poet și eseist englez, autor al epopeii „Paradisul pierdut”. În sonetul „On His Blindness” se întreabă cum îl mai poate sluji pe Dumnezeu după ce și-a pierdut vederea."
+    },
+    {
+      "id": "lewis-carroll",
+      "name": "Lewis Carroll",
+      "years": "1832 – 1898",
+      "country": "England",
+      "bio": "Pen name of Charles Lutwidge Dodgson, English writer and mathematician. His Through the Looking-Glass includes “The Walrus and the Carpenter” and “Jabberwocky”.",
+      "bio_ro": "Pseudonimul scriitorului și matematicianului englez Charles Lutwidge Dodgson. În „Alice în Țara Oglinzilor” apar poemele „The Walrus and the Carpenter” și „Jabberwocky”."
+    },
+    {
+      "id": "rupert-brooke",
+      "name": "Rupert Brooke",
+      "years": "1887 – 1915",
+      "country": "England",
+      "bio": "English poet whose sequence of war sonnets, 1914, closes with “The Soldier”. He died in 1915 on his way to the Gallipoli campaign.",
+      "bio_ro": "Poet englez. Ciclul său de sonete de război „1914” se încheie cu „The Soldier”. A murit în 1915, în drum spre Gallipoli."
+    },
+    {
+      "id": "ae-housman",
+      "name": "A. E. Housman",
+      "years": "1859 – 1936",
+      "country": "England",
+      "bio": "English poet and scholar of Latin literature. His collection A Shropshire Lad explores youth, love and mortality in the rhythms of traditional songs.",
+      "bio_ro": "Poet englez și specialist în literatura latină. În volumul „A Shropshire Lad” scrie despre tinerețe, iubire și moarte în ritmul cântecelor tradiționale."
+    }
+  ],
+  "poems": [
+    {
+      "slug": "the-village-blacksmith-longfellow",
+      "poet": "henry-wadsworth-longfellow",
+      "lang": "en",
+      "title": "The Village Blacksmith",
+      "category": "Life",
+      "form": "Narrative",
+      "source": "https://en.wikisource.org/wiki/Poems_That_Every_Child_Should_Know/The_Village_Blacksmith",
+      "body": "Under a spreading chestnut-tree\nThe village smithy stands;\nThe smith, a mighty man is he,\nWith large and sinewy hands,\nAnd the muscles of his brawny arms\nAre strong as iron bands.\n\nHis hair is crisp, and black, and long;\nHis face is like the tan;\nHis brow is wet with honest sweat,\nHe earns whate'er he can,\nAnd looks the whole world in the face,\nFor he owes not any man.\n\nWeek in, week out, from morn till night,\nYou can hear his bellows blow;\nYou can hear him swing his heavy sledge,\nWith measured beat and slow,\nLike a sexton ringing the village bell,\nWhen the evening sun is low.\n\nAnd children coming home from school\nLook in at the open door;\nThey love to see the flaming forge,\nAnd hear the bellows roar,\nAnd catch the burning sparks that fly\nLike chaff from a threshing-floor.\n\nHe goes on Sunday to the church,\nAnd sits among his boys;\nHe hears the parson pray and preach,\nHe hears his daughter's voice\nSinging in the village choir,\nAnd it makes his heart rejoice.\n\nIt sounds to him like her mother's voice\nSinging in Paradise!\nHe needs must think of her once more,\nHow in the grave she lies;\nAnd with his hard, rough hand he wipes\nA tear out of his eyes.\n\nToiling,—rejoicing,—sorrowing,\nOnward through life he goes;\nEach morning sees some task begin,\nEach evening sees it close;\nSomething attempted, something done,\nHas earned a night's repose.\n\nThanks, thanks to thee, my worthy friend,\nFor the lesson thou hast taught!\nThus at the flaming forge of life\nOur fortunes must be wrought;\nThus on its sounding anvil shaped\nEach burning deed and thought."
+    },
+    {
+      "slug": "when-i-was-one-and-twenty-housman",
+      "poet": "ae-housman",
+      "lang": "en",
+      "title": "When I Was One-and-Twenty",
+      "category": "Love",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/A_Shropshire_Lad/XIII",
+      "body": "When I was one-and-twenty\nI heard a wise man say,\n'Give crowns and pounds and guineas\nBut not your heart away;\nGive pearls away and rubies\nBut keep your fancy free.'\nBut I was one-and-twenty,\nNo use to talk to me.\n\nWhen I was one-and-twenty\nI heard him say again,\n'The heart out of the bosom\nWas never given in vain;\n'T is paid with sighs a plenty\nAnd sold for endless rue.'\nAnd I am two-and-twenty,\nAnd oh, 't is true, 't is true."
+    },
+    {
+      "slug": "the-good-morrow-donne",
+      "poet": "john-donne",
+      "lang": "en",
+      "title": "The Good-Morrow",
+      "category": "Love",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Good-Morrow",
+      "body": "I wonder by my troth, what thou and I\nDid, till we loved? were we not wean'd till then?\nBut suck'd on country pleasures, childishly?\nOr snorted we in the Seven Sleepers' den?\n'Twas so; but this, all pleasures fancies be;\nIf ever any beauty I did see,\nWhich I desired, and got, 'twas but a dream of thee.\n\nAnd now good-morrow to our waking souls,\nWhich watch not one another out of fear;\nFor love all love of other sights controls,\nAnd makes one little room an everywhere.\nLet sea-discoverers to new worlds have gone;\nLet maps to other, worlds on worlds have shown;\nLet us possess one world; each hath one, and is one.\n\nMy face in thine eye, thine in mine appears,\nAnd true plain hearts do in the faces rest;\nWhere can we find two better hemispheres\nWithout sharp north, without declining west?\nWhatever dies, was not mix'd equally;\nIf our two loves be one, or thou and I\nLove so alike that none can slacken, none can die."
+    },
+    {
+      "slug": "a-noiseless-patient-spider-whitman",
+      "poet": "walt-whitman",
+      "lang": "en",
+      "title": "A Noiseless Patient Spider",
+      "category": "Nature",
+      "form": "Free Verse",
+      "source": "https://en.wikisource.org/wiki/A_Noiseless_Patient_Spider",
+      "body": "A noiseless patient spider,\nI mark'd where on a little promontory it stood isolated,\nMark'd how to explore the vacant vast surrounding,\nIt launch'd forth filament, filament, filament, out of itself,\nEver unreeling them, ever tirelessly speeding them.\n\nAnd you O my soul where you stand,\nSurrounded, detached, in measureless oceans of space,\nCeaselessly musing, venturing, throwing, seeking the spheres to connect them,\nTill the bridge you will need be form'd, till the ductile anchor hold,\nTill the gossamer thread you fling catch somewhere, O my soul."
+    },
+    {
+      "slug": "the-windhover-hopkins",
+      "poet": "gerard-manley-hopkins",
+      "lang": "en",
+      "title": "The Windhover",
+      "category": "Nature",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/Poems_of_Gerard_Manley_Hopkins/The_Windhover",
+      "body": "I caught this morning morning's minion, king-\ndom of daylight's dauphin, dapple-dawn-drawn Falcon, in his riding\nOf the rolling level underneath him steady air, and striding\nHigh there, how he rung upon the rein of a wimpling wing\nIn his ecstacy! then off, off forth on swing,\nAs a skate's heel sweeps smooth on a bow-bend: the hurl and gliding\nRebuffed the big wind. My heart in hiding\nStirred for a bird,—the achieve of, the mastery of the thing!\n\nBrute beauty and valour and act, oh, air, pride, plume, here\nBuckle! and the fire that breaks from thee then, a billion\nTimes told lovelier, more dangerous, O my chevalier!\n\nNo wonder of it: shéer plód makes plough down sillion\nShine, and blue-bleak embers, ah my dear,\nFall, gall themselves, and gash gold-vermillion."
+    },
+    {
+      "slug": "the-tropics-in-new-york-mckay",
+      "poet": "claude-mckay",
+      "lang": "en",
+      "title": "The Tropics in New York",
+      "category": "City",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Harlem_Shadows/The_Tropics_in_New_York",
+      "body": "Bananas ripe and green, and ginger-root,\nCocoa in pods and alligator pears,\nAnd tangerines and mangoes and grape fruit,\nFit for the highest prize at parish fairs,\n\nSet in the window, bringing memories\nOf fruit-trees laden by low-singing rills,\nAnd dewy dawns, and mystical blue skies\nIn benediction over nun-like hills.\n\nMy eyes grew dim, and I could no more gaze;\nA wave of longing through my body swept,\nAnd, hungry for the old, familiar ways,\nI turned aside and bowed my head and wept."
+    },
+    {
+      "slug": "the-lady-of-shalott-tennyson",
+      "poet": "alfred-tennyson",
+      "lang": "en",
+      "title": "The Lady of Shalott",
+      "category": "Love",
+      "form": "Ballad",
+      "source": "https://en.wikisource.org/wiki/Poems_(Tennyson,_1843)/Volume_1/The_Lady_of_Shalott",
+      "body": "On either side the river lie\nLong fields of barley and of rye,\nThat clothe the wold and meet the sky;\nAnd thro' the field the road runs by\nTo many-tower'd Camelot:\nAnd up and down the people go,\nGazing where the lilies blow\nRound an island there below,\nThe island of Shalott.\n\nWillows whiten, aspens quiver,\nLittle breezes dusk and shiver\nThro' the wave that runs for ever\nBy the island in the river\nFlowing down to Camelot.\nFour gray walls, and four gray towers,\nOverlook a space of flowers,\nAnd the silent isle imbowers\nThe Lady of Shalott.\n\nBy the margin, willow-veil'd,\nSlide the heavy barges trail'd\nBy slow horses; and unhail'd\nThe shallop flitteth silken-sail'd\nSkimming down to Camelot:\nBut who hath seen her wave her hand?\nOr at the casement seen her stand?\nOr is she known in all the land,\nThe Lady of Shalott?\n\nOnly reapers, reaping early\nIn among the bearded barley,\nHear a song that echoes cheerly\nFrom the river winding clearly,\nDown to tower'd Camelot:\nAnd by the moon the reaper weary,\nPiling sheaves in uplands airy,\nListening, whispers \"'Tis the fairy\nLady of Shalott.\"\n\nThere she weaves by night and day\nA magic web with colours gay.\nShe has heard a whisper say,\nA curse is on her if she stay\nTo look down to Camelot.\nShe knows not what the curse may be,\nAnd so she weaveth steadily,\nAnd little other care hath she,\nThe Lady of Shalott.\n\nAnd moving thro' a mirror clear\nThat hangs before her all the year,\nShadows of the world appear.\nThere she sees the highway near\nWinding down to Camelot:\nThere the river eddy whirls,\nAnd there the surly village-churls,\nAnd the red cloaks of market girls,\nPass onward from Shalott.\n\nSometimes a troop of damsels glad,\nAn abbot on an ambling pad,\nSometimes a curly shepherd-lad,\nOr long-hair'd page in crimson clad,\nGoes by to tower'd Camelot;\nAnd sometimes thro' the mirror blue\nThe knights come riding two and two:\nShe hath no loyal knight and true,\nThe Lady of Shalott.\n\nBut in her web she still delights\nTo weave the mirror's magic sights,\nFor often thro' the silent nights\nA funeral, with plumes and lights\nAnd music, went to Camelot:\nOr when the moon was overhead,\nCame two young lovers lately wed;\n\"I am half sick of shadows,\" said\nThe Lady of Shalott.\n\nA bow-shot from her bower-eaves,\nHe rode between the barley-sheaves,\nThe sun came dazzling thro' the leaves,\nAnd flamed upon the brazen greaves\nOf bold Sir Lancelot.\nA red-cross knight for ever kneel'd\nTo a lady in his shield,\nThat sparkled on the yellow field,\nBeside remote Shalott.\n\nThe gemmy bridle glitter'd free,\nLike to some branch of stars we see\nHung in the golden Galaxy.\nThe bridle bells rang merrily\nAs he rode down to Camelot:\nAnd from his blazon'd baldric slung\nA mighty silver bugle hung,\nAnd as he rode his armour rung,\nBeside remote Shalott.\n\nAll in the blue unclouded weather\nThick-jewell'd shone the saddle-leather,\nThe helmet and the helmet-feather\nBurn'd like one burning flame together,\nAs he rode down to Camelot.\nAs often thro' the purple night,\nBelow the starry clusters bright,\nSome bearded meteor, trailing light,\nMoves over still Shalott.\n\nHis broad clear brow in sunlight glow'd;\nOn burnish'd hooves his war-horse trode;\nFrom underneath his helmet flow'd\nHis coal-black curls as on he rode,\nAs he rode down to Camelot.\nFrom the bank and from the river\nHe flash'd into the crystal mirror,\n\"Tirra lirra,\" by the river\nSang Sir Lancelot.\n\nShe left the web, she left the loom,\nShe made three paces thro' the room,\nShe saw the water-lily bloom,\nShe saw the helmet and the plume,\nShe look'd down to Camelot.\nOut flew the web and floated wide;\nThe mirror crack'd from side to side;\n\"The curse is come upon me,\" cried\nThe Lady of Shalott.\n\nIn the stormy east-wind straining,\nThe pale yellow woods were waning,\nThe broad stream in his banks complaining,\nHeavily the low sky raining\nOver tower'd Camelot;\nDown she came and found a boat\nBeneath a willow left afloat,\nAnd round about the prow she wrote\nThe Lady of Shalott.\n\nAnd down the river's dim expanse—\nLike some bold seër in a trance\nSeeing all his own mischance—\nWith a glassy countenance\nDid she look to Camelot.\nAnd at the closing of the day\nShe loosed the chain, and down she lay;\nThe broad stream bore her far away,\nThe Lady of Shalott.\n\nLying, robed in snowy white\nThat loosely flew to left and right—\nThe leaves upon her falling light—\nThro' the noises of the night\nShe floated down to Camelot:\nAnd as the boat-head wound along\nThe willowy hills and fields among,\nThey heard her singing her last song,\nThe Lady of Shalott.\n\nHeard a carol, mournful, holy,\nChanted loudly, chanted lowly,\nTill her blood was frozen slowly,\nAnd her eyes were darken'd wholly,\nTurn'd to tower'd Camelot;\nFor ere she reach'd upon the tide\nThe first house by the water-side,\nSinging in her song she died,\nThe Lady of Shalott.\n\nUnder tower and balcony,\nBy garden-wall and gallery,\nA gleaming shape she floated by,\nA corse between the houses high,\nSilent into Camelot.\nOut upon the wharfs they came,\nKnight and burgher, lord and dame,\nAnd round the prow they read her name,\nThe Lady of Shalott.\n\nWho is this? and what is here?\nAnd in the lighted palace near\nDied the sound of royal cheer;\nAnd they crossed themselves for fear,\nAll the knights at Camelot:\nBut Lancelot mused a little space;\nHe said, \"She has a lovely face;\nGod in his mercy lend her grace,\nThe Lady of Shalott.\""
+    },
+    {
+      "slug": "the-cloud-shelley",
+      "poet": "percy-bysshe-shelley",
+      "lang": "en",
+      "title": "The Cloud",
+      "category": "Nature",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Complete_Poetical_Works_of_Percy_Bysshe_Shelley_(ed._Hutchinson,_1914)/The_Cloud",
+      "body": "I bring fresh showers for the thirsting flowers,\nFrom the seas and the streams;\nI bear light shade for the leaves when laid\nIn their noonday dreams.\nFrom my wings are shaken the dews that waken\nThe sweet buds every one,\nWhen rocked to rest on their mother's breast,\nAs she dances about the sun.\nI wield the flail of the lashing hail.\nAnd whiten the green plains under,\nAnd then again I dissolve it in rain,\nAnd laugh as I pass in thunder.\n\nI sift the snow on the mountains below,\nAnd their great pines groan aghast;\nAnd all the night 'tis my pillow white,\nWhile I sleep in the arms of the blast.\nSublime on the towers of my skiey bowers,\nLightning my pilot sits;\nIn a cavern under is fettered the thunder,\nIt struggles and howls at fits;\nOver earth and ocean, with gentle motion,\nThis pilot is guiding me,\nLured by the love of the genii that move\nIn the depths of the purple sea;\nOver the rills, and the crags, and the hills.\nOver the lakes and the plains,\nWherever he dream, under mountain or stream,\nThe Spirit he loves remains;\nAnd I all the while bask in Heaven's blue smile,\nWhilst he is dissolving in rains.\n\nThe sanguine Sunrise, with his meteor eyes,\nAnd his burning plumes outspread,\nLeaps on the back of my sailing rack,\nWhen the morning star shines dead;\nAs on the jag of a mountain crag,\nWhich an earthquake rocks and swings,\nAn eagle alit one moment may sit\nIn the light of its golden wings.\nAnd when Sunset may breathe, from the lit sea beneath,\nIts ardours of rest and of love,\nAnd the crimson pall of eve may fall\nFrom the depth of Heaven above.\nWith wings folded I rest, on mine aëry nest,\nAs still as a brooding dove.\n\nThat orbèd maiden with white fire laden,\nWhom mortals call the Moon,\nGlides glimmering o'er my fleece-like floor,\nBy the midnight breezes strewn;\nAnd wherever the beat of her unseen feet,\nWhich only the angels hear,\nMay have broken the woof of my tent's thin roof,\nThe stars peep behind her and peer;\nAnd I laugh to see them whirl and flee,\nLike a swarm of golden bees,\nWhen I widen the rent in my wind-built tent,\nTill the calm rivers, lakes, and seas,\nLike strips of the sky fallen through me on high,\nAre each paved with the moon and these.\n\nI bind the Sun's throne with a burning zone,\nAnd the Moon's with a girdle of pearl;\nThe volcanoes are dim, and the stars reel and swim,\nWhen the whirlwinds my banner unfurl.\nFrom cape to cape, with a bridge-like shape,\nOver a torrent sea,\nSunbeam-proof, I hang like a roof,—\nThe mountains its columns be.\nThe triumphal arch through which I march\nWith hurricane, fire, and snow,\nWhen the Powers of the air are chained to my chair,\nIs the million-coloured bow:\nThe sphere-Are above its soft colours wove,\nWhile the moist Earth was laughing below.\n\nI am the daughter of Earth and Water,\nAnd the nursling of the Sky;\nI pass through the pores of the ocean and shores;\nI change, but I cannot die.\nFor after the rain when with never a stain\nThe pavilion of Heaven is bare,\nAnd the winds and sunbeams with their convex gleams\nBuild up the blue dome of air,\nI silently laugh at my own cenotaph,\nAnd out of the caverns of rain,\nLike a child from the womb, like a ghost from the tomb,\nI arise and unbuild it again."
+    },
+    {
+      "slug": "futility-owen",
+      "poet": "wilfred-owen",
+      "lang": "en",
+      "title": "Futility",
+      "category": "Death",
+      "form": "Elegy",
+      "source": "https://en.wikisource.org/wiki/Poems_by_Wilfred_Owen/Futility",
+      "body": "Move him into the sun—\nGently its touch awoke him once,\nAt home, whispering of fields unsown.\nAlways it woke him, even in France,\nUntil this morning and this snow.\nIf anything might rouse him now\nThe kind old sun will know.\n\nThink how it wakes the seeds—\nWoke, once, the clays of a cold star.\nAre limbs so dear-achieved, are sides\nFull-nerved,—still warm,—too hard to stir?\nWas it for this the clay grew tall?\n—O what made fatuous sunbeams toil\nTo break earth's sleep at all?"
+    },
+    {
+      "slug": "in-the-bleak-midwinter-rossetti",
+      "poet": "christina-rossetti",
+      "lang": "en",
+      "title": "In the Bleak Midwinter",
+      "category": "Seasons",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/In_the_Bleak_Midwinter",
+      "body": "In the bleak mid-winter\nFrosty wind made moan,\nEarth stood hard as iron,\nWater like a stone;\nSnow had fallen, snow on snow,\nSnow on snow,\nIn the bleak mid-winter\nLong ago.\n\nOur God, Heaven cannot hold Him\nNor earth sustain;\nHeaven and earth shall flee away\nWhen He comes to reign:\nIn the bleak mid-winter\nA stable-place sufficed\nThe Lord God Almighty,\nJesus Christ.\n\nEnough for Him, whom cherubim\nWorship night and day,\nA breastful of milk\nAnd a mangerful of hay;\nEnough for Him, whom angels\nFall down before,\nThe ox and ass and camel\nWhich adore.\n\nAngels and archangels\nMay have gathered there,\nCherubim and seraphim\nThronged the air;\nBut only His mother\nIn her maiden bliss,\nWorshipped the Beloved\nWith a kiss.\n\nWhat can I give Him,\nPoor as I am?\nIf I were a shepherd\nI would bring a lamb,\nIf I were a wise man\nI would do my part,\nYet what I can I give Him,\nGive my heart."
+    },
+    {
+      "slug": "my-heart-leaps-up-wordsworth",
+      "poet": "william-wordsworth",
+      "lang": "en",
+      "title": "My Heart Leaps Up",
+      "category": "Nature",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Poems_(Wordsworth,_1815)/Volume_1/My_heart_leaps_up",
+      "body": "My heart leaps up when I behold\nA Rainbow in the sky:\nSo was it when my life began;\nSo is it now I am a Man;\nSo be it when I shall grow old,\nOr let me die!\nThe Child is Father of the Man;\nAnd I could wish my days to be\nBound each to each by natural piety."
+    },
+    {
+      "slug": "eldorado-poe",
+      "poet": "edgar-allan-poe",
+      "lang": "en",
+      "title": "Eldorado",
+      "category": "Hope",
+      "form": "Ballad",
+      "source": "https://en.wikisource.org/wiki/The_Works_of_the_Late_Edgar_Allan_Poe_(1859)/Volume_2/Eldorado",
+      "body": "Gaily bedight,\nA gallant knight,\nIn sunshine and in shadow,\nHad journeyed long,\nSinging a song,\nIn search of Eldorado.\n\nBut he grew old—\nThis knight so bold—\nAnd o'er his heart a shadow\nFell as he found\nNo spot of ground\nThat looked like Eldorado.\n\nAnd, as his strength\nFailed him at length,\nHe met a pilgrim shadow—\n\"Shadow,\" said he,\n\"Where can it be—\nThis land of Eldorado?\"\n\n\"Over the Mountains\nOf the Moon,\nDown the Valley of the Shadow,\nRide, boldly ride,\"\nThe shade replied,—\n\"If you seek for Eldorado!\""
+    },
+    {
+      "slug": "a-bird-came-down-the-walk-dickinson",
+      "poet": "emily-dickinson",
+      "lang": "en",
+      "title": "A Bird Came Down the Walk",
+      "category": "Nature",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Complete_Poems_of_Emily_Dickinson/A_bird_came_down_the_walk",
+      "body": "A bird came down the walk:\nHe did not know I saw;\nHe bit an angle-worm in halves\nAnd ate the fellow, raw.\n\nAnd then he drank a dew\nFrom a convenient grass,\nAnd then hopped sidewise to the wall\nTo let a beetle pass.\n\nHe glanced with rapid eyes\nThat hurried all abroad,—\nThey looked like frightened beads, I thought\nHe stirred his velvet head\n\nLike one in danger; cautious,\nI offered him a crumb,\nAnd he unrolled his feathers\nAnd rowed him softer home\n\nThan oars divide the ocean,\nToo silver for a seam,\nOr butterflies, off banks of noon,\nLeap, plashless, as they swim."
+    },
+    {
+      "slug": "neutral-tones-hardy",
+      "poet": "thomas-hardy",
+      "lang": "en",
+      "title": "Neutral Tones",
+      "category": "Loss",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Neutral_Tones",
+      "body": "We stood by a pond that winter day,\nAnd the sun was white, as though chidden of God,\nAnd a few leaves lay on the starving sod,\n--They had fallen from an ash, and were gray.\n\nYour eyes on me were as eyes that rove\nOver tedious riddles solved years ago;\nAnd some words played between us to and fro -\nOn which lost the more by our love.\n\nThe smile on your mouth was the deadest thing\nAlive enough to have strength to die;\nAnd a grin of bitterness swept thereby\nLike an ominous bird a-wing . . .\n\nSince then, keen lessons that love deceives,\nAnd wrings with wrong, have shaped to me\nYour face, and the God-curst sun, and a tree,\nAnd a pond edged with grayish leaves."
+    },
+    {
+      "slug": "ode-on-a-grecian-urn-keats",
+      "poet": "john-keats",
+      "lang": "en",
+      "title": "Ode on a Grecian Urn",
+      "category": "Time",
+      "form": "Ode",
+      "source": "https://en.wikisource.org/wiki/Keats%3B_poems_published_in_1820/Ode_on_a_Grecian_Urn",
+      "body": "Thou still unravish'd bride of quietness,\nThou foster-child of silence and slow time,\nSylvan historian, who canst thus express\nA flowery tale more sweetly than our rhyme:\nWhat leaf-fring'd legend haunts about thy shape\nOf deities or mortals, or of both,\nIn Tempe or the dales of Arcady?\nWhat men or gods are these? What maidens loth?\nWhat mad pursuit? What struggle to escape?\nWhat pipes and timbrels? What wild ecstasy?\n\nHeard melodies are sweet, but those unheard\nAre sweeter; therefore, ye soft pipes, play on;\nNot to the sensual ear, but, more endear'd,\nPipe to the spirit ditties of no tone:\nFair youth, beneath the trees, thou canst not leave\nThy song, nor ever can those trees be bare;\nBold Lover, never, never canst thou kiss,\nThough winning near the goal—yet, do not grieve;\nShe cannot fade, though thou hast not thy bliss,\nFor ever wilt thou love; and she be fair!\n\nAh, happy, happy boughs! that cannot shed\nYour leaves, nor ever bid the Spring adieu;\nAnd, happy melodist, unwearied,\nFor ever piping songs for ever new;\nMore happy love! more happy, happy love!\nFor ever warm and still to be enjoy'd,\nFor ever panting, and for ever young;\nAll breathing human passion far above,\nThat leaves a heart high-sorrowful and cloy'd,\nA burning forehead, and a parching tongue.\n\nWho are these coming to the sacrifice?\nTo what green altar, O mysterious priest,\nLead'st thou that heifer lowing at the skies,\nAnd all her silken flanks with garlands drest?\nWhat little town by river or sea shore,\nOr mountain-built with peaceful citadel,\nIs emptied of this folk, this pious morn?\nAnd, little town, thy streets for evermore\nWill silent be; and not a soul to tell\nWhy thou art desolate, can e'er return.\n\nO Attic shape! Fair attitude! with brede\nOf marble men and maidens overwrought,\nWith forest branches and the trodden weed;\nThou, silent form, dost tease us out of thought\nAs doth eternity: Cold Pastoral!\nWhen old age shall this generation waste,\nThou shalt remain, in midst of other woe\nThan ours, a friend to man, to whom thou say'st,\n\"Beauty is truth, truth beauty,\"—that is all\nYe know on earth, and all ye need to know."
+    },
+    {
+      "slug": "the-arrow-and-the-song-longfellow",
+      "poet": "henry-wadsworth-longfellow",
+      "lang": "en",
+      "title": "The Arrow and the Song",
+      "category": "Friendship",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Belfry_of_Bruges_and_Other_Poems/The_Arrow_and_the_Song",
+      "body": "I shot an arrow into the air,\nIt fell to earth, I knew not where;\nFor, so swiftly it flew, the sight\nCould not follow it in its flight.\n\nI breathed a song into the air,\nIt fell to earth, I knew not where;\nFor who has sight so keen and strong,\nThat it can follow the flight of song?\n\nLong, long afterward, in an oak\nI found the arrow, still unbroke;\nAnd the song, from beginning to end,\nI found again in the heart of a friend."
+    },
+    {
+      "slug": "stars-teasdale",
+      "poet": "sara-teasdale",
+      "lang": "en",
+      "title": "Stars",
+      "category": "Night",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Flame_and_Shadow/Stars",
+      "body": "Alone in the night\nOn a dark hill\nWith pines around me\nSpicy and still,\n\nAnd a heaven full of stars\nOver my head,\nWhite and topaz\nAnd misty red;\n\nMyriads with beating\nHearts of fire\nThat aeons\nCannot vex or tire;\n\nUp the dome of heaven\nLike a great hill,\nI watch them marching\nStately and still,\n\nAnd I know that I\nAm honored to be\nWitness\nOf so much majesty."
+    },
+    {
+      "slug": "to-an-athlete-dying-young-housman",
+      "poet": "ae-housman",
+      "lang": "en",
+      "title": "To an Athlete Dying Young",
+      "category": "Death",
+      "form": "Elegy",
+      "source": "https://en.wikisource.org/wiki/A_Shropshire_Lad/XIX",
+      "body": "The time you won your town the race\nWe chaired you through the market-place;\nMan and boy stood cheering by,\nAnd home we brought you shoulder-high.\n\nTo-day, the road all runners come,\nShoulder-high we bring you home,\nAnd set you at your threshold down,\nTownsman of a stiller town.\n\nSmart lad, to slip betimes away\nFrom fields where glory does not stay,\nAnd early though the laurel grows\nIt withers quicker than the rose.\n\nEyes the shady night has shut\nCannot see the record cut,\nAnd silence sounds no worse than cheers\nAfter earth has stopped the ears:\n\nNow you will not swell the rout\nOf lads that wore their honours out,\nRunners whom renown outran\nAnd the name died before the man.\n\nSo set, before its echoes fade,\nThe fleet foot on the sill of shade,\nAnd hold to the low lintel up\nThe still-defended challenge-cup.\n\nAnd round that early-laurelled head\nWill flock to gaze the strengthless dead,\nAnd find unwithered on its curls\nThe garland briefer than a girl's."
+    },
+    {
+      "slug": "i-hear-america-singing-whitman",
+      "poet": "walt-whitman",
+      "lang": "en",
+      "title": "I Hear America Singing",
+      "category": "Life",
+      "form": "Free Verse",
+      "source": "https://en.wikisource.org/wiki/I_Hear_America_Singing",
+      "body": "I hear America singing, the varied carols I hear,\nThose of mechanics, each one singing his as it should be blithe and strong,\nThe carpenter singing his as he measures his plank or beam,\nThe mason singing his as he makes ready for work, or leaves off work,\nThe boatman singing what belongs to him in his boat, the deckhand singing on the steamboat deck,\nThe shoemaker singing as he sits on his bench, the hatter singing as he stands,\nThe wood-cutter's song, the ploughboy's on his way in the morning, or at noon intermission or at sundown,\nThe delicious singing of the mother, or of the young wife at work, or of the girl sewing or washing,\nEach singing what belongs to him or her and to none else\nThe day what belongs to the day—at night the party of young fellows, robust, friendly,\nSinging with open mouths their strong melodious songs."
+    },
+    {
+      "slug": "echo-rossetti",
+      "poet": "christina-rossetti",
+      "lang": "en",
+      "title": "Echo",
+      "category": "Loss",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Goblin_Market_and_Other_Poems_(1862)/Echo",
+      "body": "Come to me in the silence of the night;\nCome in the speaking silence of a dream;\nCome with soft rounded cheeks and eyes as bright\nAs sunlight on a stream;\nCome back in tears,\nO memory, hope, love of finished years.\n\nOh dream how sweet, too sweet, too bitter sweet,\nWhose wakening should have been in Paradise,\nWhere souls brimfull of love abide and meet;\nWhere thirsting longing eyes\nWatch the slow door\nThat opening, letting in, lets out no more.\n\nYet come to me in dreams, that I may live\nMy very life again though cold in death:\nCome back to me in dreams, that I may give\nPulse for pulse, breath for breath:\nSpeak low, lean low,\nAs long ago, my love, how long ago!"
+    },
+    {
+      "slug": "a-valediction-forbidding-mourning-donne",
+      "poet": "john-donne",
+      "lang": "en",
+      "title": "A Valediction: Forbidding Mourning",
+      "category": "Love",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/A_Valediction:_Forbidding_Mourning",
+      "body": "As virtuous men pass mildly away,\nAnd whisper to their souls to go,\nWhilst some of their sad friends do say,\n\"Now his breath goes,\" and some say, \"No.\"\n\nSo let us melt, and make no noise,\nNo tear-floods, nor sigh-tempests move;\n'Twere profanation of our joys\nTo tell the laity our love.\n\nMoving of th' earth brings harms and fears;\nMen reckon what it did, and meant;\nBut trepidation of the spheres.\nThough greater far, is innocent.\n\nDull sublunary lovers' love\n—Whose soul is sense—cannot admit\nOf absence, 'cause it doth remove\nThe thing which elemented it.\n\nBut we by a love so far refined,\nThat ourselves know not what it is,\nInter-assurèd of the mind,\nCare less eyes, lips and hands to miss.\n\nOur two souls therefore, which are one,\nThough I must go, endure not yet\nA breach, but an expansion,\nLike gold to airy thinness beat.\n\nIf they be two, they are two so\nAs stiff twin compasses are two;\nThy soul, the fix'd foot, makes no show\nTo move, but doth, if th' other do.\n\nAnd though it in the centre sit,\nYet, when the other far doth roam,\nIt leans, and hearkens after it,\nAnd grows erect, as that comes home.\n\nSuch wilt thou be to me, who must,\nLike th' other foot, obliquely run;\nThy firmness makes my circle just,\nAnd makes me end where I begun."
+    },
+    {
+      "slug": "recuerdo-millay",
+      "poet": "edna-st-vincent-millay",
+      "lang": "en",
+      "title": "Recuerdo",
+      "category": "City",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/A_Few_Figs_from_Thistles_(Frank_Shay,_1922)/Recuerdo",
+      "body": "We were very tired, we were very merry—\nWe had gone back and forth all night on the ferry.\nIt was bare and bright, and smelled like a stable—\nBut we looked into a fire, we leaned across a table,\nWe lay on the hill-top underneath the moon;\nAnd the whistles kept blowing, and the dawn came soon.\n\nWe were very tired, we were very merry—\nWe had gone back and forth all night on the ferry;\nAnd you ate an apple, and I ate a pear,\nFrom a dozen of each we had bought somewhere;\nAnd the sky went wan, and the wind came cold,\nAnd the sun rose dripping, a bucketful of gold.\n\nWe were very tired, we were very merry,\nWe had gone back and forth all night on the ferry.\nWe hailed, “Good morrow, mother!” to a shawl-covered head,\nAnd bought a morning paper, which neither of us read;\nAnd she wept, “God bless you!” for the apples and the pears,\nAnd we gave her all our money but our subway fares."
+    },
+    {
+      "slug": "sonnet-55-shakespeare",
+      "poet": "william-shakespeare",
+      "lang": "en",
+      "title": "Sonnet 55",
+      "category": "Time",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/Shakespeare%27s_Sonnets_(1883)/Sonnet_55",
+      "body": "Not marble, nor the gilded monuments\nOf princes, shall outlive this powerful rhyme;\nBut you shall shine more bright in these contents\nThan unswept stone besmear'd with sluttish time.\nWhen wasteful war shall statues overturn,\nAnd broils root out the work of masonry,\nNor Mars his sword nor war's quick fire shall burn\nThe living record of your memory.\n'Gainst death and all-oblivious enmity\nShall you pace forth; your praise shall still find room\nEven in the eyes of all posterity\nThat wear this world out to the ending doom.\nSo, till the judgment that yourself arise,\nYou live in this, and dwell in lovers' eyes."
+    },
+    {
+      "slug": "america-mckay",
+      "poet": "claude-mckay",
+      "lang": "en",
+      "title": "America",
+      "category": "Life",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/Harlem_Shadows/America",
+      "body": "Although she feeds me bread of bitterness,\nAnd sinks into my throat her tiger's tooth,\nStealing my breath of life, I will confess\nI love this cultured hell that tests my youth!\nHer vigor flows like tides into my blood,\nGiving me strength erect against her hate.\nHer bigness sweeps my being like a flood.\nYet as a rebel fronts a king in state,\nI stand within her walls with not a shred\nOf terror, malice, not a word of jeer.\nDarkly I gaze into the days ahead,\nAnd see her might and granite wonders there,\nBeneath the touch of Time's unerring hand,\nLike priceless treasures sinking in the sand."
+    },
+    {
+      "slug": "success-is-counted-sweetest-dickinson",
+      "poet": "emily-dickinson",
+      "lang": "en",
+      "title": "Success Is Counted Sweetest",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Complete_Poems_of_Emily_Dickinson/Success_is_counted_sweetest",
+      "body": "Success is counted sweetest\nBy those who ne’er succeed.\nTo comprehend a nectar\nRequires sorest need.\n\nNot one of all the purple host\nWho took the flag to-day\nCan tell the definition,\nSo clear, of victory,\n\nAs he, defeated, dying,\nOn whose forbidden ear\nThe distant strains of triumph\nBreak, agonized and clear."
+    },
+    {
+      "slug": "the-charge-of-the-light-brigade-tennyson",
+      "poet": "alfred-tennyson",
+      "lang": "en",
+      "title": "The Charge of the Light Brigade",
+      "category": "Death",
+      "form": "Narrative",
+      "source": "https://en.wikisource.org/wiki/Poems_That_Every_Child_Should_Know/The_Charge_of_the_Light_Brigade",
+      "body": "Half a league, half a league,\nHalf a league onward,\nAll in the valley of Death\nRode the six hundred.\n\"Forward, the Light Brigade!\nCharge for the guns!\" he said:\nInto the valley of Death\nRode the six hundred.\n\n\"Forward, the Light Brigade!\"\nWas there a man dismay'd?\nNot tho' the soldier knew\nSome one had blunder'd:\nTheirs not to make reply,\nTheirs not to reason why,\nTheirs but to do and die:\nInto the valley of Death\nRode the six hundred.\n\nCannon to right of them,\nCannon to left of them,\nCannon in front of them\nVolley'd and thunder'd;\nStorm'd at with shot and shell,\nBoldly they rode and well,\nInto the jaws of Death,\nInto the mouth of Hell\nRode the six hundred.\n\nFlash'd all their sabers bare,\nFlash'd as they turn'd in air\nSab'ring the gunners there,\nCharging an army, while\nAll the world wonder'd:\nPlunged in the battery-smoke\nRight thro' the line they broke;\nCossack and Russian\nReel'd from the saber-stroke\nShatter'd and sunder'd.\nThen they rode back, but not\nNot the six hundred.\n\nCannon to right of them,\nCannon to left of them,\nCannon behind them\nVolleyed and thundered:\nStormed at with shot and shell,\nWhile horse and hero fell,\nThey that had fought so well\nCame through the jaws of death\nBack from the mouth of hell,\nAll that was left of them—\nLeft of six hundred.\n\nWhen can their glory fade?\nOh, the wild charge they made!\nAll the world wondered.\nHonour the charge they made!\nHonour the Light Brigade—\nNoble six hundred!"
+    },
+    {
+      "slug": "sympathy-dunbar",
+      "poet": "paul-laurence-dunbar",
+      "lang": "en",
+      "title": "Sympathy",
+      "category": "Hope",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Complete_Poems_of_Paul_Laurence_Dunbar/Sympathy",
+      "body": "I know what the caged bird feels, alas!\nWhen the sun is bright on the upland slopes;\nWhen the wind stirs soft through the springing grass,\nAnd the river flows like a stream of glass;\nWhen the first bird sings and the first bud opes,\nAnd the faint perfume from its chalice steals--\nI know what the caged bird feels!\n\nI know why the caged bird beats his wing\nTill its blood is red on the cruel bars;\nFor he must fly back to his perch and cling\nWhen he fain would be on the bough a-swing;\nAnd a pain still throbs in the old, old scars\nAnd they pulse again with a keener sting--\nI know why he beats his wing!\n\nI know why the caged bird sings, ah me,\nWhen his wing is bruised and his bosom sore,--\nWhen he beats his bars and he would be free;\nIt is not a carol of joy or glee,\nBut a prayer that he sends from his heart's deep core,\nBut a plea, that upward to Heaven he flings--\nI know why the caged bird sings!"
+    },
+    {
+      "slug": "la-belle-dame-sans-merci-keats",
+      "poet": "john-keats",
+      "lang": "en",
+      "title": "La Belle Dame sans Merci",
+      "category": "Love",
+      "form": "Ballad",
+      "source": "https://en.wikisource.org/wiki/The_complete_poetical_works_and_letters_of_John_Keats/La_Belle_Dame_sans_Merci",
+      "body": "Ah, what can ail thee, wretched wight,\nAlone and palely loitering?\nThe sedge is wither'd from the lake,\nAnd no birds sing.\n\nAh, what can ail thee, wretched wight,\nSo haggard and so woe-begone?\nThe squirrel's granary is full,\nAnd the harvest's done.\n\nI see a lily on thy brow,\nWith anguish moist and fever dew;\nAnd on thy cheek a fading rose\nFast withereth too.\n\nI met a lady in the meads,\nFull beautiful—a faery's child;\nHer hair was long, her foot was light,\nAnd her eyes were wild.\n\nI set her on my pacing steed,\nAnd nothing else saw all day long,\nFor sideways would she lean, and sing\nA faery's song.\n\nI made a garland for her head,\nAnd bracelets too, and fragrant zone;\nShe look'd at me as she did love,\nAnd made sweet moan.\n\nShe found me roots of relish sweet,\nAnd honey wild, and manna dew;\nAnd sure in language strange she said—\n'I love thee true.'\n\nShe took me to her elfin grot,\nAnd there she gazed, and sighed deep,\nAnd there I shut her wild wild eyes\nSo kiss'd to sleep.\n\nAnd there we slumber'd on the moss,\nAnd there I dream'd—Ah! woe betide!\nThe latest dream I ever dream'd\nOn the cold hill side.\n\nI saw pale kings, and princes too,\nPale warriors, death-pale were they all;\nThey cried 'La Belle Dame sans Merci\nHath thee in thrall!'\n\nI saw their starved lips in the gloam,\nWith horrid warning gaped wide,\nAnd I awoke, and found me here\nOn the cold hill side.\n\nAnd this is why I sojourn here,\nAlone and palely loitering,\nThough the sedge is wither'd from the lake,\nAnd no birds sing."
+    },
+    {
+      "slug": "the-second-coming-yeats",
+      "poet": "wb-yeats",
+      "lang": "en",
+      "title": "The Second Coming",
+      "category": "Time",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Second_Coming_(Yeats)",
+      "body": "Turning and turning in the widening gyre\nThe falcon cannot hear the falconer;\nThings fall apart; the centre cannot hold;\nMere anarchy is loosed upon the world,\nThe blood-dimmed tide is loosed, and everywhere\nThe ceremony of innocence is drowned;\nThe best lack all conviction, while the worst\nAre full of passionate intensity.\n\nSurely some revelation is at hand;\nSurely the Second Coming is at hand.\nThe Second Coming! Hardly are those words out\nWhen a vast image out of Spiritus Mundi\nTroubles my sight: a waste of desert sand;\nA shape with lion body and the head of a man,\nA gaze blank and pitiless as the sun,\nIs moving its slow thighs, while all about it\nWind shadows of the indignant desert birds.\nThe darkness drops again but now I know\nThat twenty centuries of stony sleep\nWere vexed to nightmare by a rocking cradle,\nAnd what rough beast, its hour come round at last,\nSlouches towards Bethlehem to be born?"
+    },
+    {
+      "slug": "remembrance-bronte",
+      "poet": "emily-bronte",
+      "lang": "en",
+      "title": "Remembrance",
+      "category": "Loss",
+      "form": "Elegy",
+      "source": "https://en.wikisource.org/wiki/Poems_by_Currer,_Ellis,_and_Acton_Bell/Remembrance",
+      "body": "Cold in the earth—and the deep snow piled above thee,\nFar, far, removed, cold in the dreary grave!\nHave I forgot, my only Love, to love thee,\nSevered at last by Time's all-severing wave?\n\nNow, when alone, do my thoughts no longer hover\nOver the mountains, on that northern shore,\nResting their wings where heath and fern-leaves cover\nThy noble heart for ever, ever more?\n\nCold in the earth—and fifteen wild Decembers,\nFrom those brown hills, have melted into spring:\nFaithful, indeed, is the spirit that remembers\nAfter such years of change and suffering!\n\nSweet Love of youth, forgive, if I forget thee,\nWhile the world's tide is bearing me along;\nOther desires and other hopes beset me,\nHopes which obscure, but cannot do thee wrong!\n\nNo later light has lightened up my heaven,\nNo second morn has ever shone for me;\nAll my life's bliss from thy dear life was given,\nAll my life's bliss is in the grave with thee.\n\nBut when the days of golden dreams had perished,\nAnd even Despair was powerless to destroy;\nThen did I learn how existence could be cherished,\nStrengthened, and fed without the aid of joy.\n\nThen did I check the tears of useless passion—\nWeaned my young soul from yearning after thine;\nSternly denied its burning wish to hasten\nDown to that tomb already more than mine.\n\nAnd, even yet, I dare not let it languish,\nDare not indulge in memory's rapturous pain;\nOnce drinking deep of that divinest anguish,\nHow could I seek the empty world again?"
+    },
+    {
+      "slug": "alone-poe",
+      "poet": "edgar-allan-poe",
+      "lang": "en",
+      "title": "Alone",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Alone_(Poe)",
+      "body": "From childhood's hour I have not been\nAs others were — I have not seen\nAs others saw — I could not bring\nMy passions from a common spring —\nFrom the same source I have not taken\nMy sorrow — I could not awaken\nMy heart to joy at the same tone —\nAnd all I lov'd — I lov'd alone —\nThen — in my childhood — in the dawn\nOf a most stormy life — was drawn\nFrom ev'ry depth of good and ill\nThe mystery which binds me still —\nFrom the torrent, or the fountain —\nFrom the red cliff of the mountain —\nFrom the sun that 'round me roll'd\nIn its autumn tint of gold —\nFrom the lightning in the sky\nAs it pass'd me flying by —\nFrom the thunder, and the storm —\nAnd the cloud that took the form\n(When the rest of Heaven was blue)\nOf a demon in my view —"
+    },
+    {
+      "slug": "when-we-two-parted-byron",
+      "poet": "lord-byron",
+      "lang": "en",
+      "title": "When We Two Parted",
+      "category": "Loss",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/When_We_Two_Parted",
+      "body": "When we two parted\nIn silence and tears,\nHalf broken-hearted\nTo sever for years,\nPale grew thy cheek and cold,\nColder thy kiss;\nTruly that hour foretold\nSorrow to this.\n\nThe dew of the morning\nSunk chill on my brow—\nIt felt like the warning\nOf what I feel now.\nThy vows are all broken,\nAnd light is thy fame:\nI hear thy name spoken,\nAnd share in its shame.\n\nThey name thee before me,\nA knell to mine ear;\nA shudder comes o'er me—\nWhy wert thou so dear?\nThey know not I knew thee,\nWho knew thee too well:—\nLong, long shall I rue thee,\nToo deeply to tell.\n\nIn secret we met—\nIn silence I grieve,\nThat thy heart could forget,\nThy spirit deceive.\nIf I should meet thee\nAfter long years,\nHow should I greet thee?—\nWith silence and tears."
+    },
+    {
+      "slug": "gods-grandeur-hopkins",
+      "poet": "gerard-manley-hopkins",
+      "lang": "en",
+      "title": "God’s Grandeur",
+      "category": "Nature",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/Poems_of_Gerard_Manley_Hopkins/God%27s_Grandeur",
+      "body": "The world is charged with the grandeur of God.\nIt will flame out, like shining from shook foil;\nIt gathers to a greatness, like the ooze of oil\nCrushed. Why do men then now not reck his rod?\nGenerations have trod, have trod, have trod;\nAnd all is seared with trade; bleared, smeared with toil;\nAnd wears man's smudge and shares man's smell: the soil\nIs bare now, nor can foot feel, being shod.\n\nAnd for all this, nature is never spent;\nThere lives the dearest freshness deep down things;\nAnd though the last lights off the black West went\nOh, morning, at the brown brink eastward, springs—\nBecause the Holy Ghost over the bent\nWorld broods with warm breast and with ah! bright wings."
+    },
+    {
+      "slug": "to-a-skylark-shelley",
+      "poet": "percy-bysshe-shelley",
+      "lang": "en",
+      "title": "To a Skylark",
+      "category": "Nature",
+      "form": "Ode",
+      "source": "https://en.wikisource.org/wiki/The_Complete_Poetical_Works_of_Percy_Bysshe_Shelley_(ed._Hutchinson,_1914)/To_a_Skylark",
+      "body": "Hail to thee, blithe Spirit!\nBird thou never wert,\nThat from Heaven, or near it,\nPourest thy full heart\nIn profuse strains of unpremeditated art.\n\nHigher still and higher\nFrom the earth thou springest\nLike a cloud of fire;\nThe blue deep thou wingest,\nAnd singing still dost soar, and soaring ever singest.\n\nIn the golden lightning\nOf the sunken sun,\nO'er which clouds are bright'ning.\nThou dost float and run;\nLike an unbodied joy whose race is just begun.\n\nThe pale purple even\nMelts around thy flight;\nLike a star of Heaven,\nIn the broad daylight\nThou art unseen, but yet I hear thy shrill delight,\n\nKeen as are the arrows\nOf that silver sphere,\nWhose intense lamp narrows\nIn the white dawn clear\nUntil we hardly see—we feel that it is there.\n\nAll the earth and air\nWith thy voice is loud,\nAs, when night is bare,\nFrom one lonely cloud\nThe moon rains out her beams, and Heaven is overflowed.\n\nWhat thou art we know not;\nWhat is most like thee?\nFrom rainbow clouds there flow not\nDrops so bright to see\nAs from thy presence showers a rain of melody.\n\nLike a Poet hidden\nIn the light of thought,\nSinging hymns unbidden.\nTill the world is wrought\nTo sympathy with hopes and fears it heeded not:\n\nLike a high-born maiden\nIn a palace-tower,\nSoothing her love-laden\nSoul in secret hour\nWith music sweet as love, which overflows her bower:\n\nLike a glow-worm golden\nIn a dell of dew,\nScattering unbeholden\nIts aëreal hue\nAmong the flowers and grass, which screen it from the view!\n\nLike a rose embowered\nIn its own green leaves,\nBy warm winds deflowered,\nTill the scent it gives\nMakes faint with too much sweet those heavy-winged thieves:\n\nSound of vernal showers\nOn the twinkling grass,\nRain-awakened flowers,\nAll that ever was\nJoyous, and clear, and fresh, thy music doth surpass:\n\nTeach us, Sprite or Bird,\nWhat sweet thoughts are thine:\nI have never heard\nPraise of love or wine\nThat panted forth a flood of rapture so divine.\n\nChorus Hymeneal,\nOr triumphal chant,\nMatched with thine would be all\nBut an empty vaunt,\nA thing wherein we feel there is some hidden want.\n\nWhat objects are the fountains\nOf thy happy strain?\nWhat fields, or waves, or mountains?\nWhat shapes of sky or plain?\nWhat love of thine own kind? what ignorance of pain?\n\nWith thy clear keen joyance\nLanguor cannot be:\nShadow of annoyance\nNever came near thee:\nThou lovest—but ne'er knew love's sad satiety.\n\nWaking or asleep,\nThou of death must deem\nThings more true and deep\nThan we mortals dream,\nOr how could thy notes flow in such a crystal stream?\n\nWe look before and after,\nAnd pine for what is not:\nOur sincerest laughter\nWith some pain is fraught;\nOur sweetest songs are those that tell of saddest thought.\n\nYet if we could scorn\nHate, and pride, and fear;\nIf we were things born\nNot to shed a tear,\nI know not how thy joy we ever should come near.\n\nBetter than all measures\nOf delightful sound,\nBetter than all treasures\nThat in books are found,\nThy skill to poet were, thou scorner of the ground!\n\nTeach me half the gladness\nThat thy brain must know,\nSuch harmonious madness\nFrom my lips would flow\nThe world should listen then—as I am listening now."
+    },
+    {
+      "slug": "loveliest-of-trees-housman",
+      "poet": "ae-housman",
+      "lang": "en",
+      "title": "Loveliest of Trees, the Cherry Now",
+      "category": "Seasons",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/A_Shropshire_Lad/II",
+      "body": "Loveliest of trees, the cherry now\nIs hung with bloom along the bough,\nAnd stands about the woodland ride\nWearing white for Eastertide.\n\nNow, of my threescore years and ten,\nTwenty will not come again,\nAnd take from seventy springs a score,\nIt only leaves me fifty more.\n\nAnd since to look at things in bloom\nFifty springs are little room,\nAbout the woodlands I will go\nTo see the cherry hung with snow."
+    },
+    {
+      "slug": "the-soldier-brooke",
+      "poet": "rupert-brooke",
+      "lang": "en",
+      "title": "The Soldier",
+      "category": "Death",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/1914_and_other_poems/The_Soldier",
+      "body": "If I should die, think only this of me:\nThat there's some corner of a foreign field\nThat is for ever England. There shall be\nIn that rich earth a richer dust concealed;\nA dust whom England bore, shaped, made aware,\nGave, once, her flowers to love, her ways to roam,\nA body of England's, breathing English air,\nWashed by the rivers, blest by suns of home.\n\nAnd think, this heart, all evil shed away,\nA pulse in the eternal mind, no less\nGives somewhere back the thoughts by England given;\nHer sights and sounds; dreams happy as her day;\nAnd laughter, learnt of friends; and gentleness,\nIn hearts at peace, under an English heaven."
+    },
+    {
+      "slug": "the-walrus-and-the-carpenter-carroll",
+      "poet": "lewis-carroll",
+      "lang": "en",
+      "title": "The Walrus and the Carpenter",
+      "category": "Humor",
+      "form": "Narrative",
+      "source": "https://en.wikisource.org/wiki/The_Walrus_and_the_Carpenter",
+      "body": "\"The sun was shining on the sea,\nShining with all his might:\nHe did his very best to make\nThe billows smooth and bright—\nAnd this was odd, because it was\nThe middle of the night.\n\nThe moon was shining sulkily,\nBecause she thought the sun\nHad got no business to be there\nAfter the day was done—\n'It's very rude of him,' she said,\n'To come and spoil the fun!'\n\nThe sea was wet as wet could be,\nThe sands were dry as dry.\nYou could not see a cloud, because\nNo cloud was in the sky:\nNo birds were flying overhead—\nThere were no birds to fly.\n\nThe Walrus and the Carpenter\nWere walking close at hand;\nThey wept like anything to see\nSuch quantities of sand:\n'If this were only cleared away,'\nThey said, 'it would be grand!'\n\n'If seven maids with seven mops\nSwept it for half a year,\nDo you suppose,' the Walrus said,\n'That they could get it clear?'\n'I doubt it,' said the Carpenter,\nAnd shed a bitter tear.\n\n'O Oysters, come and walk with us!'\nThe Walrus did beseech.\n'A pleasant walk, a pleasant talk,\nAlong the briny beach:\nWe cannot do with more than four,\nTo give a hand to each.\n\nThe eldest Oyster looked at him,\nBut never a word he said:\nThe eldest Oyster winked his eye,\nAnd shook his heavy head—\nMeaning to say he did not choose\nTo leave the oyster-bed.\n\nBut four young Oysters hurried up,\nAll eager for the treat:\nTheir coats were brushed, their faces washed,\nTheir shoes were clean and neat—\nAnd this was odd, because, you know,\nThey hadn't any feet.\n\nFour other Oysters followed them,\nAnd yet another four;\nAnd thick and fast they came at last,\nAnd more, and more, and more—\nAll hopping through the frothy waves,\nAnd scrambling to the shore.\n\nThe Walrus and the Carpenter\nWalked on a mile or so,\nAnd then they rested on a rock\nConveniently low:\nAnd all the little Oysters stood\nAnd waited in a row.\n\n'The time has come,' the Walrus said,\n'To talk of many things:\nOf shoes—and ships—and sealing-wax—\nOf cabbages—and kings—\nAnd why the sea is boiling hot—\nAnd whether pigs have wings.'\n\n'But wait a bit,' the Oysters cried,\n'Before we have our chat;\nFor some of us are out of breath,\nAnd all of us are fat!'\n'No hurry!' said the Carpenter.\nThey thanked him much for that.\n\n'A loaf of bread,' the Walrus said,\n'Is what we chiefly need:\nPepper and vinegar besides\nAre very good indeed—\nNow if you are ready, Oysters dear,\nWe can begin to feed!\n\n'But not on us!' the Oysters cried,\nTurning a little blue.\n'After such kindness, that would be\nA dismal thing to do!'\n'The night is fine,' the Walrus said.\n'Do you admire the view?\n\n'It was so kind of you to come!\nAnd you are very nice!'\nThe Carpenter said nothing but\n'Cut us another slice:\nI wish you were not quite so deaf—\nI've had to ask you twice!'\n\n'It seems a shame,' the Walrus said,\n'To play them such a trick,\nAfter we've brought them out so far,\nAnd made them trot so quick!'\nThe Carpenter said nothing but\n'The butter's spread too thick!'\n\n'I weep for you,' the Walrus said.\n'I deeply sympathize!\nWith sobs and tears he sorted out\nThose of the largest size,\nHolding his pocket-handkerchief\nBefore his streaming eyes.\n\n'O Oysters,' said the Carpenter,\n'You've had a pleasant run!\nShall we be trotting home again?'\nBut answer came there none—\nAnd this was scarcely odd, because\nThey'd eaten every one.\""
+    },
+    {
+      "slug": "on-his-blindness-milton",
+      "poet": "john-milton",
+      "lang": "en",
+      "title": "On His Blindness",
+      "category": "Life",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/Poems_That_Every_Child_Should_Know/On_His_Blindness",
+      "body": "When I consider how my light is spent\nEre half my days, in this dark world and wide.\nAnd that one talent which is death to hide,\nLodg'd with me useless, though my soul more bent\nTo serve therewith my Maker, and present\nMy true account, lest He, returning, chide;\nDoth God exact day-labour, light denied?\nI fondly ask: but Patience, to prevent\nThat murmur, soon replies, God doth not need\nEither man's work, or His own gifts; who best\nBear His mild yoke, they serve Him best; His state\nIs kingly; thousands at His bidding speed,\nAnd post o'er land and ocean without rest;\nThey also serve who only stand and wait."
+    },
+    {
+      "slug": "the-solitary-reaper-wordsworth",
+      "poet": "william-wordsworth",
+      "lang": "en",
+      "title": "The Solitary Reaper",
+      "category": "Nature",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Poems_(Wordsworth,_1815)/Volume_2/The_Solitary_Reaper",
+      "body": "Behold her, single in the field,\nYon solitary Highland Lass!\nReaping and singing by herself;\nStop here, or gently pass!\nAlone she cuts, and binds the grain,\nAnd sings a melancholy strain;\nO listen! for the Vale profound\nIs overflowing with the sound.\n\nNo Nightingale did ever chaunt\nSo sweetly to reposing bands\nOf Travellers in some shady haunt,\nAmong Arabian Sands:\nNo sweeter voice was ever heard\nIn spring-time from the Cuckoo-bird,\nBreaking the silence of the seas\nAmong the farthest Hebrides.\n\nWill no one tell me what she sings?\nPerhaps the plaintive numbers flow\nFor old, unhappy, far-off things,\nAnd battles long ago:\nOr is it some more humble lay,\nFamiliar matter of to-day?\nSome natural sorrow, loss, or pain,\nThat has been, and may be again!\n\nWhate'er the theme, the Maiden sang\nAs if her song could have no ending;\nI saw her singing at her work,\nAnd o'er the sickle bending;—\nI listened till I had my fill:\nAnd, as I mounted up the hill,\nThe music in my heart I bore,\nLong after it was heard no more."
+    },
+    {
+      "slug": "the-sun-rising-donne",
+      "poet": "john-donne",
+      "lang": "en",
+      "title": "The Sun Rising",
+      "category": "Love",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Sun_Rising",
+      "body": "Busy old fool, unruly Sun,\nWhy dost thou thus,\nThrough windows, and through curtains, call on us?\nMust to thy motions lovers' seasons run?\nSaucy pedantic wretch, go chide\nLate school-boys and sour prentices,\nGo tell court-huntsmen that the king will ride,\nCall country ants to harvest offices;\nLove, all alike, no season knows nor clime,\nNor hours, days, months, which are the rags of time.\n\nThy beams so reverend, and strong\nWhy shouldst thou think?\nI could eclipse and cloud them with a wink,\nBut that I would not lose her sight so long.\nIf her eyes have not blinded thine,\nLook, and to-morrow late tell me,\nWhether both th' Indias of spice and mine\nBe where thou left'st them, or lie here with me.\nAsk for those kings whom thou saw'st yesterday,\nAnd thou shalt hear, \"All here in one bed lay.\"\n\nShe's all states, and all princes I;\nNothing else is;\nPrinces do but play us; compared to this,\nAll honour's mimic, all wealth alchemy.\nThou, Sun, art half as happy as we,\nIn that the world's contracted thus;\nThine age asks ease, and since thy duties be\nTo warm the world, that's done in warming us.\nShine here to us, and thou art everywhere;\nThis bed thy center is, these walls thy sphere."
+    },
+    {
+      "slug": "bury-me-in-a-free-land-harper",
+      "poet": "frances-ellen-watkins-harper",
+      "lang": "en",
+      "title": "Bury Me in a Free Land",
+      "category": "Death",
+      "form": "Rhyme",
+      "source": "https://en.wikisource.org/wiki/Bury_Me_in_a_Free_Land",
+      "body": "You may make my grave wherever you will,\nIn a lowly vale or a lofty hill;\nYou may make it among earth’s humblest graves,\nBut not in a land where men are slaves.\n\nI could not sleep if around my grave\nI heard the steps of a trembling slave;\nHis shadow above my silent tomb\nWould make it a place of fearful gloom.\n\nI could not rest if I heard the tread\nOf a coffle-gang to the shambles led,\nAnd the mother’s shriek of wild despair\nRise like a curse on the trembling air.\n\nI could not rest if I heard the lash\nDrinking her blood at each fearful gash,\nAnd I saw her babes torn from her breast\nLike trembling doves from their parent nest.\n\nI’d shudder and start, if I heard the bay\nOf the bloodhounds seizing their human prey;\nIf I heard the captive plead in vain\nAs they tightened afresh his galling chain.\n\nIf I saw young girls, from their mothers’ arms\nBartered and sold for their youthful charms\nMy eye would flash with a mournful flame,\nMy death-paled cheek grow red with shame.\n\nI would sleep, dear friends, where bloated might\nCan rob no man of his dearest right;\nMy rest shall be calm in any grave,\nWhere none calls his brother a slave.\n\nI ask no monument, proud and high\nTo arrest the gaze of the passers by;\nAll that my yearning spirit craves,\nIs—bury me not in the land of slaves.—"
+    },
+    {
+      "slug": "my-last-duchess-browning",
+      "poet": "robert-browning",
+      "lang": "en",
+      "title": "My Last Duchess",
+      "category": "Death",
+      "form": "Couplet",
+      "source": "https://en.wikisource.org/wiki/My_Last_Duchess",
+      "body": "That's my last Duchess painted on the wall,\nLooking as if she were alive; I call\nThat piece a wonder, now: Frà Pandolf's hands\nWorked busily a day, and there she stands.\nWill't please you sit and look at her? I said\n\"Frà Pandolf,\" by design, for never read\nStrangers like you that pictured countenance,\nThe depth and passion of its earnest glance,\nBut to myself they turned (since none puts by\nThe curtain I have drawn for you, but I)\nAnd seemed as they would ask me, if they durst,\nHow such a glance came there; so not the first\nAre you to turn and ask thus. Sir, 'twas not\nHer husband's presence only, called that spot\nOf joy into the Duchess' cheek: perhaps\nFrà Pandolf chanced to say \"Her mantle laps\n\"Over my Lady's wrist too much,\" or, \"Paint\n\"Must never hope to reproduce the faint\n\"Half-flush that dies along her throat:\" such stuff\nWas courtesy, she thought, and cause enough\nFor calling up that spot of joy. She had\nA heart . . how shall I say? . . too soon made glad,\nToo easily impressed; she liked whate'er\nShe looked on, and her looks went everywhere.\nSir, 'twas all one! My favour at her breast,\nThe dropping of the daylight in the West,\nThe bough of cherries some officious fool\nBroke in the orchard for her, the white mule\nShe rode with round the terrace—all and each\nWould draw from her alike the approving speech,\nOr blush, at least. She thanked men,—good; but thanked\nSomehow . . I know not how . . as if she ranked\nMy gift of a nine hundred years old name\nWith anybody's gift. Who'd stoop to blame\nThis sort of trifling? Even had you skill\nIn speech—(which I have not)—could make your will\nQuite clear to such an one, and say, \"Just this\n\"Or that in you disgusts me; here you miss,\n\"Or there exceed the mark\"–and if she let\nHerself be lessoned so, nor plainly set\nHer wits to yours, forsooth, and made excuse,\n—E'en that would be some stooping, and I chuse\nNever to stoop. Oh, sir, she smiled, no doubt,\nWhene'er I passed her; but who passed without\nMuch the same smile? This grew; I gave commands;\nThen all smiles stopped together. There she stands\nAs if alive. Will't please you rise? We'll meet\nThe company below then. I repeat,\nThe Count your master's known munificence\nIs ample warrant that no just pretence\nOf mine for dowry will be disallowed;\nThough his fair daughter's self, as I avowed\nAt starting, is my object. Nay, we'll go\nTogether down, Sir! Notice Neptune, tho',\nTaming a sea-horse, thought a rarity,\nWhich Claus of Innsbruck cast in bronze for me."
+    },
+    {
+      "slug": "the-darkling-thrush-hardy",
+      "poet": "thomas-hardy",
+      "lang": "en",
+      "title": "The Darkling Thrush",
+      "category": "Hope",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Darkling_Thrush",
+      "body": "I leant upon a coppice gate\nWhen Frost was spectre-gray,\nAnd Winter's dregs made desolate\nThe weakening eye of day.\nThe tangled bine-stems scored the sky\nLike strings of broken lyres,\nAnd all mankind that haunted nigh\nHad sought their household fires.\n\nThe land's sharp features seemed to be\nThe Century's corpse outleant,\nHis crypt the cloudy canopy,\nThe wind his death-lament.\nThe ancient pulse of germ and birth\nWas shrunken hard and dry,\nAnd every spirit upon earth\nSeemed fervorless as I.\n\nAt once a voice arose among\nThe bleak twigs overhead\nIn a full-hearted evensong\nOf joy illimited;\nAn aged thrush, frail, gaunt, and small,\nIn blast-beruffled plume,\nHad chosen thus to fling his soul\nUpon the growing gloom.\n\nSo little cause for carolings\nOf such ecstatic sound\nWas written on terrestrial things\nAfar or nigh around.\nThat I could think there trembled through\nHis happy good-night air\nSome blessed Hope, whereof he knew\nAnd I was unaware."
+    },
+    {
+      "slug": "up-hill-rossetti",
+      "poet": "christina-rossetti",
+      "lang": "en",
+      "title": "Up-Hill",
+      "category": "Hope",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Goblin_Market_and_Other_Poems_(1862)/Up-Hill",
+      "body": "Does the road wind up-hill all the way?\nYes, to the very end.\nWill the day's journey take the whole long day?\nFrom morn to night, my friend.\n\nBut is there for the night a resting-place?\nA roof for when the slow dark hours begin.\nMay not the darkness hide it from my face?\nYou cannot miss that inn.\n\nShall I meet other wayfarers at night?\nThose who have gone before.\nThen must I knock, or call when just in sight?\nThey will not keep you standing at that door.\n\nShall I find comfort, travel-sore and weak?\nOf labour you shall find the sum.\nWill there be beds for me and all who seek?\nYea, beds for all who come."
+    },
+    {
+      "slug": "a-psalm-of-life-longfellow",
+      "poet": "henry-wadsworth-longfellow",
+      "lang": "en",
+      "title": "A Psalm of Life",
+      "category": "Inspirational",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Voices_of_the_Night/A_Psalm_of_Life",
+      "body": "Tell me not, in mournful numbers,\nLife is but an empty dream!—\nFor the soul is dead that slumbers,\nAnd things are not what they seem.\n\nLife is real! Life is earnest!\nAnd the grave is not its goal;\nDust thou art, to dust returnest,\nWas not spoken of the soul.\n\nNot enjoyment, and not sorrow,\nIs our destined end or way;\nBut to act, that each to-morrow\nFind us farther than to-day.\n\nArt is long, and Time is fleeting,\nAnd our hearts, though stout and brave,\nStill, like muffled drums, are beating\nFuneral marches to the grave.\n\nIn the world's broad field of battle,\nIn the bivouac of Life,\nBe not like dumb, driven cattle!\nBe a hero in the strife!\n\nTrust no Future, howe'er pleasant!\nLet the dead Past bury its dead!\nAct,—act in the living Present!\nHeart within, and God o'erhead!\n\nLives of great men all remind us\nWe can make our lives sublime,\nAnd, departing, leave behind us\nFootprints on the sands of time;\n\nFootprints, that perhaps another,\nSailing o'er life's solemn main,\nA forlorn and shipwrecked brother,\nSeeing, shall take heart again.\n\nLet us, then, be up and doing,\nWith a heart for any fate;\nStill achieving, still pursuing,\nLearn to labor and to wait."
+    },
+    {
+      "slug": "first-fig-millay",
+      "poet": "edna-st-vincent-millay",
+      "lang": "en",
+      "title": "First Fig",
+      "category": "Life",
+      "form": "Quatrain",
+      "source": "https://en.wikisource.org/wiki/A_Few_Figs_from_Thistles_(Frank_Shay,_1922)/First_Fig",
+      "body": "My candle burns at both ends;\nIt will not last the night;\nBut ah, my foes, and oh, my friends—\nIt gives a lovely light!"
+    },
+    {
+      "slug": "when-i-heard-the-learnd-astronomer-whitman",
+      "poet": "walt-whitman",
+      "lang": "en",
+      "title": "When I Heard the Learn’d Astronomer",
+      "category": "Night",
+      "form": "Free Verse",
+      "source": "https://en.wikisource.org/wiki/Leaves_of_Grass_(1882)/By_the_Roadside/When_I_Heard_the_Learn%27d_Astronomer",
+      "body": "When I heard the learn'd astronomer,\nWhen the proofs, the figures, were ranged in columns before me,\nWhen I was shown the charts and diagrams, to add, divide, and measure them,\nWhen I sitting heard the astronomer where he lectured with much applause in the lecture-room,\nHow soon unaccountable I became tired and sick,\nTill rising and gliding out I wander'd off by myself,\nIn the mystical moist night-air, and from time to time,\nLook'd up in perfect silence at the stars."
+    },
+    {
+      "slug": "the-owl-and-the-pussy-cat-lear",
+      "poet": "edward-lear",
+      "lang": "en",
+      "title": "The Owl and the Pussy-Cat",
+      "category": "Humor",
+      "form": "Ballad",
+      "source": "https://en.wikisource.org/wiki/Nonsense_Songs,_Stories,_Botany,_and_Alphabets/The_Owl_and_the_Pussy-cat",
+      "body": "The Owl and the Pussy-Cat went to sea\nIn a beautiful pea-green boat,\nThey took some honey, and plenty of money\nWrapped up in a five-pound note.\nThe Owl looked up to the stars above,\nAnd sang to a small guitar,\n\"O lovely Pussy! O Pussy, my love,\nWhat a beautiful Pussy you are,\nYou are,\nYou are!\nWhat a beautiful Pussy you are!\"\n\nPussy said to the Owl, \"You elegant fowl!\nHow charmingly sweet you sing!\nO let us be married! too long we have tarried:\nBut what shall we do for a ring?\"\nThey sailed away, for a year and a day,\nTo the land where the Bong-tree grows\nAnd there in a wood a Piggy-wig stood\nWith a ring at the end of his nose,\nHis nose,\nHis nose,\nWith a ring at the end of his nose.\n\n\"Dear pig, are you willing to sell for one shilling\nYour ring?\" Said the Piggy, \"I will.\"\nSo they took it away, and were married next day\nBy the Turkey who lives on the hill.\nThey dinèd on mince, and slices of quince,\nWhich they ate with a runcible spoon;\nAnd hand in hand, on the edge of the sand,\nThey danced by the light of the moon,\nThe moon,\nThe moon,\nThey danced by the light of the moon."
+    },
+    {
+      "slug": "dulce-et-decorum-est-owen",
+      "poet": "wilfred-owen",
+      "lang": "en",
+      "title": "Dulce et Decorum Est",
+      "category": "Death",
+      "form": "Narrative",
+      "source": "https://en.wikisource.org/wiki/Poems_by_Wilfred_Owen/Dulce_et_Decorum_est",
+      "body": "Bent double, like old beggars under sacks,\nKnock-kneed, coughing like hags, we cursed through sludge,\nTill on the haunting flares we turned our backs\nAnd towards our distant rest began to trudge.\nMen marched asleep. Many had lost their boots\nBut limped on, blood-shod. All went lame; all blind;\nDrunk with fatigue; deaf even to the hoots\nOf gas-shells dropping softly behind.\n\nGas! GAS! Quick, boys!—An ecstasy of fumbling\nFitting the clumsy helmets just in time,\nBut someone still was yelling out and stumbling\nAnd flound'ring like a man in fire or lime.—\nDim, through the misty panes and thick green light,\nAs under a green sea, I saw him drowning.\n\nIn all my dreams before my helpless sight\nHe plunges at me, guttering, choking, drowning.\n\nIf in some smothering dreams you too could pace\nBehind the wagon that we flung him in,\nAnd watch the white eyes writhing in his face,\nHis hanging face, like a devil's sick of sin,\nIf you could hear, at every jolt, the blood\nCome gargling from the froth-corrupted lungs,\nBitter as the cud\nOf vile, incurable sores on innocent tongues,—\nMy friend, you would not tell with such high zest\nTo children ardent for some desperate glory,\nThe old Lie: Dulce et decorum est\nPro patria mori."
+    },
+    {
+      "slug": "dover-beach-arnold",
+      "poet": "matthew-arnold",
+      "lang": "en",
+      "title": "Dover Beach",
+      "category": "Love",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Dover_Beach",
+      "body": "The sea is calm to-night.\nThe tide is full, the moon lies fair\nUpon the straits; on the French coast, the light\nGleams and is gone; the cliffs of England stand,\nGlimmering and vast, out in the tranquil bay.\nCome to the window, sweet is the night-air!\nOnly, from the long line of spray\nWhere the sea meets the moon-blanched sand,\nListen! you hear the grating roar\nOf pebbles which the waves draw back, and fling,\nAt their return, up the high strand,\nBegin and cease, and then again begin,\nWith tremulous cadence slow, and bring\nThe eternal note of sadness in.\n\nSophocles long ago\nHeard it on the Ægean, and it brought\nInto his mind the turbid ebb and flow\nOf human misery: we\nFind also in the sound a thought,\nHearing it by this distant northern sea.\n\nThe sea of faith\nWas once, too, at the full, and round earth's shore\nLay like the folds of a bright girdle furled.\nBut now I only hear\nIts melancholy, long, withdrawing roar,\nRetreating, to the breath\nOf the night-wind, down the vast edges drear\nAnd naked shingles of the world.\n\nAh, love, let us be true\nTo one another! for the world, which seems\nTo lie before us like a land of dreams,\nSo various, so beautiful, so new,\nHath really neither joy, nor love, nor light,\nNor certitude, nor peace, nor help for pain;\nAnd we are here as on a darkling plain\nSwept with confused alarms of struggle and flight,\nWhere ignorant armies clash by night."
+    },
+    {
+      "slug": "barter-teasdale",
+      "poet": "sara-teasdale",
+      "lang": "en",
+      "title": "Barter",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Love_Songs_(1917)/Barter",
+      "body": "Life has loveliness to sell,\nAll beautiful and splendid things,\nBlue waves whitened on a cliff,\nSoaring fire that sways and sings,\nAnd children's faces looking up\nHolding wonder like a cup.\n\nLife has loveliness to sell,\nMusic like a curve of gold,\nScent of pine trees in the rain,\nEyes that love you, arms that hold,\nAnd for your spirit's still delight,\nHoly thoughts that star the night.\n\nSpend all you have for loveliness,\nBuy it and never count the cost;\nFor one white singing hour of peace\nCount many a year of strife well lost,\nAnd for a breath of ecstasy\nGive all you have been, or could be."
+    },
+    {
+      "slug": "where-the-mind-is-without-fear-tagore",
+      "poet": "rabindranath-tagore",
+      "lang": "en",
+      "title": "Where the Mind Is Without Fear (Gitanjali 35)",
+      "category": "Hope",
+      "form": "Free Verse",
+      "source": "https://en.wikisource.org/wiki/Gitanjali/35",
+      "body": "Where the mind is without fear and the head is held high;\nWhere knowledge is free;\nWhere the world has not been broken up into fragments by narrow domestic walls;\nWhere words come out from the depth of truth;\nWhere tireless striving stretches its arms towards perfection;\nWhere the clear stream of reason has not lost its way into the dreary desert sand of dead habit;\nWhere the mind is led forward by thee into ever-widening thought and action—\nInto that heaven of freedom, my Father, let my country awake."
+    },
+    {
+      "slug": "ulysses-tennyson",
+      "poet": "alfred-tennyson",
+      "lang": "en",
+      "title": "Ulysses",
+      "category": "Life",
+      "form": "Blank Verse",
+      "source": "https://en.wikisource.org/wiki/Ulysses_(Tennyson)",
+      "body": "It little profits that an idle king,\nBy this still hearth, among these barren crags,\nMatch'd with an aged wife, I mete and dole\nUnequal laws unto a savage race,\nThat hoard, and sleep, and feed, and know not me.\nI cannot rest from travel: I will drink\nLife to the lees: all times I have enjoy'd\nGreatly, have suffer'd greatly, both with those\nThat loved me, and alone; on shore, and when\nThro' scudding drifts the rainy Hyades\nVext the dim sea: I am become a name;\nFor always roaming with a hungry heart\nMuch have I seen and known; cities of men\nAnd manners, climates, councils, governments,\nMyself not least, but honour'd of them all;\nAnd drunk delight of battle with my peers,\nFar on the ringing plains of windy Troy.\nI am a part of all that I have met;\nYet all experience is an arch wherethro'\nGleams that untravell'd world, whose margin fades\nFor ever and for ever when I move.\nHow dull it is to pause, to make an end,\nTo rust unburnish'd, not to shine in use!\nAs tho' to breathe were life. Life piled on life\nWere all too little, and of one to me\nLittle remains: but every hour is saved\nFrom that eternal silence, something more,\nA bringer of new things; and vile it were\nFor some three suns to store and hoard myself,\nAnd this gray spirit yearning in desire\nTo follow knowledge, like a sinking star,\nBeyond the utmost bound of human thought.\n\nThis is my son, mine own Telemachus,\nTo whom I leave the sceptre and the isle—\nWell-loved of me, discerning to fulfil\nThis labour, by slow prudence to make mild\nA rugged people, and thro' soft degrees\nSubdue them to the useful and the good.\nMost blameless is he, centred in the sphere\nOf common duties, decent not to fail\nIn offices of tenderness, and pay\nMeet adoration to my household gods\nWhen I am gone. He works his work, I mine.\n\nThere lies the port: the vessel puffs her sail:\nThere gloom the dark broad seas. My mariners,\nSouls that have toil'd, and wrought, and thought with me—\nThat ever with a frolic welcome took\nThe thunder and the sunshine, and opposed\nFree hearts, free foreheads—you and I are old;\nOld age hath yet his honour and his toil;\nDeath closes all: but something ere the end,\nSome work of noble note, may yet be done,\nNot unbecoming men that strove with Gods.\nThe lights begin to twinkle from the rocks:\nThe long day wanes: the slow moon climbs: the deep\nMoans round with many voices. Come, my friends,\n'Tis not too late to seek a newer world.\nPush off, and sitting well in order smite\nThe sounding furrows; for my purpose holds\nTo sail beyond the sunset, and the baths\nOf all the western stars, until I die.\nIt may be that the gulfs will wash us down:\nIt may be we shall touch the Happy Isles,\nAnd see the great Achilles, whom we knew.\nTho' much is taken, much abides; and tho'\nWe are not now that strength which in old days\nMoved earth and heaven; that which we are, we are;\nOne equal temper of heroic hearts,\nMade weak by time and fate, but strong in will\nTo strive, to seek, to find, and not to yield."
+    },
+    {
+      "slug": "we-wear-the-mask-dunbar",
+      "poet": "paul-laurence-dunbar",
+      "lang": "en",
+      "title": "We Wear the Mask",
+      "category": "Life",
+      "form": "Rhyme",
+      "source": "https://en.wikisource.org/wiki/The_Complete_Poems_of_Paul_Laurence_Dunbar/We_Wear_the_Mask",
+      "body": "We wear the mask that grins and lies,\nIt hides our cheeks and shades our eyes,--\nThis debt we pay to human guile;\nWith torn and bleeding hearts we smile,\nAnd mouth with myriad subtleties.\n\nWhy should the world be over-wise,\nIn counting all our tears and sighs?\nNay, let them only see us, while\nWe wear the mask.\n\nWe smile, but, O great Christ, our cries\nTo thee from tortured souls arise.\nWe sing, but oh the clay is vile\nBeneath our feet, and long the mile;\nBut let the world dream otherwise,\nWe wear the mask!"
+    },
+    {
+      "slug": "sonnet-29-shakespeare",
+      "poet": "william-shakespeare",
+      "lang": "en",
+      "title": "Sonnet 29",
+      "category": "Love",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/Shakespeare%27s_Sonnets_(1883)/Sonnet_29",
+      "body": "When, in disgrace with fortune and men's eyes,\nI all alone beweep my outcast state,\nAnd trouble deaf heaven with my bootless cries,\nAnd look upon myself and curse my fate,\nWishing me like to one more rich in hope,\nFeatur'd like him, like him with friends possess'd,\nDesiring this man's art and that man's scope,\nWith what I most enjoy contented least;\nYet in these thoughts my self almost despising,\nHaply I think on thee, and then my state,\nLike to the lark at break of day arising\nFrom sullen earth, sings hymns at heaven's gate:\nFor thy sweet love remember'd such wealth brings\nThat then I scorn to change my state with kings."
+    },
+    {
+      "slug": "solitude-wilcox",
+      "poet": "ella-wheeler-wilcox",
+      "lang": "en",
+      "title": "Solitude",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Poems_of_Passion/Solitude",
+      "body": "Laugh, and the world laughs with you;\nWeep, and you weep alone,\nFor the sad old earth must borrow its mirth,\nBut has trouble enough of its own.\nSing, and the hills will answer;\nSigh, it is lost on the air,\nThe echoes bound to a joyful sound,\nBut shrink from voicing care.\n\nRejoice, and men will seek you;\nGrieve, and they turn and go.\nThey want full measure of all your pleasure,\nBut they do not need your woe\nBe glad, and your friends are many;\nBe sad, and you lose them all,—\nThere are none to decline your nectar'd wine,\nBut alone you must drink life's gall.\n\nFeast, and your halls are crowded;\nFast, and the world goes by.\nSucceed and give, and it helps you live,\nBut no man can help you die.\nThere is room in the halls of pleasure\nFor a large and lordly train,\nBut one by one we must all file on\nThrough the narrow aisles of pain."
+    },
+    {
+      "slug": "the-lake-isle-of-innisfree-yeats",
+      "poet": "wb-yeats",
+      "lang": "en",
+      "title": "The Lake Isle of Innisfree",
+      "category": "Nature",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Lake_Isle_of_Innisfree",
+      "body": "I will arise and go now, and go to Innisfree,\nAnd a small cabin build there, of clay and wattles made:\nNine bean-rows will I have there, a hive for the honey-bee,\nAnd live alone in the bee-loud glade.\n\nAnd I shall have some peace there, for peace comes dropping slow,\nDropping from the veils of the morning to where the cricket sings;\nThere midnight's all a glimmer, and noon a purple glow,\nAnd evening full of the linnet's wings.\n\nI will arise and go now, for always night and day\nI hear lake water lapping with low sounds by the shore;\nWhile I stand on the roadway, or on the pavements grey,\nI hear it in the deep heart's core."
+    },
+    {
+      "slug": "if-we-must-die-mckay",
+      "poet": "claude-mckay",
+      "lang": "en",
+      "title": "If We Must Die",
+      "category": "Inspirational",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/Harlem_Shadows/If_We_Must_Die",
+      "body": "If we must die, let it not be like hogs\nHunted and penned in an inglorious spot,\nWhile round us bark the mad and hungry dogs,\nMaking their mock at our accursèd lot.\nIf we must die, O let us nobly die,\nSo that our precious blood may not be shed\nIn vain; then even the monsters we defy\nShall be constrained to honor us though dead!\nO kinsmen! we must meet the common foe!\nThough far outnumbered let us show us brave,\nAnd for their thousand blows deal one death-blow!\nWhat though before us lies the open grave?\nLike men we'll face the murderous, cowardly pack,\nPressed to the wall, dying, but fighting back!"
+    },
+    {
+      "slug": "wild-nights-dickinson",
+      "poet": "emily-dickinson",
+      "lang": "en",
+      "title": "Wild Nights! Wild Nights!",
+      "category": "Love",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/The_Complete_Poems_of_Emily_Dickinson/Wild_nights!_Wild_nights!",
+      "body": "Wild nights! Wild nights!\nWere I with thee,\nWild nights should be\nOur luxury!\n\nFutile the winds\nTo a heart in port,—\nDone with the compass,\nDone with the chart.\n\nRowing in Eden!\nAh! the sea!\nMight I but moor\nTo-night in thee!"
+    },
+    {
+      "slug": "kubla-khan-coleridge",
+      "poet": "samuel-taylor-coleridge",
+      "lang": "en",
+      "title": "Kubla Khan",
+      "category": "Nature",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Oxford_Book_of_English_Verse_1250-1900/Kubla_Khan",
+      "body": "In Xanadu did Kubla Khan\nA stately pleasure-dome decree:\nWhere Alph, the sacred river, ran\nThrough caverns measureless to man\nDown to a sunless sea.\nSo twice five miles of fertile ground\nWith walls and towers were girdled round:\nAnd there were gardens bright with sinuous rills\nWhere blossom'd many an incense-bearing tree;\nAnd here were forests ancient as the hills,\nEnfolding sunny spots of greenery.\n\nBut O, that deep romantic chasm which slanted\nDown the green hill athwart a cedarn cover!\nA savage place! as holy and enchanted\nAs e'er beneath a waning moon was haunted\nBy woman wailing for her demon-lover!\nAnd from this chasm, with ceaseless turmoil seething,\nAs if this earth in fast thick pants were breathing,\nA mighty fountain momently was forced;\nAmid whose swift half-intermitted burst\nHuge fragments vaulted like rebounding hail,\nOr chaffy grain beneath the thresher's flail:\nAnd 'mid these dancing rocks at once and ever\nIt flung up momently the sacred river.\nFive miles meandering with a mazy motion\nThrough wood and dale the sacred river ran,\nThen reach'd the caverns measureless to man,\nAnd sank in tumult to a lifeless ocean:\nAnd 'mid this tumult Kubla heard from far\nAncestral voices prophesying war!\n\nThe shadow of the dome of pleasure\nFloated midway on the waves;\nWhere was heard the mingled measure\nFrom the fountain and the caves.\nIt was a miracle of rare device,\nA sunny pleasure-dome with caves of ice!\n\nA damsel with a dulcimer\nIn a vision once I saw:\nIt was an Abyssinian maid,\nAnd on her dulcimer she play'd,\nSinging of Mount Abora.\nCould I revive within me,\nHer symphony and song,\nTo such a deep delight 'twould win me,\nThat with music loud and long,\nI would build that dome in air,\nThat sunny dome! those caves of ice!\nAnd all who heard should see them there,\nAnd all should cry, Beware! Beware!\nHis flashing eyes, his floating hair!\nWeave a circle round him thrice,\nAnd close your eyes with holy dread,\nFor he on honey-dew hath fed,\nAnd drunk the milk of Paradise."
+    },
+    {
+      "slug": "the-new-colossus-lazarus",
+      "poet": "emma-lazarus",
+      "lang": "en",
+      "title": "The New Colossus",
+      "category": "Hope",
+      "form": "Sonnet",
+      "source": "https://en.wikisource.org/wiki/The_New_Colossus",
+      "body": "Not like the brazen giant of Greek fame,\nWith conquering limbs astride from land to land;\nHere at our sea-washed, sunset gates shall stand\nA mighty woman with a torch, whose flame\nIs the imprisoned lightning, and her name\nMother of Exiles. From her beacon-hand\nGlows world-wide welcome; her mild eyes command\nThe air-bridged harbor that twin cities frame.\n\n\"Keep, ancient lands, your storied pomp!\" cries she\nWith silent lips. \"Give me your tired, your poor,\nYour huddled masses yearning to breathe free,\nThe wretched refuse of your teeming shore.\nSend these, the homeless, tempest-tost to me,\nI lift my lamp beside the golden door!\""
+    },
+    {
+      "slug": "ode-to-a-nightingale-keats",
+      "poet": "john-keats",
+      "lang": "en",
+      "title": "Ode to a Nightingale",
+      "category": "Nature",
+      "form": "Ode",
+      "source": "https://en.wikisource.org/wiki/Keats%3B_poems_published_in_1820/Ode_to_a_Nightingale",
+      "body": "My heart aches, and a drowsy numbness pains\nMy sense, as though of hemlock I had drunk,\nOr emptied some dull opiate to the drains\nOne minute past, and Lethe-wards had sunk:\n'Tis not through envy of thy happy lot,\nBut being too happy in thine happiness,--\nThat thou, light-winged Dryad of the trees,\nIn some melodious plot\nOf beechen green, and shadows numberless,\nSingest of summer in full-throated ease.\n\nO, for a draught of vintage! that hath been\nCool'd a long age in the deep-delved earth,\nTasting of Flora and the country green,\nDance, and Provençal song, and sunburnt mirth!\nO for a beaker full of the warm South,\nFull of the true, the blushful Hippocrene,\nWith beaded bubbles winking at the brim,\nAnd purple-stained mouth;\nThat I might drink, and leave the world unseen,\nAnd with thee fade away into the forest dim:\n\nFade far away, dissolve, and quite forget\nWhat thou among the leaves hast never known,\nThe weariness, the fever, and the fret\nHere, where men sit and hear each other groan;\nWhere palsy shakes a few, sad, last gray hairs,\nWhere youth grows pale, and spectre-thin, and dies;\nWhere but to think is to be full of sorrow\nAnd leaden-eyed despairs,\nWhere Beauty cannot keep her lustrous eyes,\nOr new Love pine at them beyond to-morrow.\n\nAway! away! for I will fly to thee,\nNot charioted by Bacchus and his pards,\nBut on the viewless wings of Poesy,\nThough the dull brain perplexes and retards:\nAlready with thee! tender is the night,\nAnd haply the Queen-Moon is on her throne,\nCluster'd around by all her starry Fays;\nBut here there is no light,\nSave what from heaven is with the breezes blown\nThrough verdurous glooms and winding mossy ways.\n\nI cannot see what flowers are at my feet,\nNor what soft incense hangs upon the boughs,\nBut, in embalmed darkness, guess each sweet\nWherewith the seasonable month endows\nThe grass, the thicket, and the fruit-tree wild;\nWhite hawthorn, and the pastoral eglantine;\nFast fading violets cover'd up in leaves;\nAnd mid-May's eldest child,\nThe coming musk-rose, full of dewy wine,\nThe murmurous haunt of flies on summer eves.\n\nDarkling I listen; and, for many a time\nI have been half in love with easeful Death,\nCall'd him soft names in many a mused rhyme,\nTo take into the air my quiet breath;\nNow more than ever seems it rich to die,\nTo cease upon the midnight with no pain,\nWhile thou art pouring forth thy soul abroad\nIn such an ecstasy!\nStill wouldst thou sing, and I have ears in vain—\nTo thy high requiem become a sod.\n\nThou wast not born for death, immortal Bird!\nNo hungry generations tread thee down;\nThe voice I hear this passing night was heard\nIn ancient days by emperor and clown:\nPerhaps the self-same song that found a path\nThrough the sad heart of Ruth, when, sick for home,\nShe stood in tears amid the alien corn;\nThe same that oft-times hath\nCharm'd magic casements, opening on the foam\nOf perilous seas, in faery lands forlorn.\n\nForlorn! the very word is like a bell\nTo toll me back from thee to my sole self!\nAdieu! the fancy cannot cheat so well\nAs she is fam'd to do, deceiving elf.\nAdieu! adieu! thy plaintive anthem fades\nPast the near meadows, over the still stream,\nUp the hill-side; and now 'tis buried deep\nIn the next valley-glades:\nWas it a vision, or a waking dream?\nFled is that music:—Do I wake or sleep?"
+    },
+    {
+      "slug": "love-and-friendship-bronte",
+      "poet": "emily-bronte",
+      "lang": "en",
+      "title": "Love and Friendship",
+      "category": "Friendship",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Love_and_Friendship_(Bront%C3%AB)",
+      "body": "Love is like the wild rose-brier;\nFriendship like the holly-tree.\nThe holly is dark when the rose-brier blooms,\nBut which will bloom most constantly?\n\nThe wild rose-brier is sweet in spring,\nIts summer blossoms scent the air;\nYet wait till winter comes again,\nAnd who will call the wild-brier fair!\n\nThen, scorn the silly rose-wreath now,\nAnd deck thee with the holly's sheen,\nThat, when December blights thy brow,\nHe still may leave thy garland green."
+    },
+    {
+      "slug": "invictus-henley",
+      "poet": "william-ernest-henley",
+      "lang": "en",
+      "title": "Invictus",
+      "category": "Inspirational",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Oxford_Book_of_English_Verse_1250-1900/Invictus",
+      "body": "Out of the night that covers me,\nBlack as the pit from pole to pole,\nI thank whatever gods may be\nFor my unconquerable soul.\n\nIn the fell clutch of circumstance\nI have not winced nor cried aloud.\nUnder the bludgeonings of chance\nMy head is bloody, but unbow'd.\n\nBeyond this place of wrath and tears\nLooms but the Horror of the shade,\nAnd yet the menace of the years\nFinds and shall find me unafraid.\n\nIt matters not how strait the gate,\nHow charged with punishments the scroll,\nI am the master of my fate:\nI am the captain of my soul."
+    },
+    {
+      "slug": "the-raven-poe",
+      "poet": "edgar-allan-poe",
+      "lang": "en",
+      "title": "The Raven",
+      "category": "Loss",
+      "form": "Narrative",
+      "source": "https://en.wikisource.org/wiki/The_Raven_and_Other_Poems/The_Raven",
+      "body": "Once upon a midnight dreary, while I pondered, weak and weary,\nOver many a quaint and curious volume of forgotten lore,\nWhile I nodded, nearly napping, suddenly there came a tapping,\nAs of some one gently rapping, rapping at my chamber door.\n\"'Tis some visiter,\" I muttered, \"tapping at my chamber door—\nOnly this, and nothing more.\"\n\nAh, distinctly I remember it was in the bleak December,\nAnd each separate dying ember wrought its ghost upon the floor.\nEagerly I wished the morrow;—vainly I had sought to borrow\nFrom my books surcease of sorrow—sorrow for the lost Lenore—\nFor the rare and radiant maiden whom the angels name Lenore—\nNameless here for evermore.\n\nAnd the silken sad uncertain rustling of each purple curtain\nThrilled me—filled me with fantastic terrors never felt before;\nSo that now, to still the beating of my heart, I stood repeating\n\"'Tis some visiter entreating entrance at my chamber door—\nSome late visiter entreating entrance at my chamber door;—\nThis it is, and nothing more.\"\n\nPresently my soul grew stronger; hesitating then no longer,\n\"Sir,\" said I, \"or Madam, truly your forgiveness I implore;\nBut the fact is I was napping, and so gently you came rapping,\nAnd so faintly you came tapping, tapping at my chamber door,\nThat I scarce was sure I heard you\"—here I opened wide the door;——\nDarkness there, and nothing more.\n\nDeep into that darkness peering, long I stood there wondering, fearing,\nDoubting, dreaming dreams no mortal ever dared to dream before;\nBut the silence was unbroken, and the darkness gave no token,\nAnd the only word there spoken was the whispered word, \"Lenore!\"\nThis I whispered, and an echo murmured back the word, \"Lenore!\"\nMerely this, and nothing more.\n\nBack into the chamber turning, all my soul within me burning,\nSoon I heard again a tapping somewhat louder than before.\n\"Surely,\" said I, \"surely that is something at my window lattice;\nLet me see, then, what thereat is, and this mystery explore—\nLet my heart be still a moment and this mystery explore;—\n'Tis the wind and nothing more!\"\n\nOpen here I flung the shutter, when, with many a flirt and flutter,\nIn there stepped a stately raven of the saintly days of yore;\nNot the least obeisance made he; not an instant stopped or stayed he;\nBut, with mien of lord or lady, perched above my chamber door—\nPerched upon a bust of Pallas just above my chamber door—\nPerched, and sat, and nothing more.\n\nThen this ebony bird beguiling my sad fancy into smiling,\nBy the grave and stern decorum of the countenance it wore,\n\"Though thy crest be shorn and shaven, thou,\" I said, \"art sure no craven,\nGhastly grim and ancient raven wandering from the Nightly shore—\nTell me what thy lordly name is on the Night's Plutonian shore!\"\nQuoth the raven, \"Nevermore.\"\n\nMuch I marvelled this ungainly fowl to hear discourse so plainly,\nThough its answer little meaning—little relevancy bore;\nFor we cannot help agreeing that no living human being\nEver yet was blessed with seeing bird above his chamber door—\nBird or beast upon the sculptured bust above his chamber door,\nWith such name as \"Nevermore.\"\n\nBut the raven, sitting lonely on the placid bust, spoke only\nThat one word, as if his soul in that one word he did outpour.\nNothing farther then he uttered—not a feather then he fluttered—\nTill I scarcely more than muttered \"Other friends have flown before—\nOn the morrow he will leave me, as my hopes have flown before.\"\nThen the bird said \"Nevermore.\"\n\nStartled at the stillness broken by reply so aptly spoken,\n\"Doubtless,\" said I, \"what it utters is its only stock and store\nCaught from some unhappy master whom unmerciful Disaster\nFollowed fast and followed faster till his songs one burden bore—\nTill the dirges of his Hope that melancholy burden bore\nOf 'Never—nevermore.'\"\n\nBut the raven still beguiling all my sad soul into smiling,\nStraight I wheeled a cushioned seat in front of bird, and bust and door;\nThen, upon the velvet sinking, I betook myself to linking\nFancy unto fancy, thinking what this ominous bird of yore—\nWhat this grim, ungainly, ghastly, gaunt, and ominous bird of yore\nMeant in croaking \"Nevermore.\"\n\nThis I sat engaged in guessing, but no syllable expressing\nTo the fowl whose fiery eyes now burned into my bosom's core;\nThis and more I sat divining, with my head at ease reclining\nOn the cushion's velvet lining that the lamplight gloated o'er,\nBut whose velvet violet lining with the lamplight gloating o'er,\nShe shall press, ah, nevermore!\n\nThen, methought, the air grew denser, perfumed from an unseen censer\nSwung by angels whose faint foot-falls tinkled on the tufted floor.\n\"Wretch,\" I cried, \"thy God hath lent thee—by these angels he hath sent thee\nRespite—respite and nepenthe from thy memories of Lenore!\nQuaff, oh quaff this kind nepenthe and forget this lost Lenore!\"\nQuoth the raven, \"Nevermore.\"\n\n\"Prophet!\" said I, \"thing of evil!—prophet still, if bird or devil!—\nWhether Tempter sent, or whether tempest tossed thee here ashore,\nDesolate yet all undaunted, on this desert land enchanted—\nOn this home by Horror haunted—tell me truly, I implore—\nIs there—is there balm in Gilead?—tell me—tell me, I implore!\"\nQuoth the raven, \"Nevermore.\"\n\n\"Prophet!\" said I, \"thing of evil—prophet still, if bird or devil!\nBy that Heaven that bends above us—by that God we both adore—\nTell this soul with sorrow laden if, within the distant Aidenn,\nIt shall clasp a sainted maiden whom the angels name Lenore—\nClasp a rare and radiant maiden whom the angels name Lenore.\"\nQuoth the raven, \"Nevermore.\"\n\n\"Be that word our sign of parting, bird or fiend!\" I shrieked, upstarting—\n\"Get thee back into the tempest and the Night's Plutonian shore!\nLeave no black plume as a token of that lie thy soul hath spoken!\nLeave my loneliness unbroken!—quit the bust above my door!\nTake thy beak from out my heart, and take thy form from off my door!\"\nQuoth the raven, \"Nevermore.\"\n\nAnd the raven, never flitting, still is sitting, still is sitting\nOn the pallid bust of Pallas just above my chamber door;\nAnd his eyes have all the seeming of a demon's that is dreaming,\nAnd the lamp-light o'er him streaming throws his shadow on the floor;\nAnd my soul from out that shadow that lies floating on the floor\nShall be lifted—nevermore!"
+    }
+  ]
+}

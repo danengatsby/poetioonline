@@ -1,0 +1,28 @@
+.access-log{margin:24px 0;min-width:0}
+.access-log h2{margin:0}
+.access-log p{margin:6px 0 16px}
+.access-log .access-line,.access-log .access-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.access-log .access-line{justify-content:space-between}
+.access-log .access-filter input{flex:2 1 270px;min-width:0}
+.access-log .access-filter select{flex:1 1 175px;min-width:0}
+.access-log [data-pager]{margin:16px 0 10px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.access-log button:disabled{opacity:.5;cursor:default}
+.access-log table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.9rem;line-height:1.45}
+.access-log th,.access-log td{padding:10px;text-align:left;overflow-wrap:anywhere;vertical-align:top;border-bottom:1px solid var(--line)}
+.access-log th{background:var(--soft);color:var(--brand)}
+.access-log th:nth-child(3){width:14%}
+.access-log th:nth-child(4),.access-log th:nth-child(6){width:19%}
+.access-log tr:nth-child(even){background:var(--bg)}
+.access-log time{font-variant-numeric:tabular-nums}
+.access-log time strong{display:block}
+.access-log bdi{font: .85rem/1.5 ui-monospace,monospace}
+@media (max-width:850px){
+  .access-log.card{padding:14px}
+  .access-log thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .access-log table,.access-log tbody,.access-log tr{display:block}
+  .access-log tr{border:1px solid var(--line);border-radius:8px;margin-bottom:12px;padding:8px}
+  .access-log td{display:grid;grid-template-columns:36% minmax(0,1fr);gap:8px;border:0;padding:4px 0}
+  .access-log td::before{content:attr(data-label);font-weight:600;color:var(--brand)}
+  .access-log time strong{display:inline}
+  .access-log .access-filter button{flex:1 0 auto}
+}

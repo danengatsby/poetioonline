@@ -1,0 +1,23 @@
+# Local databases, visitor logs, uploaded media and recovery archives
+/data/
+/backups/
+*.db
+*.db-*
+*.sqlite-*
+*.mmdb
+*.mmdb.gz
+*.bak*
+*.log
+*.next
+
+# Credentials are provisioned outside the source tree
+.env
+.env.*
+!.env.example
+edition-smtp
+*.pem
+*.key
+
+# Development tools
+node_modules/
+__pycache__/

@@ -1,0 +1,2 @@
+# POETIO (poetio.online) daily SQLite, application and deployment backup. Keep the latest 14 archives.
+17 3 * * * /var/www/poemnest/backup.sh >> /var/www/poemnest/backups/backup.log 2>&1

@@ -1,0 +1,107 @@
+/* Shared route labels and submission categories for browser and server. */
+(function (root) {
+  'use strict';
+  const titles = {
+    '': ['Portal de poezie', 'Poetry portal'],
+    read: ['Citește la rând', 'Read another poem'],
+    subscriptions: ['Abonări la lectură', 'Reading subscriptions'],
+    weekly: ['Poezia săptămânii', 'Poem of the week'],
+    map: ['Harta poeților', 'Poetry world map'],
+    jewish: ['Poezie evreiască', 'Jewish poetry'],
+    people: ['Citate de la personalități', 'Quotes by notable people'],
+    tests: ['Teste pentru clasă', 'Classroom assessments'],
+    ideas: ['Votează ideile comunității', 'Vote for improvements'],
+    analyses: ['Analize literare', 'Literary analysis'],
+    daily: ['Clasicul zilei', 'Daily classic'],
+    member: ['Poeziile membrilor pe teme', 'Member poems by topic'],
+    classic: ['Poezii celebre pe teme', 'Classic poems by topic'],
+    english: ['Poezii ale autorilor englezi', 'Poems by English poets'],
+    haiku: ['Haiku celebre', 'Classic haiku'],
+    biographies: ['Biografii de poeți', 'Poet biographies'],
+    popular: ['Poeți clasici populari', 'Popular classic poets'],
+    women: ['Poete în clasament', 'Ranked women poets'],
+    romantic: ['Poeți romantici', 'Romantic poets'],
+    metaphysical: ['Poeți metafizici', 'Metaphysical poets'],
+    spanish: ['Poeți de limbă spaniolă', 'Spanish-language poets'],
+    books: ['Autori de cărți', 'Book authors'],
+    anthology: ['Apeluri pentru antologii', 'Anthology calls'],
+    articles: ['Catalog de articole', 'Article directory'],
+    stories: ['Povestiri', 'Short stories'],
+    classifieds: ['Anunțuri active', 'Open listings'],
+    quotes: ['Citate și autori', 'Quotes and authors'],
+    contests: ['Organizează un concurs', 'Host a contest'],
+    results: ['Jurizare și rezultate', 'Judging and results'],
+    duels: ['Dueluri online', 'Online duels'],
+    challenges: ['Clasamentul provocărilor', 'Challenge leaderboard'],
+    volume: ['Top 100 după numărul de poezii', 'Top 100 by poem count'],
+    monthly: ['Publicări în 30 de zile', 'Poems in 30 days'],
+    points: ['Contribuții în 14 zile', 'Contributions in 14 days'],
+    winners: ['Premianții ultimelor 6 luni', 'Contest leaders over six months'],
+    online: ['Membri online', 'Members online'],
+    memorial: ['In memoriam · Comunitate', 'In memoriam · Community'],
+    gifts: ['Oferă Premium', 'Give Premium'],
+    promote: ['Promovează POETIO', 'Link to POETIO'],
+    counter: ['Numără cuvinte și caractere', 'Word and character counter'],
+    words: ['Cuvinte aleatorii', 'Random words'],
+    studio: ['Atelier vizual', 'Visual poetry studio'],
+    search: ['Caută cuvintele', 'Word search'],
+    hangman: ['Spânzurătoarea', 'Hangman'],
+    writing: ['Cum scrii o poezie', 'How to write a poem'],
+    copyright: ['Ghid de drepturi de autor', 'Copyright guide'],
+    moderation: ['Politica de moderare', 'Moderation policy'],
+  };
+  const groups = [
+    ['Lectură', 'Reading', 'read daily weekly subscriptions member classic english haiku jewish analyses'],
+    [
+      'Poeți și curente',
+      'Poets and movements',
+      'map biographies popular women romantic metaphysical spanish',
+    ],
+    [
+      'Bibliotecă și publicații',
+      'Library and publications',
+      'books anthology articles stories classifieds quotes people',
+    ],
+    [
+      'Competiții și clasamente',
+      'Contests and rankings',
+      'contests results duels challenges volume monthly points winners',
+    ],
+    ['Comunitate', 'Community', 'online memorial gifts promote ideas'],
+    ['Atelier și jocuri', 'Workshop and games', 'counter words studio search hangman'],
+    ['Ghiduri și reguli', 'Guides and rules', 'tests writing copyright moderation'],
+  ];
+  const genres = {
+    classifieds: ['event', 'book', 'call', 'workshop', 'other'],
+    stories: ['short', 'flash', 'memoir', 'fable', 'other'],
+    articles: ['essay', 'craft', 'review', 'interview', 'other'],
+  };
+  const names = {
+    event: ['Eveniment', 'Event'],
+    book: ['Carte', 'Book'],
+    call: ['Apel', 'Call'],
+    workshop: ['Atelier', 'Workshop'],
+    short: ['Povestire', 'Short story'],
+    flash: ['Proză foarte scurtă', 'Flash fiction'],
+    memoir: ['Memorii', 'Memoir'],
+    fable: ['Fabulă', 'Fable'],
+    essay: ['Eseu', 'Essay'],
+    craft: ['Tehnică', 'Craft'],
+    review: ['Recenzie', 'Review'],
+    interview: ['Interviu', 'Interview'],
+    other: ['Altele', 'Other'],
+  };
+  const ideas = {
+    translation: ['Atelier de traducere în perechi', 'Paired translation workshop'],
+    collections: ['Rafturi de lectură personalizate', 'Custom reading shelves'],
+    annotation: ['Comentarii pe versuri selectate', 'Notes on individual lines'],
+    calendar: ['Calendar de lecturi și evenimente', 'Reading and event calendar'],
+    schools: ['Portofolii pentru clase', 'Classroom portfolios'],
+    podcasts: ['Serii de lecturi audio', 'Audio reading series'],
+    themes: ['Teme de scriere propuse de membri', 'Member writing prompts'],
+    recitals: ['Recitaluri online', 'Online recitals'],
+  };
+  const data = { titles, groups, genres, names, ideas };
+  if (typeof module !== 'undefined' && module.exports) module.exports = data;
+  else root.PN.portal = data;
+})(globalThis);

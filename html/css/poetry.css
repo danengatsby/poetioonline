@@ -1,0 +1,443 @@
+/* POETIO portal */
+.pt-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 8px 0 16px;
+  padding: 8px 0;
+  border-block: 1px solid #d5e2ed;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.pt-context a {
+  padding-block: 4px;
+}
+.pt-page {
+  max-width: 940px;
+}
+.pt-page .res-panel {
+  margin-block: 14px;
+}
+.pt-page .res-top {
+  border-bottom: 2px solid #266391;
+  margin-bottom: 16px;
+}
+.pt-page [data-item] {
+  padding: 18px 4px;
+  border-bottom: 1px solid #d8e2eb;
+}
+.pt-page [data-item] h2 {
+  font-size: 1.28rem;
+  margin: 0.25rem 0;
+}
+.pt-page .res-rank li {
+  border-bottom: 1px solid #d8e2eb;
+  padding: 10px 0;
+}
+.pt-page .res-rank small {
+  display: block;
+  color: #465d74;
+}
+.pt-page details {
+  margin: 18px 0;
+}
+.pt-page summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #164873;
+}
+.pt-form {
+  margin: 12px 0;
+  max-width: 700px;
+}
+.pt-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  padding: 14px;
+  background: #edf5fc;
+  border-radius: 6px;
+}
+.pt-filter label {
+  flex: 1 0 145px;
+}
+.pt-page label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+}
+.pt-page :is(textarea, select, input):not([type='checkbox']) {
+  display: block;
+  margin: 4px 0;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+.pt-page textarea {
+  min-height: 110px;
+}
+.pt-page [type='color'] {
+  height: 42px;
+  max-width: 120px;
+}
+.pt-page output {
+  display: block;
+  padding: 12px 0;
+  font-weight: 600;
+  color: #1e4874;
+}
+.pt-form output {
+  color: #9b331e;
+}
+.pt-form output:empty {
+  display: none;
+}
+.pt-verse {
+  white-space: pre-wrap;
+  font:
+    1.24rem/1.65 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+  margin-block: 16px;
+}
+.pt-page .pt-tool {
+  margin: 16px auto;
+}
+#pt-image {
+  display: block;
+  width: min(100%, 500px);
+  height: auto;
+}
+#pt-board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 460px;
+  margin: 10px auto;
+}
+[data-section='hangman'] #pt-board {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+#pt-board button {
+  color: #124678;
+  background: white;
+  border: 1px solid #9abdd5;
+  aspect-ratio: 1;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  font-size: clamp(0.85rem, 3vw, 1.08rem);
+  border-radius: 4px;
+}
+#pt-board button.pt-found {
+  color: white;
+  background: #216747;
+}
+#pt-board button.pt-picked {
+  color: white;
+  background: #134772;
+}
+#pt-board button:disabled {
+  opacity: 0.45;
+}
+#pt-puzzle {
+  text-align: center;
+  font-weight: bold;
+}
+#pt-puzzle p {
+  letter-spacing: 0.04em;
+}
+#pt-words {
+  font:
+    1.35rem/1.8 Georgia,
+    serif;
+}
+@media (max-width: 520px) {
+  .pt-page {
+    padding: 12px 0 28px;
+  }
+  .pt-page .res-panel,
+  .pt-page .res-tool {
+    padding: 12px;
+  }
+  #pt-board {
+    gap: 2px;
+  }
+  .pt-filter label {
+    flex-basis: 100%;
+  }
+}
+
+/* Exploration and classroom tools */
+.pt-analysis {
+  margin: 1.75rem 0;
+  padding: 1.1rem 1.3rem;
+  background: #f4f8fc;
+  border-left: 4px solid #286393;
+}
+.pt-analysis h2 {
+  margin: 0 0 1rem;
+}
+.pt-analysis h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.05rem;
+  color: #194b73;
+}
+.pt-analysis p {
+  margin: 0 0 0.8rem;
+  line-height: 1.65;
+}
+.pt-atlas {
+  overflow: auto;
+  background: #edf6fb;
+  border: 1px solid #b8d3e2;
+  border-radius: 5px;
+}
+.pt-atlas svg {
+  display: block;
+  width: 100%;
+  fill: #c0d0da;
+  stroke: #fff;
+  stroke-width: 0.7;
+  fill-rule: evenodd;
+}
+.pt-atlas.magnified svg {width: 200%;min-width:880px}
+.pt-atlas.magnified{max-height:62vh}
+.pt-atlas a {
+  fill: #16679a;
+  cursor: pointer;
+}
+.pt-atlas a:is(:hover, :focus) path {
+  fill: #b85b18;
+  stroke: #462300;
+  stroke-width: 1.7;
+}
+.pt-page[data-section='map'] [data-item] {
+  display: inline-block;
+  width: 33%;
+  vertical-align: top;
+}
+.pt-page [data-item][hidden] {
+  display: none;
+}
+.pt-page[data-section='map'] [data-item] p {
+  margin: 0.25rem 0;
+}
+.pt-exam fieldset {
+  margin: 1.2rem 0;
+  border: 1px solid #c5d6e5;
+  padding: 1rem;
+  break-inside: avoid;
+  min-width: 0;
+}
+.pt-exam legend {
+  font-weight: bold;
+  max-width: 100%;
+  color: #184569;
+}
+.pt-exam label {
+  display: block;
+  padding: 0.42rem 0.25rem;
+  cursor: pointer;
+  font-weight: 400;
+}
+.pt-exam input[type='radio'] {
+  width: auto;
+  margin-right: 0.45rem;
+}
+.pt-exam [data-mark='right'] {
+  border-left: 4px solid #197446;
+}
+.pt-exam [data-mark='wrong'] {
+  border-left: 4px solid #ac3b2b;
+}
+.pt-exam [data-mark='right'] p:before {
+  content: '✓ ';
+  color: #197446;
+}
+.pt-exam [data-mark='wrong'] p:before {
+  content: '✗ ';
+  color: #ac3b2b;
+}
+.pt-actions {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0.9rem 0;
+}
+.pt-actions output {
+  font-weight: bold;
+  color: #114775;
+}
+.pt-print,
+.print-volume {
+  display: none;
+}
+.res-nav a[aria-current='page'] {
+  background: #184e7b;
+  color: #fff;
+  padding-inline: 0.6rem;
+}
+.pt-filter select,
+.ps-row select,
+.poem-index select {
+  max-width: 100%;
+  min-width: 0;
+}
+.pt-filter label {
+  min-width: 0;
+}
+#ps-country,
+#ps-poet {
+  flex: 1;
+  min-width: min(100%, 210px);
+}
+.pt-audio {
+  width: 100%;
+  max-width: 440px;
+  margin-block: 0.6rem;
+}
+.pt-audio audio {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+}
+.pt-audio input {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 680px) {
+  .pt-page[data-section='map'] [data-item] {
+    width: 49%;
+  }
+  .pt-page[data-section='map'] [data-item] h2 {
+    font-size: 1.05rem;
+  }
+}
+@media print {
+  body:has(.pt-exam) :is(header, footer, .res-nav, .pt-actions, .pt-context),
+  .pt-exam[data-printout='paper'] :is(p:not(.pt-print), input),
+  .pt-exam[data-printout='key'] label {
+    display: none !important;
+  }
+  .pt-exam p.pt-print,
+  .pt-exam[data-printout='key'] p[hidden] {
+    display: block !important;
+  }
+  .pt-exam fieldset {
+    padding: 4pt;
+    margin: 6pt 0;
+    border: 0 !important;
+  }
+  .pt-exam label {
+    margin: 0;
+    padding: 1pt;
+  }
+  .pt-exam[data-printout='paper'] p:not(.pt-print) {
+    display: none !important;
+  }
+  .pt-exam fieldset p:before {
+    display: none;
+  }
+  .pt-exam {
+    font-size: 11pt;
+  }
+}
+.pt-binding {
+  margin: 1rem 0;
+  background: #f0f7fc;
+  padding: 0.85rem;
+}
+.pt-binding summary,
+.pt-audio summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #154a79;
+}
+.pt-binding :is(input, select),
+.pt-audio input {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.7rem;
+}
+.pt-audio details {
+  margin: 0.65rem 0;
+}
+.pt-audio label {
+  margin: 0.7rem 0;
+}
+@media print {
+  .pt-printing #app > :not(.reader, .print-volume),
+  .pt-printing > :not(:has(#app), #app),
+  .pt-printing .reader-page > a,
+  .pt-printing header,
+  .pt-printing footer {
+    display: none !important;
+  }
+  .pt-printing .print-volume {
+    display: block;
+  }
+  .pt-printing .pt-cover {
+    break-after: page;
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 1cm;
+    border: double 5pt currentColor;
+    overflow-wrap: anywhere;
+    font:
+      18pt Georgia,
+      serif;
+  }
+  .pt-printing .pt-cover[data-ink='navy'] {
+    color: #154a79;
+  }
+  .pt-printing .pt-cover[data-ink='forest'] {
+    color: #165442;
+  }
+  .pt-printing .pt-cover h2 {
+    color: inherit;
+    font:
+      32pt/1.17 Georgia,
+      serif;
+    margin: 1.6cm auto 0.5cm;
+  }
+  .pt-printing .pt-cover p:last-child {
+    margin-top: 1.5cm;
+  }
+  .pt-printing :is(.reader, #app) {
+    max-width: none;
+    padding: 0;
+    width: 100%;
+    margin: 0;
+  }
+  .pt-printing .reader-page {
+    break-before: page;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
+  .pt-printing a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pt-printing .poem-full {
+    font:
+      13pt/1.6 Georgia,
+      serif;
+  }
+  .pt-printing .reader-page h2 {
+    font:
+      22pt/1.3 Georgia,
+      serif;
+  }
+}
