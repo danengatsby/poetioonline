@@ -22,6 +22,9 @@ old.exec(
 old
   .prepare("INSERT INTO visits(at,ip,page,member) VALUES(?, '127.0.0.1', '/about', 'alice')")
   .run(Date.now());
+old
+  .prepare("INSERT INTO visits(at,ip,page,title) VALUES(?, '127.0.0.1', '/poem/eminescu-lacul', 'Lacul')")
+  .run(Date.now());
 old.close();
 const human = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
 const service = spawn(process.execPath, ['--no-warnings', root + '/server.js'], {
@@ -115,6 +118,11 @@ async function run() {
   await post('alice', 'navigation', { path: '/about' });
   const logs = new DatabaseSync(path.join(storage, 'access.db'));
   logs.prepare("INSERT INTO visits(at,ip,page,hidden) VALUES(?, '127.0.0.1','/old-bot',1)").run(Date.now());
+  const previous = await list({ q: 'Mihai Eminescu' });
+  assert.equal(previous.total, 1);
+  assert.equal(previous.rows[0].poet, 'mihai-eminescu');
+  assert.equal(previous.rows[0].title, 'Lacul');
+  logs.prepare("DELETE FROM visits WHERE page='/poem/eminescu-lacul'").run();
   for (const agent of [
     'Googlebot/2.1',
     human + ' bingbot/2.0',
@@ -156,6 +164,17 @@ async function run() {
   assert.equal(first.ip, '8.8.8.8');
   assert.equal(first.member, null);
   assert.equal(first.title, 'Titlu bob');
+  assert.equal(first.poet, 'bob');
+  assert.equal(first.poetName, 'Ana <b>Șoim</b>');
+  assert.equal((await list({ q: 'soim', kind: 'guest' })).total, 1);
+  await post('chris', 'navigation', { path: '/poet/bob', poet: 'chris', poetName: 'Fake' });
+  await post('chris', 'navigation', { path: '/poet/me' });
+  const profiles = (await list({ kind: 'member' })).rows;
+  assert.equal(profiles[0].poet, 'chris');
+  assert.equal(profiles[1].member, 'chris');
+  assert.equal(profiles[1].poet, 'bob');
+  assert.equal(profiles[1].title, null);
+  logs.prepare("DELETE FROM visits WHERE member='chris'").run();
   assert.equal(first.page, '/poem/work-bob');
   if (process.env.POETIO_GEO_DB && fs.existsSync(process.env.POETIO_GEO_DB))
     assert.equal(first.location.country, 'US');
@@ -166,11 +185,13 @@ async function run() {
   assert.equal(current.rows[1].page, '/my/messages');
   assert.equal(current.rows[1].member, 'bob');
   assert.equal(current.rows[1].location, null);
+  assert.equal(current.rows[1].poet, null);
   assert.equal(JSON.stringify(current).includes('hidden'), false);
   assert.equal((await list({ q: 'soim', kind: 'member' })).total, 1);
   assert.equal((await list({ kind: 'guest' })).total, 2);
   db.prepare("UPDATE users SET role='admin' WHERE id=?").run(ids.bob);
-  assert.equal((await list({ q: 'soim' })).total, 0);
+  // A guest may still read an administrator's work.
+  assert.equal((await list({ q: 'soim' })).total, 1);
   assert.equal((await list({ kind: 'member' })).total, 0);
   assert.equal((await list()).total, 2);
   db.prepare("UPDATE users SET role='member' WHERE id=?").run(ids.bob);
@@ -228,14 +249,30 @@ async function run() {
   const fits = async () =>
     assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await fits();
-  assert.equal(await pg.locator('.access-log th').count(), 6);
+  assert.deepEqual(await pg.locator('.access-log th').allTextContents(), [
+    'IP',
+    'Locație',
+    'Data și ora',
+    'Pagina accesată',
+    'Membru',
+    'Poet',
+    'Titlu poem',
+  ]);
+  const reading = pg.locator('.access-log tbody tr').filter({ hasText: 'Title alice' });
+  assert.equal(await reading.locator('td:nth-child(5) a').getAttribute('href'), '/poet/bob');
+  assert.equal(await reading.locator('td:nth-child(6) a').getAttribute('href'), '/poet/alice');
+  assert.equal(await reading.locator('td:nth-child(6)').textContent(), 'ALICE');
+  assert.equal(await reading.locator('td:nth-child(7)').textContent(), 'Title alice');
   assert.equal((await list({ q: '/admin' })).total, 0);
   await pg.click('.access-log [data-next]');
   await pg.waitForSelector('.access-log td a[href*="work-bob"]');
   await fits();
+  const guest = pg.locator('.access-log tbody tr').filter({ hasText: 'Titlu bob' });
+  assert.equal(await guest.locator('td:nth-child(5)').textContent(), 'Vizitator');
+  assert.equal(await guest.locator('td:nth-child(6) a').getAttribute('href'), '/poet/bob');
   await pg.fill('.access-filter input', 'soim');
   await pg.click('.access-filter button:first-of-type');
-  await pg.waitForFunction(() => document.querySelectorAll('.access-log tbody tr').length === 3);
+  await pg.waitForFunction(() => document.querySelectorAll('.access-log tbody tr').length === 4);
   assert.equal(await pg.locator('.access-log td a b').count(), 0);
   assert.match(await pg.locator('.access-log tbody').innerText(), /Ana <b>Șoim/);
   const sent = pg.waitForRequest((r) => r.url().endsWith('/api/navigation'));
@@ -256,11 +293,11 @@ async function run() {
   await pg.selectOption('.access-filter select', 'guest');
   await pg.waitForFunction(
     () =>
-      !document.querySelector('.access-log tbody a[href*="/poet/"]') &&
+      !document.querySelector('.access-log tbody td:nth-child(5) a[href*="/poet/"]') &&
       !!document.querySelector('.access-log tbody'),
   );
   await pg.click('.access-filter [type=reset]');
-  await pg.waitForSelector('.access-log tbody a[href*="/poet/"]');
+  await pg.waitForSelector('.access-log tbody td:nth-child(5) a[href*="/poet/"]');
   if (process.env.ACCESS_SNAPS) await pg.locator('.access-log').screenshot({ path: 'access-test.png' });
   await ctx.addCookies([{ url: origin, name: 'pn_sid', value: tokens.editor }]);
   await pg.goto(origin + '/admin?ui=en');
@@ -268,7 +305,7 @@ async function run() {
   assert.equal(await pg.locator('.access-log, a[href="/admin/accesses"]').count(), 0);
   assert.deepEqual(errors, []);
   console.log(
-    'PASS access log: authorization, privacy, localization, SSR, SPA, paging and filters, mobile and desktop',
+    'PASS access log: reader and author, legacy visits, authorization, privacy, localization, SSR, SPA, paging and filters, mobile and desktop',
   );
 }
 

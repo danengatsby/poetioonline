@@ -95,6 +95,54 @@ module.exports = function ({
   HttpError,
 }) {
   let db, insert, remove, timer;
+  // The reader comes from the session. Resolve the author independently from the visited page.
+  function subject(section, slug, member, language, at) {
+    if (!slug) return;
+    if (section === 'poem')
+      return q1(
+        `SELECT p.title,p.lang,u.slug AS poet,u.pen_name AS poet_name FROM ${poemSource(language)} p
+       JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0 AND unixepoch(p.created_at)<=?`,
+        slug,
+        Math.floor(at / 1000),
+      );
+    if (section === 'poet')
+      return q1(
+        'SELECT slug AS poet,pen_name AS poet_name FROM users WHERE slug=? AND banned=0 AND unixepoch(created_at)<=?',
+        slug === 'me' ? member : slug,
+        Math.floor(at / 1000),
+      );
+  }
+
+  function addAuthors() {
+    if (db.prepare("SELECT 1 FROM pragma_table_info('visits') WHERE name='poet'").get()) return;
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.exec('ALTER TABLE visits ADD COLUMN poet TEXT; ALTER TABLE visits ADD COLUMN poet_name TEXT');
+      const update = db.prepare('UPDATE visits SET poet=?,poet_name=? WHERE id=?');
+      const rows = db
+        .prepare(
+          `SELECT id,page,member,lang,at FROM visits WHERE at>=? AND hidden=0
+        AND (page GLOB '/poem/*' OR page GLOB '/poet/*')`,
+        )
+        .all(Date.now() - retention);
+      for (const row of rows) {
+        const [, section, part] = row.page.split('/');
+        let slug;
+        try {
+          slug = decodeURIComponent(part);
+        } catch {
+          continue;
+        }
+        const item = subject(section, slug, row.member, row.lang, row.at);
+        if (item) update.run(item.poet, item.poet_name, row.id);
+      }
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
   function warn() {
     console.warn('Access log unavailable');
   }
@@ -120,8 +168,11 @@ module.exports = function ({
     // Existing visits predate bot filtering. Flag confirmed historical matches without deleting them.
     if (!db.prepare("SELECT 1 FROM pragma_table_info('visits') WHERE name='hidden'").get())
       db.exec('ALTER TABLE visits ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
+    addAuthors();
     db.function('fold', { deterministic: true }, searchKey);
-    insert = db.prepare('INSERT INTO visits(at,ip,page,member,name,title,lang) VALUES(?,?,?,?,?,?,?)');
+    insert = db.prepare(
+      'INSERT INTO visits(at,ip,page,member,name,title,lang,poet,poet_name) VALUES(?,?,?,?,?,?,?,?,?)',
+    );
     remove = db.prepare('DELETE FROM visits WHERE member=?');
     clean();
     timer = setInterval(clean, 600000);
@@ -173,24 +224,19 @@ module.exports = function ({
       if (user === undefined) user = currentUser(req);
       if (isAdmin(user)) return;
       const page = '/' + parts.map(encodeURIComponent).join('/');
-      let poem;
-      if (section === 'poem') {
-        if (!slug || parts.length !== 2) return;
-        poem = q1(
-          `SELECT p.title,p.lang FROM ${poemSource(language)} p
-          JOIN users u ON u.id=p.user_id WHERE p.slug=? AND u.banned=0`,
-          slug,
-        );
-        if (!poem) return;
-      }
+      const at = Date.now();
+      const item = subject(section, slug, user?.slug ?? null, language, at);
+      if (section === 'poem' && (parts.length !== 2 || !item)) return;
       insert.run(
-        Date.now(),
+        at,
         ip,
         page,
         user?.slug ?? null,
         user?.pen_name ?? null,
-        poem?.title ?? null,
-        poem?.lang ?? null,
+        item?.title ?? null,
+        item?.lang ?? null,
+        item?.poet ?? null,
+        item?.poet_name ?? null,
       );
     } catch {
       warn();
@@ -226,7 +272,7 @@ module.exports = function ({
     if (kind === 'member') where += ' AND member IS NOT NULL';
     if (kind === 'guest') where += ' AND member IS NULL';
     if (typeof q === 'string' && q.trim()) {
-      where += ` AND instr(fold(ip||' '||page||' '||coalesce(name,'')||' '||coalesce(member,'')||' '||coalesce(title,'')),?)>0`;
+      where += ` AND instr(fold(ip||' '||page||' '||coalesce(name,'')||' '||coalesce(member,'')||' '||coalesce(title,'')||' '||coalesce(poet,'')||' '||coalesce(poet_name,'')),?)>0`;
       args.push(searchKey(q.trim().slice(0, 120)));
     }
     const size = 25;
@@ -237,7 +283,7 @@ module.exports = function ({
     );
     const rows = db
       .prepare(
-        `SELECT at,ip,page,member,name,title,lang FROM visits WHERE ${where}
+        `SELECT at,ip,page,member,name,poet,poet_name AS poetName,title,lang FROM visits WHERE ${where}
       ORDER BY id DESC LIMIT ? OFFSET ?`,
       )
       .all(...args, size, (number - 1) * size);
@@ -255,6 +301,7 @@ module.exports = function ({
     forget(slug) {
       try {
         remove?.run(slug);
+        db?.prepare('UPDATE visits SET poet=NULL,poet_name=NULL WHERE poet=?').run(slug);
       } catch {
         warn();
       }

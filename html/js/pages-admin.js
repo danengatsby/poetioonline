@@ -99,7 +99,7 @@ ADMIN.overview = async () => {
 const accessLabel=(ro,en)=>P.lang==="ro"?ro:en;
 function accessPanel(){
   if(!P.isAdmin()) return "";
-  const tr=accessLabel, hint=tr("IP, pagină, membru sau titlu","IP, page, member or title");
+  const tr=accessLabel, hint=tr("IP, pagină, membru, poet sau titlu","IP, page, member, poet or title");
   return `<section class="card access-log" aria-labelledby="access-heading">
     <div class="access-line">
       <h2 id="access-heading">${tr("Jurnal de accesări","Access log")}</h2>
@@ -130,7 +130,7 @@ function loadAccessPanel(){
   const countries=Intl.DisplayNames ? new Intl.DisplayNames([locale],{type:"region"}) : null;
   const form=$("form",root), input=$("input",form), select=$("select",form);
   const pager=$("[data-pager]",root), result=$("[data-results]",root);
-  const headers=["IP",tr("Locație","Location"),tr("Data și ora","Date and time"),tr("Pagina accesată","Page visited"),tr("Membru","Member"),tr("Titlu poem","Poem title")];
+  const headers=["IP",tr("Locație","Location"),tr("Data și ora","Date and time"),tr("Pagina accesată","Page visited"),tr("Membru","Member"),"Poet",tr("Titlu poem","Poem title")];
   const renderRow=row=>{
     const loc=row.location, code=loc?.country;
     const country=/^[A-Z]{2}$/.test(code) ? countries?.of(code) || code : "";
@@ -142,6 +142,7 @@ function loadAccessPanel(){
       `<time datetime="${new Date(row.at).toISOString()}">${dates.format(row.at)} <strong>${times.format(row.at)}</strong></time>`,
       `<a href="${href}">${esc(decodeURIComponent(row.page))}</a>`,
       row.member ? `<a href="/poet/${enc(row.member)}">${esc(row.name)}</a>` : `<span class="muted">${tr("Vizitator","Guest")}</span>`,
+      row.poet ? `<a href="/poet/${enc(row.poet)}">${esc(row.poetName)}</a>` : "—",
       row.title ? `<a href="${href}">${esc(row.title)}</a>` : "—"
     ];
     return `<tr>${cells.map((v,i)=>`<td data-label="${headers[i]}"><div>${v}</div></td>`).join("")}</tr>`;

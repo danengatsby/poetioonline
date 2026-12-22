@@ -10,13 +10,13 @@
 .access-log table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.9rem;line-height:1.45}
 .access-log th,.access-log td{padding:10px;text-align:left;overflow-wrap:anywhere;vertical-align:top;border-bottom:1px solid var(--line)}
 .access-log th{background:var(--soft);color:var(--brand)}
-.access-log th:nth-child(3){width:14%}
-.access-log th:nth-child(4),.access-log th:nth-child(6){width:19%}
+.access-log th:nth-child(3){width:13%}
+.access-log th:nth-child(4),.access-log th:nth-child(7){width:17%}
 .access-log tr:nth-child(even){background:var(--bg)}
 .access-log time{font-variant-numeric:tabular-nums}
 .access-log time strong{display:block}
 .access-log bdi{font: .85rem/1.5 ui-monospace,monospace}
-@media (max-width:850px){
+@media (max-width:920px){
   .access-log.card{padding:14px}
   .access-log thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .access-log table,.access-log tbody,.access-log tr{display:block}
