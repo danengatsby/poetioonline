@@ -355,7 +355,7 @@
             (w) =>
               PN.searchKey(w).startsWith(initial) &&
               w.length >= letters &&
-              (!syllables || P.estimateSyllables(w, P.lang) === syllables),
+              (!syllables || !P.estimateSyllables || P.estimateSyllables(w, P.lang) === syllables),
           ),
         ).slice(0, amount);
         $('[data-tool="download"]', root).disabled = !matches.length;

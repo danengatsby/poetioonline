@@ -537,7 +537,7 @@ pages.poets = async (params) => {
   const title = type==="famous" && plain ? t("Classic Poets") : type==="sample" ? t("Sample accounts") : search ? P.tText("Poets matching “{q}”",{q:search}) : country ? `${type==="famous"?t("Classic Poets"):type==="member"?t("Member Poets"):t("Poets")} – ${P.countryName(country)}` : sort ? t(POET_SORTS[sort]) : t("Poets");
   return `<div class="grid"><div class="section-main"><h1>${esc(title)}</h1>
   <nav class="member-nav"><a href="/resources/new-poets">${P.lang==="ro"?"Cei mai buni poeți noi":"Best new poets"}</a><a href="/resources#reading">${P.lang==="ro"?"Colecții de autori":"Poet collections"}</a></nav>
-  ${type==="famous"?P.exploreLinks():""}
+  ${type==="famous"?(P.exploreLinks?.()||""):""}
   ${type==="sample"?`<p class="notice">${t("These example profiles were created by POETIO to demonstrate the site.")}</p>`:`<p class="muted">${t("Discover classic poets and the members writing today.")}</p>`}
   <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}<a href="#/poets?type=member&sort=new" class="${sort==="new"&&!country&&!search?"active":""}">${t("New Poets")}</a>${tab("famous",t("Classic Poets"))}${tab("sample",t("Sample accounts"))}</div>
   ${r.total>POETS_PAGE?`<p class="small muted">${t("Page {n} of {total}",{n:page,total:pagesN})}</p>`:""}
@@ -559,7 +559,7 @@ async function poetsHub(){
   return `<div class="grid"><div class="poets-hub">
     <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » ${t("Poets")}</div>
     <h1>${t("Discover POETIO Member Poets | International & Contemporary Poets")}</h1>
-    ${P.exploreLinks()}
+    ${P.exploreLinks?.()||""}
     <p><a href="/collections?group=member">${P.lang==='ro'?'Top 100 după formă, țară și colecție':'Top 100 by form, country and collection'}</a></p>
     <p><a href="/my/friends">${t("Find friends")}</a> · <a href="/my/online">${t("Members online")}</a></p>
     <p>${t("Search and find the contemporary poets who publish on POETIO, read their poems and follow the ones you like. You can also browse poets by country.")}</p>
@@ -1182,7 +1182,7 @@ async function myPoems(params){
 }
 pages.my = async (params, sub) => {
   if(!P.ME) return P.needLogin(P.here());
-  if(P.hasMemberPage(sub)) return P.memberPage(params,sub);
+  if(P.hasMemberPage?.(sub)) return P.memberPage(params,sub);
   if(sub==="poems") return myPoems(params);
   if(sub) { if(["inbox","outbox","favorites","favorited","entries"].includes(sub)) return myList(sub, params); return P.redirect("/my"); }
   const [h, side]=await Promise.all([api("GET","/me/home"), P.sidebar()]), me=P.ME;
@@ -1265,7 +1265,7 @@ function myPoemsAfter(params){
     catch(err){ P.toast(err.message); } };
 }
 pages.my.after = (params, sub) => {
-  if(P.hasMemberPage(sub)) return P.memberAfter(params,sub);
+  if(P.hasMemberPage?.(sub)) return P.memberAfter(params,sub);
   if(sub==="poems") return myPoemsAfter(params);
   const copy=async(text)=>{ try{ await navigator.clipboard.writeText(text); P.toast(t("Copied")); }catch(e){ P.toast(t("Select the text and copy it with Ctrl+C.")); } };
   const c=$("#my-copy"); if(c) c.onclick=e=>{ e.preventDefault(); copy(c.dataset.copy); };

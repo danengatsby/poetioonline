@@ -208,7 +208,7 @@ function bookEditorAfter(params, id){
 pages.forum = async (params, cat, sub) => {
   if(!cat){
     const r=await api("GET","/forum");
-    return `<h1>${t("Forum")}</h1>${P.communityLinks()}<p class="muted">${t("Talk craft, ask for feedback and meet other poets. Be kind, be specific.")}</p>
+    return `<h1>${t("Forum")}</h1>${(P.communityLinks?.()||"")}<p class="muted">${t("Talk craft, ask for feedback and meet other poets. Be kind, be specific.")}</p>
     <div class="card forum-table">${r.categories.map(f=>`<div class="forum-row"><div class="grow"><a class="title" href="#/forum/${f.id}">${esc(L(f,"name"))}</a><div class="small muted">${esc(L(f,"desc"))}</div></div>
       <div class="small muted forum-num">${tn(f.threads,"{n} topic","{n} topics")}<br>${tn(f.posts,"{n} post","{n} posts")}</div>
       <div class="small forum-last">${f.last?`<a href="#/thread/${f.last.id}">${esc(f.last.title)}</a>${P.sampleBadge(f.last.sample)}<br><span class="muted">${P.fmtDate(f.last.date)}</span>`:`<span class="muted">—</span>`}</div></div>`).join("")}</div>`;
@@ -388,7 +388,7 @@ pages.notifications.after = async () => { try { P.setUnread((await api("POST","/
 
 pages.community = async () => {
   const r=await api("GET","/community");
-  return `<h1>${t("Community")}</h1>${P.communityLinks()}<p class="muted">${t("Member activity excludes sample accounts. The latest poem from each author appears here.")} <a href="#/forum/workshop">${t("Ask for feedback in the workshop")}</a></p>
+  return `<h1>${t("Community")}</h1>${(P.communityLinks?.()||"")}<p class="muted">${t("Member activity excludes sample accounts. The latest poem from each author appears here.")} <a href="#/forum/workshop">${t("Ask for feedback in the workshop")}</a></p>
   <div class="stat-row">${[["Members",r.stats.members],["Member poems",r.stats.poems],["Comments",r.stats.comments],["Forum topics",r.stats.threads]].map(([k,v])=>`<div class="card stat"><b>${v}</b>${t(k)}</div>`).join("")}</div>
   <div class="grid mt"><div class="card"><h2>${t("Latest activity")}</h2>${r.activity.map(a=>`<div class="list-row"><span class="act-icon">${ICON[a.type]}</span><div class="grow">${ACT[a.type](a)}</div><span class="small muted">${P.fmtDate(a.at)}</span></div>`).join("")}</div>
   <aside class="side stack">
@@ -407,7 +407,7 @@ pages.links = async () => {
   const T=ls=>ls.map(x=>x&&[x[0],t(x[1])]);
   const classic=t("Classic Poems"), classicPoets=t("Classic Poets");
   return `<h1>${t("Site Links")}</h1>
-  ${P.communityLinks()}${P.exploreLinks()}
+  ${(P.communityLinks?.()||"")}${(P.exploreLinks?.()||"")}
   <nav class="res-nav"><a href="/collections">${P.lang==="ro"?"Clasamente de poeți":"Poet rankings"}</a><a href="/rewards">${P.lang==="ro"?"Jocul zilei":"Daily quiz"}</a><a href="/sponsors">${P.lang==="ro"?"Publicitate":"Advertising"}</a></nav>
   <p class="muted">${t("Every section of POETIO on one page. The most used links are also at the bottom of every page.")}</p>
   <p><a class="btn" href="/resources">${P.lang==="ro"?"Resurse și colecții":"Resources and collections"}</a></p>

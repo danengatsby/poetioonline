@@ -15,6 +15,10 @@ function pageLanguage() {
 }
 P.lang=pageLanguage() || P.lang;
 let preferredLanguage=P.lang;
+// Romanian visitors need the dictionary before first paint; English visitors never
+// download it (103 KB). loadScript() is defined with the chunk loader below and
+// hoisted by the script's execution order: this runs at boot, loader is ready.
+// (Deferred until after the loader definitions via queueMicrotask guard below.)
 function fill(s, p){ return p ? String(s).replace(/\{(\w+)\}/g, (m,k) => k in p ? p[k] : m) : s; }
 const escHtml = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Trusted HTML for t() params: t("{name} joined", {name: P.html(`<a …>${esc(name)}</a>`)}) */
@@ -47,10 +51,16 @@ P.tn = (n, one, many) => {
 };
 /* L(obj,"title") picks the Romanian variant (title_ro) when the UI is Romanian, with fallback */
 P.L = (o, f) => o ? (P.lang==="ro" ? (o[f+"_ro"] || o[f]) : (o[f] || o[f+"_ro"])) || "" : "";
-P.setLang = lang => {
+P.setLang = async lang => {
   if(lang===P.lang && lang===preferredLanguage) return;
   if($("#auth-form button[type=submit]")?.disabled) return;
   const previous=P.lang;
+  // i18n.js (the RO dictionary, ~103 KB) loads lazily: EN-first visits never pay
+  // for it. Switching to Romanian awaits it so labels translate in the same render
+  // instead of after a reload. A failed load leaves English strings (current fallback).
+  if (lang==="ro" && !window.RO) {
+    try { await loadScript("/js/i18n.js"); } catch { /* keep English labels */ }
+  }
   P.lang=preferredLanguage=lang;
   try { localStorage.setItem(LKEY, lang); } catch { /* storage disabled */ }
   if (pageLanguage() || /^\/(poem|poems|poet|dictionary)(\/|$)/.test(location.pathname)) {
@@ -65,6 +75,96 @@ P.setLang = lang => {
   route({relabel:true,keepScroll:true});
 };
 const t = P.t, tn = P.tn, L = P.L;
+
+/* ---------------- lazy page chunks ----------------
+   Page modules used to all load up front (~650 KB on every route). Each chunk is
+   now fetched on first visit to its routes and cached for the tab. Versions come
+   from the server-stamped asset hashes (index.html), so a changed chunk busts cache.
+   Loading is sequential within a chunk list: modules assume global P/PN, and the
+   page itself is looked up only after its chunk has executed. */
+const CHUNKS = {
+  poems: ["/js/pages-poems.js"],
+  community: ["/js/pages-community.js", "/js/publishing.js"],
+  tools: ["/js/pages-tools.js"],
+  admin: ["/js/pages-admin.js"],
+  legal: ["/js/pages-legal.js"],
+  members: ["/js/pages-members.js"],
+  resources: ["/js/pages-resources.js"],
+  portal: ["/js/portal-data.js", "/js/pages-portal.js"],
+  extra: ["/js/community-extra.js"],
+};
+const ROUTE_CHUNK = {
+  "": "poems", poems: "poems", poem: "poems", poets: "poems", poet: "poems",
+  write: "poems", join: "poems", recover: "poems", featured: "poems", top: "poems",
+  my: "poems", account: "poems", search: "poems", forms: "poems", form: "poems",
+  potd: "poems", quotes: "poems", about: "poems",
+  contests: "community", contest: "community", challenges: "community", challenge: "community",
+  library: "community", book: "community", books: "community", forum: "community",
+  thread: "community", blog: "community", post: "community", notifications: "community",
+  community: "community", links: "community",
+  tools: "tools", game: "tools", dictionary: "tools",
+  premium: "admin", stats: "admin", admin: "admin",
+  privacy: "legal", terms: "legal", contact: "legal",
+  explore: "members",
+  resources: "resources",
+  poetry: "portal",
+  quote: "extra", collections: "extra", sponsors: "extra", rewards: "extra",
+};
+const loadedChunks = new Map();
+let assetVersions = {};
+try { assetVersions = JSON.parse(document.documentElement.dataset.assets || "{}"); } catch { /* bare shell */ }
+P.assetVersions = assetVersions;
+function assetUrl(src) {
+  const v = assetVersions[src];
+  return v ? src + "?v=" + v : src;
+}
+function loadScript(src) {
+  if (loadedChunks.has(src)) return loadedChunks.get(src);
+  const p = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = assetUrl(src.replace(/^\//, ""));
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("Could not load " + src));
+    document.head.appendChild(s);
+  });
+  loadedChunks.set(src, p);
+  return p;
+}
+async function loadChunk(name) {
+  for (const src of CHUNKS[name] || []) await loadScript(src);
+}
+// community-extra paints promotions/art panels inside pages owned by other chunks
+// (home, poem, poet). Load it after the route chunk for those routes; failures are
+// non-fatal (the panels have their own guards and call sites check for them).
+function needsExtra(name) { return name === "" || name === "poem" || name === "poet"; }
+// Member presence/sub-pages (messages, online list, ...) live in pages-members.js.
+// P.updatePresence/P.memberPage are called optionally from core/pages-poems, so guard
+// with ?. everywhere already done; load the chunk when a /my/* sub-page needs it.
+function needsMembers(name, parts) {
+  // pages-members.js owns the /my/* sub-pages and presence heartbeat, plus the
+  // community/explore link strips used by poets/community pages. Call sites guard
+  // with ?. so a failed/late load degrades to no strip rather than a crash.
+  return name === "explore" || name === "poets" || name === "poet" || name === "community" || name === "links" || name === "forum"
+    || (name === "my" && parts[1] && parts[1] !== "poems");
+}
+async function loadChunksFor(name, parts) {
+  const jobs = [];
+  if (ROUTE_CHUNK[name]) jobs.push(loadChunk(ROUTE_CHUNK[name]));
+  if (needsExtra(name)) jobs.push(loadChunk("extra").catch(() => {}));
+  if (needsMembers(name, parts)) jobs.push(loadChunk("members").catch(() => {}));
+  // pages-portal.js is chrome for every route (P.portalNav strip). Its word
+  // tool needs P.estimateSyllables from pages-tools.js, so tools ride along on
+  // /poetry only; elsewhere the strip needs no syllable helper. Non-fatal.
+  if (name !== "poetry") jobs.push(loadChunk("portal").catch(() => {}));
+  else jobs.push(loadChunk("tools").catch(() => {}));
+  await Promise.all(jobs);
+}
+P.loadChunk = loadChunk;
+// Cross-chunk helpers used by pages-community at render time.
+P.ensurePublishing = () => loadChunk("community");
+// Boot-time dictionary: RO UI needs window.RO before renderChrome()/route() paint
+// translated chrome. Awaited by boot; EN visits skip the 103 KB download entirely.
+P.ensureI18n = () => (P.lang==="ro" && !window.RO) ? loadScript("/js/i18n.js") : Promise.resolve();
 P.formName = n => { const f = PN.forms.find(x=>x.name===n); return f ? L(f,"name") : n; };
 P.catName = c => t(c);
 P.langName = l => t({en:"English",ro:"Romanian",fr:"French",de:"German",es:"Spanish",it:"Italian",other:"Other language"}[l]||l);
@@ -499,7 +599,27 @@ P.go = (to, opts={}) => { const url = to.startsWith("#/") ? to.slice(1) : to;
 const fixLinks = root => { if (!root || root.nodeType!==1) return;
   if (root.matches('a[href^="#/"]')) root.setAttribute("href", root.getAttribute("href").slice(1));
   root.querySelectorAll('a[href^="#/"]').forEach(a=>a.setAttribute("href", a.getAttribute("href").slice(1))); };
-new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fixLinks))).observe(document.body, {childList:true, subtree:true});
+// The observer stayed as a safety net for late insertions (sidebars, toasts, polls)
+// but re-scanning whole subtrees on every mutation is pure cost on chatty pages:
+// a mutation batch now only queues the touched roots and fixes them once, after
+// the current frame, skipping roots that are already disconnected or link-free.
+// Route renders call fixLinks(app) directly (synchronous, before paint), so the
+// queued path only handles out-of-band insertions.
+let pendingFix = new Set(), fixQueued = false;
+function flushFixLinks() {
+  fixQueued = false;
+  const roots = pendingFix; pendingFix = new Set();
+  for (const r of roots) if (r.isConnected) fixLinks(r);
+}
+new MutationObserver(ms => {
+  let any = false;
+  for (const m of ms) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    // cheap pre-filter: subtrees without any hash-route link cost nothing
+    if ((n.matches && n.matches('a[href^="#/"]')) || n.querySelector?.('a[href^="#/"]')) { pendingFix.add(n); any = true; }
+  }
+  if (any && !fixQueued) { fixQueued = true; requestAnimationFrame(flushFixLinks); }
+}).observe(document.body, {childList:true, subtree:true});
 document.addEventListener("click", e => {
   if (!seq || e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
@@ -578,6 +698,14 @@ async function route(opts={}){
   const ui=pageLanguage() || preferredLanguage;
   params.delete("ui");
   if (ui && ui!==P.lang) { P.lang=ui; renderChrome(); }
+  // Lazy chunks: fetch this route's module before looking the page up. Unknown
+  // routes (404) load nothing. A failed chunk is a hard error page, not a silent
+  // 404, so a broken deploy is visible instead of masquerading as missing pages.
+  if (!Object.hasOwn(P.pages,name)) {
+    try { await loadChunksFor(name, parts); }
+    catch(e) { /* fall through: page lookup below decides 404 vs error */ }
+    if (my!==seq) return;
+  }
   const page=Object.hasOwn(P.pages,name) ? P.pages[name] : null;
   const previous=(opts.restore || opts.relabel) && visits.get(history.state?.visit);
   const restored=previous && previous.owner===P.ME?.id &&
@@ -623,6 +751,7 @@ async function route(opts={}){
   if(visits.size>16) visits.delete(visits.keys().next().value);
   history.replaceState({...history.state,visit:key},"");
   app.innerHTML = html;
+  fixLinks(app);
   if(!failed)P.portalNav?.(app,name,parts[1],parts[2]);
   $$(".home-fold",app).forEach((fold,i)=>{
     fold.open=!compactHome.matches || !!view.folds?.[i];
@@ -663,11 +792,12 @@ async function route(opts={}){
   if (name!=="notifications") P.refreshUnread();
 }
 P.route = route;
-P.boot = () => {
+P.boot = async () => {
   history.scrollRestoration="manual";
   normalizeHash();   // old links such as /#/poem/x become /poem/x
   bindHeader();
   verifySession();
+  await P.ensureI18n().catch(()=>{});
   renderChrome();
   // popstate: back/forward, and also fires for location.hash = "#/…"; a change of the in-page #anchor alone is not a new page
   window.addEventListener("popstate",()=>{

@@ -2746,10 +2746,56 @@ route('DELETE', '/api/admin/challenges/:id', (ctx) => {
    the main content as plain HTML (for crawlers and link previews) and a real 404 status for unknown pages. */
 const SITE_URL = (process.env.SITE_URL || 'https://poetio.online').replace(/\/$/, '');
 const he = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let shell = null, shellMtime = 0;
+let shell = null, shellMtime = 0, assetVersions = null;
+// Content-hash cache busting. The shell references assets bare (/js/core.js);
+// at serve time each gets ?v=<sha256[:12]> of its current bytes, so an edited file
+// busts cache immediately (no manual ?v= bump to forget) and unchanged files keep
+// a stable URL that nginx can cache immutably. Recomputed when any asset's
+// mtime/size changes; getShell already re-reads on index.html mtime change.
+const ASSET_RE = /\/(?:js|css)\/[A-Za-z0-9._-]+\.(?:js|css)(?![A-Za-z0-9._-])/g;
+function computeAssetVersions() {
+  const versions = {};
+  const shellText = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
+  for (const m of shellText.matchAll(ASSET_RE)) {
+    const rel = m[0].slice(1);
+    if (versions[rel]) continue;
+    try { versions[rel] = crypto.createHash('sha256').update(fs.readFileSync(path.join(WEB_ROOT, rel))).digest('hex').slice(0, 12); }
+    catch { /* missing asset: leave bare URL, nginx 404s visibly */ }
+  }
+  // Lazy chunks are not in the shell; hash every js/css file the loader may fetch.
+  for (const dir of ['js', 'css']) {
+    for (const name of fs.readdirSync(path.join(WEB_ROOT, dir))) {
+      if (!/\.(js|css)$/.test(name)) continue;
+      const rel = dir + '/' + name;
+      if (!versions[rel]) {
+        try { versions[rel] = crypto.createHash('sha256').update(fs.readFileSync(path.join(WEB_ROOT, rel))).digest('hex').slice(0, 12); } catch {}
+      }
+    }
+  }
+  assetVersions = versions;
+  return versions;
+}
 function getShell() {
   const f = path.join(WEB_ROOT, 'index.html'), m = fs.statSync(f).mtimeMs;
-  if (!shell || m !== shellMtime) { shell = fs.readFileSync(f, 'utf8'); shellMtime = m; }
+  // Recompute when any tracked asset changed, not only index.html: chunks are
+  // edited in place, and a stale hash would keep browsers on the old ?v= URL.
+  let assetsMtime = 0;
+  if (assetVersions) {
+    for (const rel of Object.keys(assetVersions)) {
+      try { assetsMtime = Math.max(assetsMtime, fs.statSync(path.join(WEB_ROOT, rel)).mtimeMs); } catch {}
+    }
+  }
+  if (!shell || m !== shellMtime || assetsMtime > shellMtime) { shellMtime = Math.max(m, assetsMtime);
+    let text = fs.readFileSync(f, 'utf8');
+    const versions = computeAssetVersions();
+    text = text.replace(ASSET_RE, u => versions[u.slice(1)] ? u + '?v=' + versions[u.slice(1)] : u);
+    // Expose the same map to the lazy loader for dynamically fetched chunks.
+    // CSP is script-src 'self' (no inline), so versions travel as a data attribute
+    // on <html>; core.js reads it once at boot. Escape quotes for the attribute.
+    const assetJson = JSON.stringify(versions).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    text = text.replace(/<html lang="[^"]*">/, t => t.replace(/>$/, ' data-assets="' + assetJson + '">'));
+    shell = text;
+  }
   return shell;
 }
 const SPA_PAGES = new Set(['quote','collections','sponsors','rewards','poetry','resources', 'explore', '', 'poems', 'poem', 'poets', 'poet', 'write', 'join', 'account', 'search', 'forms', 'form', 'dictionary', 'quotes', 'about',
