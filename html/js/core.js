@@ -1,7 +1,8 @@
 /* POETIO core: i18n, API client, layout, router, shared fragments. Page modules register into P.pages. */
 (function(){
 "use strict";
-const P = window.P = { pages:{} };
+const P = window.P = window.P || { pages:{} };
+P.pages = P.pages || {};
 const $ = P.$ = (s, r=document) => r.querySelector(s);
 const $$ = P.$$ = (s, r=document) => [...r.querySelectorAll(s)];
 
