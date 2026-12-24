@@ -555,18 +555,29 @@ function cookies(req) {
   }
   return out;
 }
+/* __Host- prefix: browser-enforced Secure + Path=/ + no Domain, so a subdomain
+   (or a misbehaving proxy) can neither set nor overwrite this cookie. Secure is
+   unconditional — the app is only ever served over HTTPS through nginx; the old
+   x-forwarded-proto sniff could silently drop it behind a wrong proxy. */
+const SESSION_COOKIE = '__Host-pn_sid';
 function sessionCookie(req, value, maxAge) {
-  const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-  return `pn_sid=${value}; Path=/; HttpOnly; SameSite=Lax${maxAge == null ? '' : `; Max-Age=${maxAge}`}${secure}`;
+  return `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Secure${maxAge == null ? '' : `; Max-Age=${maxAge}`}`;
+}
+function sessionToken(req) {
+  const c = cookies(req);
+  return c[SESSION_COOKIE] || c.pn_sid || '';
 }
 /* remember=false: the cookie ends when the browser closes and the session lasts at most one day */
 function startSession(req, res, userId, remember = true) {
   const token = crypto.randomBytes(32).toString('base64url');
+  // A fresh sign-in supersedes every older session of this account (stolen-cookie
+  // hygiene): the previous session, if any, dies here instead of living 30 days.
+  run('DELETE FROM sessions WHERE user_id=?', userId);
   run('INSERT INTO sessions(token_hash, user_id, expires_at) VALUES (?,?,?)', sha256(token), userId, Date.now() + (remember ? SESSION_DAYS : 1) * 864e5);
   res.setHeader('Set-Cookie', sessionCookie(req, token, remember ? SESSION_DAYS * 86400 : null));
 }
 function currentUser(req) {
-  const t = cookies(req).pn_sid; if (!t) return null;
+  const t = sessionToken(req); if (!t) return null;
   return q1('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', sha256(t), Date.now()) || null;
 }
 const isStaff = u => !!u && (u.role === 'editor' || u.role === 'admin');
@@ -655,7 +666,7 @@ function poemFormat(body) {
   if (open.length) throw bad('The bold, italic or center marks in the poem are not closed correctly.');
   return body.replace(FMT_RE, (m, c, tag) => `<${c}${tag.toLowerCase()}>`).replace(/<(b|i|center)><\/\1>/g, '');
 }
-const plainPoem = s => String(s).replace(/<\/?(?:b|i|center)>/g, '');
+const plainPoem = PN.plainPoem; // shared strip helper (js/data.js); see note there
 function clip(body, n = 14) { const l = body.split('\n'); return l.length > n ? l.slice(0, n).join('\n') + '\n…' : body; }
 function poemOut(r, full = false) {
   if (!r) return r;
@@ -888,6 +899,22 @@ const route = (method, pattern, fn, opts = {}) => routes.push({ method, re: new 
 
 route('GET', '/api/health', () => ({ ok: true }));
 
+/* CSP violation reports (report-uri in the nginx CSP). Browsers POST a JSON
+   document; we keep only the violated directive + blocked URI host, rate-limited
+   per IP, and log it. No page content or personal data is stored. */
+db.exec(`CREATE TABLE IF NOT EXISTS csp_reports(at INTEGER NOT NULL, directive TEXT, blocked TEXT, ip TEXT);
+CREATE INDEX IF NOT EXISTS csp_reports_at ON csp_reports(at);`);
+setInterval(() => run('DELETE FROM csp_reports WHERE at < ?', Date.now() - 30 * 86400e3), 86400e3).unref();
+route('POST', '/api/csp-report', ({ body, ip, req }) => {
+  limit('csp:' + ip, 30, 3600e3);
+  const doc = body && typeof body === 'object' ? (body['csp-report'] || body) : {};
+  const directive = String(doc['violated-directive'] || doc.effectiveDirective || '').slice(0, 80);
+  let blocked = String(doc['blocked-uri'] || doc.blockedURI || '').slice(0, 200);
+  try { blocked = new URL(blocked).host || blocked.slice(0, 60); } catch { blocked = blocked.slice(0, 60); }
+  run('INSERT INTO csp_reports(at, directive, blocked, ip) VALUES (?,?,?,?)', Date.now(), directive, blocked, String(ip || '').slice(0, 64));
+  return { ok: true };
+});
+
 /* ---------- auth ---------- */
 route('GET', '/api/me', ({ user }) => ({ user: publicUser(user), unread: user ? unreadCount(user.id) : 0,
   recovery: user ? { email: user.email || '', question: user.sec_q || '' } : null, settings: user ? settingsOut(user) : null }));
@@ -997,7 +1024,7 @@ route('POST', '/api/recover', async ({ req, res, body, ip }) => {
 });
 
 route('POST', '/api/logout', ({ req, res }) => {
-  const t = cookies(req).pn_sid; if (t) run('DELETE FROM sessions WHERE token_hash=?', sha256(t));
+  const t = sessionToken(req); if (t) run('DELETE FROM sessions WHERE token_hash=?', sha256(t));
   res.setHeader('Set-Cookie', sessionCookie(req, '', 0));
   return { ok: true };
 });
@@ -1038,7 +1065,7 @@ route('PUT', '/api/me/password', async (ctx) => {
   const pw = String(ctx.body.password || '');
   if (pw.length < 8 || pw.length > 200) throw bad('Password must be 8–200 characters.');
   run('UPDATE users SET password_hash=? WHERE id=?', await hashPassword(pw), u.id);
-  run('DELETE FROM sessions WHERE user_id=? AND token_hash<>?', u.id, sha256(cookies(ctx.req).pn_sid || ''));
+  run('DELETE FROM sessions WHERE user_id=? AND token_hash<>?', u.id, sha256(sessionToken(ctx.req)));
   return { ok: true };
 });
 
@@ -2762,7 +2789,7 @@ route('DELETE', '/api/admin/challenges/:id', (ctx) => {
    We answer with the SPA shell (index.html) plus, per URL: <title>, description, canonical, Open Graph tags,
    the main content as plain HTML (for crawlers and link previews) and a real 404 status for unknown pages. */
 const SITE_URL = (process.env.SITE_URL || 'https://poetio.online').replace(/\/$/, '');
-const he = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const he = PN.escHtml; // shared with browser P.esc (js/data.js)
 let shell = null, shellMtime = 0, assetVersions = null;
 // Content-hash cache busting. The shell references assets bare (/js/core.js);
 // at serve time each gets ?v=<sha256[:12]> of its current bytes, so an edited file
@@ -2794,6 +2821,12 @@ function computeAssetVersions() {
 }
 function getShell() {
   const f = path.join(WEB_ROOT, 'index.html'), m = fs.statSync(f).mtimeMs;
+  // Fail loudly on a shell without SSR markers, before caching it.
+  if (!shell) {
+    const probe = fs.readFileSync(f, 'utf8');
+    for (const marker of ['<!--ssr-head-start-->', '<!--ssr-head-end-->', '<!--ssr-app-start-->', '<!--ssr-app-end-->'])
+      if (!probe.includes(marker)) throw new Error('index.html is missing SSR marker ' + marker + ' — sendPage injection would silently no-op');
+  }
   // Recompute when any tracked asset changed, not only index.html: chunks are
   // edited in place, and a stale hash would keep browsers on the old ?v= URL.
   let assetsMtime = 0;
@@ -3300,7 +3333,15 @@ function sendPage(req, res, url) {
     `\n<link rel="preload" href="/api/${name}?ui=${ro ? 'ro' : 'en'}" as="fetch" crossorigin>`).join('') : '';
   const html = getShell()
     .replace(/<html lang="[^"]*">/, `<html lang="${ro ? 'ro' : 'en'}">`)
+    // Marker-anchored injection (index.html <!--ssr-head-start/end-->,
+    // <!--ssr-app-start/end-->): immune to whitespace/attribute reformatting of
+    // the shell, unlike the old <title>…<meta description> regex. getShell()
+    // refuses shells without the markers, so a broken shell fails loudly here
+    // instead of silently serving stageless SEO pages. Fallback regex kept for
+    // shells that predate the markers (should not happen after this deploy).
+    .replace(/<!--ssr-head-start-->[\s\S]*?<!--ssr-head-end-->/, () => '<!--ssr-head-start-->' + headHtml(info.head) + preloads + '<!--ssr-head-end-->')
     .replace(/<title>[\s\S]*?<\/title>\s*<meta name="description"[^>]*>/, () => headHtml(info.head)+preloads)
+    .replace(/<!--ssr-app-start-->[\s\S]*?<!--ssr-app-end-->/, () => '<!--ssr-app-start-->' + (info.html || '') + '<!--ssr-app-end-->')
     .replace(/<main [^>]*id="app"[^>]*>/, tag => tag + (info.html || ''));
   res.writeHead(info.status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Vary': 'Accept-Language' });
   res.end(html);
@@ -3448,7 +3489,7 @@ function readBody(req, max = MAX_BODY) {
 
 const members = require('./members')({
   db,q1,qa,run,tx,addCol,route,needUser,isStaff,text,bool,limit,bad,HttpError,
-  notify,listPoems,photoUrl,searchKey,cookies,sha256
+  notify,listPoems,photoUrl,searchKey,cookies,sessionToken,sha256
 });
 require('./recordings')({db,q1,run,route,limit,HttpError,needUser,isStaff});
 const portalData=require(path.join(WEB_ROOT,'js','portal-data.js'));
@@ -3489,7 +3530,9 @@ const server = http.createServer(async (req, res) => {
       throw new HttpError(exists ? 405 : 404, exists ? 'Method not allowed.' : 'Not found.');
     }
     // CSRF guard: state-changing requests must carry the custom header (forces a CORS preflight cross-site).
-    if (req.method !== 'GET' && req.headers['x-pn'] !== '1') throw new HttpError(403, 'Forbidden.');
+    // CSP breach reports are browser-automated beacons: they cannot carry X-PN.
+    // The route is log-only and rate-limited, so exempt it from the CSRF header.
+    if (req.method !== 'GET' && url.pathname !== '/api/csp-report' && req.headers['x-pn'] !== '1') throw new HttpError(403, 'Forbidden.');
     const params = { ...(url.pathname.match(r.re).groups || {}) };
     try { for (const k in params) params[k] = decodeURIComponent(params[k]); } catch { throw bad('Invalid address.'); }
     const user = currentUser(req);

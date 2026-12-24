@@ -3,7 +3,7 @@
 // Member-only features. These routes never accept a "current user" from a form.
 module.exports = function registerMembers({
   db, q1, qa, run, tx, addCol, route, needUser, isStaff, text, bool, limit, bad, HttpError,
-  notify, listPoems, photoUrl, searchKey, cookies, sha256
+  notify, listPoems, photoUrl, searchKey, cookies, sessionToken, sha256
 }) {
   addCol('users', 'show_online', 'INTEGER NOT NULL DEFAULT 0');
   addCol('users', 'allow_messages', 'INTEGER NOT NULL DEFAULT 1');
@@ -111,7 +111,7 @@ module.exports = function registerMembers({
   }
   setInterval(prune,20000).unref();
   route('POST','/api/me/presence',ctx=>{
-    const u=needUser(ctx), hash=sha256(cookies(ctx.req).pn_sid);
+    const u=needUser(ctx), hash=sha256(sessionToken(ctx.req));
     if (u.show_online && !u.hide_dir && ctx.body.visible===true) seen.set(hash,Date.now());
     else seen.delete(hash);
     return {ok:true};
@@ -121,7 +121,7 @@ module.exports = function registerMembers({
     if(typeof ctx.body.visible!=='boolean') throw bad('Invalid address.');
     if (u.hide_dir && ctx.body.visible) throw new HttpError(403,'Check your directory settings.');
     run('UPDATE users SET show_online=? WHERE id=?',Number(ctx.body.visible),u.id);
-    const hash=sha256(cookies(ctx.req).pn_sid);
+    const hash=sha256(sessionToken(ctx.req));
     if(ctx.body.visible) seen.set(hash,Date.now());
     else seen.delete(hash);
     return {visible:ctx.body.visible};

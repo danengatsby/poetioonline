@@ -617,7 +617,7 @@ pages.poet = async (params, id, rel) => {
   const poemsTab = list.items.length ? `${pager()}
     <div class="table-wrap"><table class="data poems-table"><thead><tr>${th("date")}${th("title")}${th("views","num hide-sm")}${th("liked","num")}<th class="hide-sm">${t("Form")}</th></tr></thead><tbody>
     ${list.items.map(p=>`<tr><td class="nowrap">${P.fmtDate(p.date)}</td><td>${p.pinned&&sort==="date"?`<span class="pin" title="${esc(t("Shown first by the poet"))}">📌</span> `:""}<a href="#/poem/${esc(p.id)}">${esc(p.title)}</a>${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}${p.lang&&p.lang!==P.lang?` <span class="lang-tag">${esc(p.lang.toUpperCase())}</span>`:""}</td>
-      <td class="num hide-sm">${p.views}</td><td class="num">♥ ${p.likes}</td><td class="hide-sm"><a href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a></td></tr>`).join("")}
+      <td class="num hide-sm">${p.views}</td><td class="num"><span aria-hidden="true">♥</span><span class="sr-only">${esc(t("Likes"))}: </span>${p.likes}</td><td class="hide-sm"><a href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a></td></tr>`).join("")}
     </tbody></table></div>${pager()}`
     : poet.poems ? `<div class="empty card">${t("No poems on this page in the selected language.")} ${page>1?`<a href="${url({pg:1})}">${t("Poems")}</a>`:""}</div>`
     : `<div class="empty card">${t("No poems yet.")} ${poet.me?`<a href="#/write">${t("Write your first poem")}</a>`:""}</div>`;
@@ -748,7 +748,7 @@ pages.write = async (params) => {
     <p class="small"><a href="#/tools/syllables">${t("Syllable counter")}</a> · <a href="#/tools/rhymes">${t("Rhyme finder")}</a></p></div></aside></div>`;
 };
 const BODY_MAX=10000, MAX_CATS=6, MAX_KW=7, POEMS_PER_DAY=5;
-pages.write.after = (params) => {
+pages.write.after = async (params) => {
   const form=$("#write-form"); if(!form) return;
   const body=$("#w-body"), cnt=$("#w-count"), fsel=$("#w-form"), left=$("#w-left");
   const draft=P.writeDrafts.open(params);
@@ -785,7 +785,7 @@ pages.write.after = (params) => {
     let verse;
     try { verse=sessionStorage.getItem("poetio_draft"); } catch { /* storage disabled */ }
     if(verse){
-      if(!saved || confirm(P.tText("Replace the current draft with the poem from the game?"))){
+      if(!saved || await P.confirmDialog(P.tText("Replace the current draft with the poem from the game?"))){
         form.reset();
         body.value=verse;
         remember();
@@ -796,14 +796,14 @@ pages.write.after = (params) => {
   const onEdit=e=>{ if(e.target.id!=="w-agree") remember(); };
   form.addEventListener("input",onEdit);
   form.addEventListener("change",onEdit);
-  const drop=()=>{
-    if(!confirm(P.tText("Discard this draft and all unpublished changes?"))) return false;
+  const drop=async()=>{
+    if(!(await P.confirmDialog(P.tText("Discard this draft and all unpublished changes?")))) return false;
     draft.remove();
     return true;
   };
-  discard.onclick=()=>{ if(drop()) P.route({keepScroll:true}); };
-  $(".sf-actions a",form).addEventListener("click",e=>{
-    if(!discard.hidden && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !drop()) e.preventDefault();
+  discard.onclick=async()=>{ if(await drop()) P.route({keepScroll:true}); };
+  $(".sf-actions a",form).addEventListener("click",async e=>{
+    if(!discard.hidden && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !(await drop())) e.preventDefault();
   });
   const plain=v=>v.replace(/<\/?(?:b|i|center)>/g,"");
   const upd=()=>{ const v=plain(body.value); const lines=v.split("\n").filter(l=>l.trim()).length, words=(v.match(/\S+/g)||[]).length;
@@ -1038,8 +1038,8 @@ pages.featured = async (params) => {
       <div class="feat-bar">${P.avatar(p.poet_name,"",p.poet_photo)}
         <a class="fb-btn" href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>${P.premiumBadge(p.poet_premium)}${P.sampleBadge(p.poet_sample)}
         <a class="fb-btn" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a>
-        <a class="fb-btn" href="#/poem/${esc(p.id)}#comments" title="${esc(t("Comments"))}">💬 ${p.comments}</a>
-        <button class="fb-btn feat-like ${p.liked?"on":""}" data-id="${esc(p.id)}" title="${esc(t("Like"))}" aria-pressed="${p.liked}">♥ <span>${p.likes}</span></button>
+        <a class="fb-btn" href="#/poem/${esc(p.id)}#comments" aria-label="${esc(t("Comments"))}: ${p.comments}" title="${esc(t("Comments"))}"><span aria-hidden="true">💬</span> ${p.comments}</a>
+        <button class="fb-btn feat-like ${p.liked?"on":""}" data-id="${esc(p.id)}" title="${esc(t("Like"))}" aria-pressed="${p.liked}" aria-label="${esc(t("Like"))}: ${p.likes}"><span aria-hidden="true">♥</span> <span>${p.likes}</span></button>
         <button class="fb-btn feat-link" data-id="${esc(p.id)}" title="${esc(t("Copy link"))}" aria-label="${esc(t("Copy link"))}">🔗</button>
       </div>
       <div class="feat-body">
@@ -1076,7 +1076,7 @@ pages.featured.after = () => {
     catch(e){ P.toast(e.message); } finally{ P.busy(b,false); }
   });
   document.querySelectorAll(".feat-link").forEach(b=>b.onclick=()=>{ const u=location.origin+"/poem/"+b.dataset.id;
-    (navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(u):Promise.reject()).then(()=>P.toast(t("Link copied")),()=>prompt(t("Copy this link:"),u)); });
+    (navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(u):Promise.reject()).then(()=>P.toast(t("Link copied")),()=>P.askDialog({title:t("Copy this link:"), input:true, value:u, confirmLabel:t("Done")}).catch(()=>{})); });
 };
 /* ---------- member rankings ---------- */
 pages.top = async (params, sub) => {
@@ -1095,7 +1095,7 @@ pages.top = async (params, sub) => {
   const rows = items.map(p=>`<tr><td class="top-rank">${p.rank}</td>
     <td><a href="#/poem/${esc(p.id)}">${esc(p.title)}</a></td>
     <td><a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>${P.sampleBadge(p.sample)}</td>
-    <td class="top-num" title="${esc(t("Likes"))}">♥ ${p.likes}</td>
+    <td class="top-num" title="${esc(t("Likes"))}"><span aria-hidden="true">♥</span><span class="sr-only">${esc(t("Likes"))}: </span>${p.likes}</td>
     <td class="top-num"><a href="#/poem/${esc(p.id)}#comments" class="mp-com" title="${esc(t("Comments"))}">💬 ${p.comments}</a></td></tr>`).join("");
   return `<div class="grid"><div class="top-page">
     <div class="breadcrumb-box"><a href="#/">${t("Home")}</a> » <a href="#/poems">${t("Poems")}</a> » ${t(all?"Top Member Poems":"Top New Poems")}</div>
@@ -1160,7 +1160,7 @@ async function myPoems(params){
     <td class="nowrap">${P.fmtDate(p.date)}</td>
     <td>${p.featured?`<span class="mp-feat" title="${esc(t("Recommended"))}">✦</span>`:""}</td>
     <td>${esc(P.formName(p.form))}</td>
-    <td>♥ ${p.likes}</td>
+    <td><span aria-hidden="true">♥</span><span class="sr-only">${esc(t("Likes"))}: </span>${p.likes}</td>
     <td class="mp-del"><button type="button" class="mp-x" data-del="${esc(p.id)}" data-title="${esc(p.title)}" title="${esc(t("Delete"))}" aria-label="${esc(t("Delete")+": "+p.title)}">✖</button></td></tr>`).join("");
   return `<div class="mp-page">
     <h1 class="my-title">${t("My Poems")}</h1>
@@ -1382,7 +1382,7 @@ pages.account.after = () => {
     catch(err){ P.toast(err.message); } finally{ P.busy(b,false); } };
   const df=$("#del-form");
   df.onsubmit=async e=>{ e.preventDefault();
-    if(!confirm(P.tText("Delete your account for good? Your poems, comments, forum posts and books will be deleted too. This cannot be undone."))) return;
+    if(!(await P.confirmDialog(P.tText("Delete your account for good? Your poems, comments, forum posts and books will be deleted too. This cannot be undone.")))) return;
     const b=$("button",df); P.busy(b,true);
     try{
       const result=await api("DELETE","/me",{password:$("#del-pw").value});

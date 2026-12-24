@@ -685,6 +685,10 @@ Object.assign(window.RO,{
   "Both the text and replies will be public.": "Textul și răspunsurile vor fi publice.",
   "My writing": "Textele mele",
   "This topic is locked.": "Discuția este închisă.",
-  "New private message": "Mesaj privat nou"
+  "New private message": "Mesaj privat nou",
+  "Done": "Gata",
+  "Confirm": "Confirmă",
+  "Type here": "Scrie aici",
+  "Send report": "Trimite raportul"
 });
 })(typeof module === "object" && module.exports ? module.exports : window);

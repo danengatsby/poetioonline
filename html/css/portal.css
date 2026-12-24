@@ -57,9 +57,9 @@ html[lang=ro] .lang-switch [data-lang=ro],html[lang=en] .lang-switch [data-lang=
 .mainnav a:hover{box-shadow:inset 0 0 0 50px #00263f40;text-decoration:none}
 .mainnav .nb-home{width:40px}
 .mainnav .nb-green{background:#008000}
-.mainnav .nb-orange{background:#cc7722}
+.mainnav .nb-orange{background:#a85a10}
 .mainnav .nb-grey{background:#696969}
-.mainnav .nb-sky{background:#4682b4}
+.mainnav .nb-sky{background:#2f6da3}
 .mainnav a.nb-sky:has(> svg){width:48px}
 .mainnav .nb-bell .nbadge{position:absolute;top:3px;right:1px;margin:0;padding:2px 5px;font-size:.66rem}
 .mainnav :focus-visible{outline-offset:-3px}

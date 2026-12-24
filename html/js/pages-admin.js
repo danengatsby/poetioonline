@@ -360,8 +360,8 @@ ADMIN_AFTER.users = (params,id) => {
     const pw=$(".u-pw",tr);
     if(pw) pw.onclick=()=>P.confirmDo(t("Give this member a new temporary password? They will be signed out everywhere."), async()=>{
       const r=await api("POST","/admin/users/"+enc(tr.dataset.u)+"/password");
-      prompt(P.tText("Temporary password (send it to the member; they can change it in their account):"), r.password); });
-    $(".u-ban",tr).onchange=e=>{ if(e.target.checked && !confirm(t("Suspend this account? They will be signed out and cannot post."))){ e.target.checked=false; return; } save({banned:e.target.checked}); };
+      await P.askDialog({title:P.tText("Temporary password (send it to the member; they can change it in their account):"), input:true, value:r.password, confirmLabel:P.tText("Done")}); });
+    $(".u-ban",tr).onchange=async e=>{ if(e.target.checked && !(await P.confirmDialog(t("Suspend this account? They will be signed out and cannot post.")))){ e.target.checked=false; return; } save({banned:e.target.checked}); };
   });
 };
 

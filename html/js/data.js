@@ -2,6 +2,12 @@
 // Shared with the HTML renderer so a direct visit and an in-app visit use the same text.
 (function(PN){
 'use strict';
+/* Shared text primitives — the single source used by BOTH the browser shell
+   (core.js P.esc/P.plainPoem) and the SSR renderer (server.js he/plainPoem).
+   poemFormat differs: the server throws on malformed markup (write path), the
+   browser only strips. Keep the two strip/escape helpers byte-identical here. */
+PN.escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+PN.plainPoem = s => String(s).replace(/<\/?(?:b|i|center)>/g, '');
 PN.searchKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 // Two-letter words such as 'și' must not match 'since' or 'music'.
 PN.searchContains = (text, key) => {

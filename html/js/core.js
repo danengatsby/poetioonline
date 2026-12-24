@@ -20,7 +20,7 @@ let preferredLanguage=P.lang;
 // hoisted by the script's execution order: this runs at boot, loader is ready.
 // (Deferred until after the loader definitions via queueMicrotask guard below.)
 function fill(s, p){ return p ? String(s).replace(/\{(\w+)\}/g, (m,k) => k in p ? p[k] : m) : s; }
-const escHtml = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escHtml = PN.escHtml; // shared with the SSR renderer (js/data.js)
 /* Trusted HTML for t() params: t("{name} joined", {name: P.html(`<a …>${esc(name)}</a>`)}) */
 P.html = s => ({__html: String(s)});
 function tr(s, p, escape){
@@ -278,11 +278,11 @@ document.addEventListener("click", async event=>{
   if (!button) return;
   const url=button.dataset.copyUrl;
   try { await navigator.clipboard.writeText(url); P.toast(t("Link copied")); }
-  catch { prompt(P.tText("Copy this link:"),url); }
+  catch { P.askDialog({title:P.tText("Copy this link:"), input:true, value:url, confirmLabel:P.tText("Done")}).catch(()=>{}); }
 });
 P.toast = msg => { let el=$(".toast"); if(!el){ el=document.createElement("div"); el.className="toast"; el.setAttribute("role","status"); document.body.appendChild(el);} el.textContent=msg; el.classList.add("show"); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove("show"),2800); };
 // poems may contain <b>, <i>, <center> (checked by the server): shown as formatting, stripped from excerpts
-P.plainPoem = s => String(s).replace(/<\/?(?:b|i|center)>/g,"");
+P.plainPoem = PN.plainPoem; // shared with the SSR renderer (js/data.js)
 /* one block per line (hanging indent for wrapped lines); <b> <i> <center> are closed at each line end and reopened on the next */
 P.poemHtml = s => { const open=[]; const OPEN={b:"<b>",i:"<i>",center:'<span class="pc">'}, CLOSE={b:"</b>",i:"</i>",center:"</span>"};
   return String(s??"").replace(/\r\n?/g,"\n").split("\n").map(line=>{ let out=open.map(k=>OPEN[k]).join("");
@@ -312,17 +312,49 @@ P.statusInfo = (status, opens, deadline) => {
   const d=Math.max(0,P.daysBetween(P.today(),deadline));
   return {key:"open", label: d===0 ? t("Closes today") : tn(d,"{n} day left","{n} days left")};
 };
-P.premiumBadge = on => on ? `<span class="badge-premium" title="Premium">★</span>` : "";
+P.premiumBadge = on => on ? `<span class="badge-premium" role="img" aria-label="${esc(t("Premium"))}" title="Premium">★</span>` : "";
 P.sampleBadge = on => on ? ` <span class="tag tag-sample" title="${esc(t("Sample content created by the POETIO team to show how the site works."))}">${t("Sample")}</span>` : "";
 P.roleBadge = r => r==="admin" ? `<span class="badge-role">${t("Admin")}</span>` : r==="editor" ? `<span class="badge-role">${t("Editor")}</span>` : "";
+/* Accessible modal replacing native prompt()/confirm(): real <dialog> semantics
+   (Esc, backdrop, focus trap via browser), labelled input, focus restored on close.
+   Resolves the entered text (input mode) / true (confirm mode) / null (cancel). */
+P.askDialog = ({title="", message="", input=false, value="", placeholder="", confirmLabel, cancelLabel, danger=false, textarea=false}={}) => new Promise(resolve => {
+  const prevFocus = document.activeElement;
+  const dlg = document.createElement("dialog");
+  dlg.className = "pn-dialog";
+  dlg.setAttribute("aria-label", title || message);
+  const confirmText = confirmLabel || t("Confirm");
+  const cancelText = cancelLabel || t("Cancel");
+  dlg.innerHTML = `<form method="dialog" class="pn-dialog-box">
+    ${title?`<h2>${esc(title)}</h2>`:""}
+    ${message?`<p>${esc(message)}</p>`:""}
+    ${input?(textarea?`<label class="pn-dialog-field">${esc(title||t("Type here"))}<textarea rows="4" maxlength="500">${esc(value)}</textarea></label>`:`<label class="pn-dialog-field">${esc(title||t("Type here"))}<input type="text" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="500"></label>`):""}
+    <div class="pn-dialog-actions">
+      <button type="button" class="btn-ghost" data-act="cancel">${esc(cancelText)}</button>
+      <button type="submit" class="${danger?"btn-danger":"btn"}" data-act="ok">${esc(confirmText)}</button>
+    </div></form>`;
+  const finish = v => { dlg.remove(); document.removeEventListener("keydown", onKey, true); prevFocus?.focus?.({preventScroll:true}); resolve(v); };
+  const onKey = e => { if (e.key === "Escape") { e.preventDefault(); finish(null); } };
+  document.addEventListener("keydown", onKey, true);
+  dlg.addEventListener("cancel", e => { e.preventDefault(); finish(null); });
+  const field = $("input,textarea", dlg);
+  $("[data-act=cancel]", dlg).onclick = () => finish(null);
+  $("form", dlg).onsubmit = e => { e.preventDefault(); finish(input ? (field?.value ?? "") : true); };
+  dlg.querySelector?.(".pn-dialog-box")?.addEventListener?.("click", e => { if (e.target === dlg) finish(null); });
+  dlg.addEventListener("click", e => { if (e.target === dlg) finish(null); });
+  document.body.appendChild(dlg);
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  (field || $("[data-act=cancel]", dlg))?.focus();
+});
+P.confirmDialog = (question, opts={}) => P.askDialog({message:question, danger:true, ...opts}).then(v => v === true);
 /* Asks for a reason and files a report. */
 P.report = async (kind, target) => {
   if (!P.ME) { location.hash = P.loginLink(P.here()); return; }
-  const reason = prompt(t("Why are you reporting this? (the moderators will see your message)"));
+  const reason = await P.askDialog({title:t("Report"), message:t("Why are you reporting this? (the moderators will see your message)"), input:true, textarea:true, confirmLabel:t("Send report")});
   if (!reason || !reason.trim()) return;
-  try { await api("POST","/reports",{kind,target,reason}); P.toast(t("Thank you — the moderators will review it.")); } catch(e) { P.toast(e.message); }
+  try { await api("POST","/reports",{kind,target,reason:String(reason).trim()}); P.toast(t("Thank you — the moderators will review it.")); } catch(e) { P.toast(e.message); }
 };
-P.confirmDo = async (question, fn) => { if (!confirm(question)) return; try { await fn(); } catch(e) { P.toast(e.message); } };
+P.confirmDo = async (question, fn) => { const ok = await P.confirmDialog(question); if (!ok) return; try { await fn(); } catch(e) { P.toast(e.message); } };
 
 /* ---------------- shared fragments ---------------- */
 // A reader can also choose a different language from the catalog filter.
@@ -331,7 +363,7 @@ P.poemCard = (p, opts={}) => `<article class="card poem-card">
     <h3><a href="${P.poemHref(p)}">${esc(p.title)}</a>${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}</h3>
     <div class="meta"><a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a>${P.premiumBadge(p.poet_premium)}${P.sampleBadge(p.poet_sample)}${p.famous?`<span class="tag">${t("Classic")}</span>`:`<span>${P.fmtDate(p.date)}</span>`}${p.lang&&p.lang!==(P.lang)?`<span class="lang-tag">${esc(p.lang.toUpperCase())}</span>`:""}</div>
     <div class="poem-excerpt" lang="${esc(p.lang||"")}">${esc(P.excerpt(p.body, opts.lines||4))}</div>
-    <div class="meta"><a class="tag" href="#/poems?cat=${enc(p.category)}">${esc(P.catName(p.category))}</a><a class="tag" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a><span title="${esc(t("Likes"))}">♥ ${p.likes}</span><span title="${esc(t("Comments"))}">💬 ${p.comments}</span></div>
+    <div class="meta"><a class="tag" href="#/poems?cat=${enc(p.category)}">${esc(P.catName(p.category))}</a><a class="tag" href="#/form/${esc(P.formSlug(p.form))}">${esc(P.formName(p.form))}</a><span title="${esc(t("Likes"))}"><span aria-hidden="true">♥</span><span class="sr-only">${esc(t("Likes"))}: </span>${p.likes}</span><span title="${esc(t("Comments"))}"><span aria-hidden="true">💬</span><span class="sr-only">${esc(t("Comments"))}: </span>${p.comments}</span></div>
   </article>`;
 P.poemRow = p => `<div class="list-row">${P.avatar(p.poet_name)}<div class="grow"><a class="title" href="${P.poemHref(p)}">${esc(p.title)}</a><div class="small muted">${t("by")} <a href="#/poet/${esc(p.poet)}">${esc(p.poet_name)}</a> · ${esc(P.formName(p.form))}</div></div><span class="small muted">♥ ${p.likes}</span></div>`;
 P.contestRow = c => { const st=P.statusInfo(c.status,c.opens,c.deadline); return `<div class="list-row"><div class="grow"><a class="title" href="#/contest/${esc(c.id)}">${esc(L(c,"title"))}</a><div class="small muted">${esc(P.formsLabel(c.forms))} · ${esc(P.tText(c.prize))}</div></div><span class="status ${st.key}">${esc(st.label)}</span></div>`; };
@@ -371,7 +403,7 @@ P.sidebar = async ({premium=false, compact=false, contentOnly=false, discovery="
     finally { clearTimeout(timeout); }
   }
   const q=P.quoteOfDay(), s=sideLang===lang?sideCache:null, c=s?.comment;
-  const hot = n => n>=2 ? `<span class="hot" title="${esc(t("Popular discussion"))}">🔥</span> ` : "";
+  const hot = n => n>=2 ? `<span class="hot" role="img" aria-label="${esc(t("Popular discussion"))}" title="${esc(t("Popular discussion"))}">🔥</span> ` : "";
   const sections=`
     ${c?`<section class="side-box side-comment"><h3>${t("Random Community Comment")}</h3><blockquote class="rc">${esc(c.text)}</blockquote>
       <p class="comment-credit">${t("Comment by")} <a href="#/poet/${esc(c.poet)}">${esc(c.name)}</a> ${t("on")} <a href="#/poem/${esc(c.poem)}"><i>${esc(c.title)}</i></a></p></section>`:""}

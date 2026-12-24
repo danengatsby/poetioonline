@@ -86,6 +86,15 @@ blockquote footer{font-style:normal;font-size:.9rem;color:var(--muted);margin-to
 .empty{text-align:center;padding:40px;color:var(--muted)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:99;opacity:0;transition:opacity .25s}
 .toast.show{opacity:1}
+/* accessible dialog replacing native prompt()/confirm() */
+.pn-dialog{border:0;border-radius:12px;padding:0;max-width:min(92vw,480px);width:100%;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.pn-dialog::backdrop{background:rgba(9,32,56,.55)}
+.pn-dialog-box{padding:20px 22px;display:grid;gap:12px}
+.pn-dialog-box h2{margin:0;font-size:1.25rem}
+.pn-dialog-box p{margin:0}
+.pn-dialog-field{display:grid;gap:6px;font-weight:700}
+.pn-dialog-field textarea,.pn-dialog-field input{width:100%;padding:8px 10px;border:1px solid #bbb;border-radius:3px;font:inherit}
+.pn-dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .breadcrumb{font-size:.88rem;color:var(--muted);margin-bottom:12px}
 
 /* footer */
