@@ -508,14 +508,28 @@ function isoDate(v, name) {
 const lineCount = body => body.split('\n').filter(l => l.trim()).length;
 const bool = v => v === true || v === 1 || v === '1' || v === 'true';
 
-/* rate limiter */
-const hits = new Map();
+/* rate limiter — persistent (survives restarts, shared if the process is ever
+   split). One row per counted hit; a periodic sweep drops rows older than the
+   longest window any caller uses (24 h). Keys are opaque strings built by callers
+   ('login:<ip>', 'comment:<uid>', ...), so no schema change is needed to add one. */
+db.exec(`CREATE TABLE IF NOT EXISTS rate_hits(key TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS rate_hits_key_at ON rate_hits(key, at);`);
+const rateCount = (key, since) => q1('SELECT COUNT(*) n FROM rate_hits WHERE key=? AND at>?', key, since).n;
+const rateHit = (key, at = Date.now()) => run('INSERT INTO rate_hits(key, at) VALUES (?,?)', key, at);
+const rateClear = key => run('DELETE FROM rate_hits WHERE key=?', key);
 function limit(key, max, windowMs) {
-  const now = Date.now(), arr = (hits.get(key) || []).filter(t => now - t < windowMs);
-  if (arr.length >= max) throw new HttpError(429, 'Too many requests, please slow down and try again later.');
-  arr.push(now); hits.set(key, arr);
+  const now = Date.now();
+  // Count-then-insert inside one transaction so concurrent requests cannot both
+  // slip under the cap (single process today, but correct under any topology).
+  const over = tx(() => {
+    const n = rateCount(key, now - windowMs);
+    if (n >= max) return true;
+    rateHit(key, now);
+    return false;
+  });
+  if (over) throw new HttpError(429, 'Too many requests, please slow down and try again later.');
 }
-setInterval(() => { const now = Date.now(); for (const [k, a] of hits) if (!a.some(t => now - t < 3600e3)) hits.delete(k); }, 600e3).unref();
+setInterval(() => run('DELETE FROM rate_hits WHERE at < ?', Date.now() - 86400e3), 3600e3).unref();
 setInterval(() => run('DELETE FROM sessions WHERE expires_at < ?', Date.now()), 3600e3).unref();
 
 /* passwords */
@@ -937,16 +951,20 @@ route('POST', '/api/login', async ({ req, res, body, ip }) => {
   limit('login:' + ip, 20, 900e3);
   const username = String(body.username || '').trim(), password = String(body.password || '');
   const u = username ? q1('SELECT * FROM users WHERE username=?', username) : null;
-  const failKey = 'loginfail:' + (u ? u.id : '');
-  const fails = u ? (hits.get(failKey) || []).filter(t => Date.now() - t < LOGIN_LOCK_MS) : [];
-  if (fails.length >= LOGIN_FAILS) throw new HttpError(429, 'This account is locked for 15 minutes after {n} failed sign-in attempts.', { n: LOGIN_FAILS });
+  // Lockout is keyed by (ip, account), not account alone: an attacker who sprays
+  // wrong passwords at a victim only locks their own IP out of that account, the
+  // victim signing in from another address is unaffected. Distributed guessing is
+  // still bounded by the per-IP login cap above and the scrypt cost per attempt.
+  const failKey = 'loginfail:' + ip + ':' + (u ? u.id : '');
+  if (u && rateCount(failKey, Date.now() - LOGIN_LOCK_MS) >= LOGIN_FAILS)
+    throw new HttpError(429, 'This account is locked for 15 minutes after {n} failed sign-in attempts.', { n: LOGIN_FAILS });
   const ok = await checkPassword(password, u && u.password_hash);
   if (!u || !ok) {
-    if (u) { fails.push(Date.now()); hits.set(failKey, fails); }
+    if (u) rateHit(failKey);
     throw new HttpError(401, 'Wrong username or password.');
   }
   if (u.banned) throw new HttpError(403, 'Your account is suspended.');
-  hits.delete(failKey);
+  rateClear(failKey);
   startSession(req, res, u.id, body.remember !== false);
   return { user: publicUser(u) };
 });
@@ -963,16 +981,15 @@ route('POST', '/api/recover', async ({ req, res, body, ip }) => {
   limit('rec:' + ip, 20, 900e3);
   const u = q1('SELECT * FROM users WHERE username=?', String(body.username || '').trim());
   if (!u || u.banned || !u.sec_a_hash) throw new HttpError(404, 'No account with that user name.');
-  const failKey = 'loginfail:' + u.id;   // wrong answers and wrong passwords share the 7-attempt lock
-  const fails = (hits.get(failKey) || []).filter(t => Date.now() - t < LOGIN_LOCK_MS);
-  if (fails.length >= LOGIN_FAILS) throw new HttpError(429, 'This account is locked for 15 minutes after {n} failed sign-in attempts.', { n: LOGIN_FAILS });
+  const failKey = 'loginfail:' + ip + ':' + u.id;   // same (ip, account) lock as login
+  if (rateCount(failKey, Date.now() - LOGIN_LOCK_MS) >= LOGIN_FAILS) throw new HttpError(429, 'This account is locked for 15 minutes after {n} failed sign-in attempts.', { n: LOGIN_FAILS });
   const pw = String(body.password || '');
   if (pw.length < 8 || pw.length > 200) throw bad('Password must be 8–200 characters.');
   if (!(await checkPassword(secAnswer(body.answer), u.sec_a_hash))) {
-    fails.push(Date.now()); hits.set(failKey, fails);
+    rateHit(failKey);
     throw new HttpError(403, 'The answer is wrong.');
   }
-  hits.delete(failKey);
+  rateClear(failKey);
   run('UPDATE users SET password_hash=? WHERE id=?', await hashPassword(pw), u.id);
   run('DELETE FROM sessions WHERE user_id=?', u.id);
   startSession(req, res, u.id, true);
