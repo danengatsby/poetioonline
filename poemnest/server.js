@@ -70,6 +70,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
 const db = new DatabaseSync(path.join(DATA_DIR, 'poemnest.db'));
 db.exec(`
 PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
+PRAGMA synchronous=NORMAL; PRAGMA cache_size=-16000; PRAGMA temp_store=MEMORY;
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY, slug TEXT UNIQUE NOT NULL, username TEXT UNIQUE COLLATE NOCASE,
   pen_name TEXT NOT NULL, password_hash TEXT, famous INTEGER NOT NULL DEFAULT 0, years TEXT,
@@ -108,9 +109,34 @@ CREATE TABLE IF NOT EXISTS entries(
   created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY(contest_id, user_id));
 `);
 
-const q1 = (sql, ...a) => db.prepare(sql).get(...a);
-const qa = (sql, ...a) => db.prepare(sql).all(...a);
-const run = (sql, ...a) => db.prepare(sql).run(...a);
+// Prepared-statement cache: db.prepare() re-parses SQL on every call, which is pure
+// event-loop cost on hot paths (home, listings, search). Bounded LRU; entries are
+// evicted oldest-first so dynamic SQL (filters/orders) cannot grow it without limit.
+const stmtCache = new Map(), STMT_CACHE_MAX = 512;
+function stmt(sql) {
+  let s = stmtCache.get(sql);
+  if (s) { stmtCache.delete(sql); stmtCache.set(sql, s); return s; }
+  s = db.prepare(sql);
+  stmtCache.set(sql, s);
+  if (stmtCache.size > STMT_CACHE_MAX) stmtCache.delete(stmtCache.keys().next().value);
+  return s;
+}
+const q1 = (sql, ...a) => stmt(sql).get(...a);
+const qa = (sql, ...a) => stmt(sql).all(...a);
+const run = (sql, ...a) => { const r = stmt(sql).run(...a); bumpContent(sql, r.changes); return r; };
+// Content clock for derived caches (sitemap). Bumped only by writes that can change
+// the public URL set; high-frequency writes that never enter the sitemap (poem views,
+// session churn) must NOT bump it, or the cache would rebuild constantly.
+// Local writes through run()/tx() are observed here; imports from other SQLite
+// connections are caught by the TTL fallback in cachedSitemap().
+let contentVersion = 1;
+const URL_WRITE_RE = /^\s*(INSERT INTO|UPDATE|DELETE FROM)\s+(poems|users|books|book_poems|threads|posts|challenges|contests|poem_translations|entries|challenge_entries)\b/i;
+// Counter-only writes never change the URL set: a viewed poem keeps its slug,
+// lastmod comes from updated_at (untouched here), and views are not in the sitemap.
+const NO_URL_CHANGE_RE = /^\s*UPDATE\s+poems\s+SET\s+views\s*=/i;
+function bumpContent(sql, changes) {
+  if (changes > 0 && typeof sql === 'string' && URL_WRITE_RE.test(sql) && !NO_URL_CHANGE_RE.test(sql)) contentVersion++;
+}
 function tx(fn) {
   db.exec('BEGIN IMMEDIATE');
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -1163,6 +1189,11 @@ route('GET', '/api/sidebar', ({ uid, ui }) => ({
 function insertClassicPoems(poems) {
   const ids = new Map();
   for (const p of poems) {
+    // Insert-only (same guard as v11-v15): a duplicate slug in a seed file, or a
+    // poem already imported by an earlier seed, must not abort the whole edition.
+    if (ids.has(p.slug)) continue;
+    const existing = q1('SELECT id FROM poems WHERE slug=?', p.slug);
+    if (existing) { ids.set(p.slug, existing.id); continue; }
     const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
     if (!author || !CATEGORIES.has(p.category) || !FORMS.has(p.form)     || !LANGS.includes(p.lang)
         || !p.source.startsWith(`https://${p.lang}.wikisource.org/wiki/`) || !p.body.trim())
@@ -3230,7 +3261,15 @@ function serveAvatar(req, res, name, small) {
   res.end(req.method === 'HEAD' ? undefined : data);
 }
 
-function sendSitemap(res) {
+// Sitemap cache. Rebuilding walks every poem/author/book/thread (~280 ms, ~0.9 MB
+// XML) synchronously on the event loop; crawlers ask often. The cached body is
+// invalidated by contentVersion (URL-relevant writes through run()) with a 1 h TTL
+// as fallback for external imports, and served with a strong ETag so repeat
+// crawls cost a 304. The bump hook lives next to stmt() above; writes that bypass
+// run() (raw db.prepare loops in seeds) are covered by the TTL.
+const SITEMAP_TTL_MS = 3600e3;
+let sitemapCache = null; // {version, at, etag, xml}
+function buildSitemap() {
   // The XML contains only canonical, public destinations. Each localized page
   // advertises its reciprocal language links directly in its HTML head.
   const rows = new Map();
@@ -3304,8 +3343,22 @@ function sendSitemap(res) {
     (t.title_ro ? bilingual : add)('/thread/'+t.id);
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     Array.from(rows, ([loc,d]) => '<url><loc>'+he(SITE_URL+loc)+'</loc>'+(d?'<lastmod>'+he(d)+'</lastmod>':'')+'</url>').join('\n') + '\n</urlset>\n';
-  res.writeHead(200, { 'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600' });
-  res.end(xml);
+  return xml;
+}
+function cachedSitemap() {
+  const now = Date.now();
+  if (sitemapCache && sitemapCache.version === contentVersion && now - sitemapCache.at < SITEMAP_TTL_MS)
+    return sitemapCache;
+  const xml = buildSitemap();
+  sitemapCache = { version: contentVersion, at: now, etag: '"' + sha256(xml).slice(0, 32) + '"', xml };
+  return sitemapCache;
+}
+function sendSitemap(req, res) {
+  const { etag, xml } = cachedSitemap();
+  const headers = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', ETag: etag };
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+  res.writeHead(200, { ...headers, 'Content-Length': Buffer.byteLength(xml) });
+  res.end(req.method === 'HEAD' ? undefined : xml);
 }
 
 /* ================================================================== server */
@@ -3362,7 +3415,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if ((req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
-      if (url.pathname === '/sitemap.xml') return sendSitemap(res);
+      if (url.pathname === '/sitemap.xml') return sendSitemap(req, res);
       if (url.pathname.startsWith('/media/avatars/')) return serveAvatar(req, res, url.pathname.slice(15), url.searchParams.get('size') === '96');
       return sendPage(req, res, url);
     }
