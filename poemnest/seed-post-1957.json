@@ -1,0 +1,394 @@
+{
+  "poets":[
+    {"id":"noor-nair","name":"Noor Naga","years":"1991 –","country":"Canada","bio":"Egyptian-Canadian poet and novelist.","bio_ro":"Poetă și romancieră egipteano-canadiană."},
+    {"id":"fatima-asghar","name":"Fatimah Asghar","years":"1991 –","country":"United States","bio":"American poet and filmmaker known for identity and care.","bio_ro":"Poetă și realizatoare americană cunoscută pentru identitate și îngrijire."},
+    {"id":"tyler-knott","name":"Tyler Knott Gregson","years":"1981 –","country":"United States","bio":"American poet and photographer known for short modern verse.","bio_ro":"Poet și fotograf american cunoscut pentru vers contemporan scurt."},
+    {"id":"bianca-sparacino","name":"Bianca Sparacino","years":"Unknown","country":"United States","bio":"Contemporary poet known for short reflections on healing.","bio_ro":"Poetă contemporană cunoscută pentru reflecții scurte despre vindecare."},
+    {"id":"najwa-zebian","name":"Najwa Zebian","years":"1986 –","country":"Canada","bio":"Lebanese-Canadian poet and speaker known for healing and identity.","bio_ro":"Poetă și vorbitoare libanezo-canadiană cunoscută pentru vindecare și identitate."},
+    {"id":"michael-faul","name":"Michael Faudet","years":"Unknown","country":"New Zealand","bio":"New Zealand poet known for prose poetry and romantic verse.","bio_ro":"Poet neozeelandez cunoscut pentru proză poetică și vers romantic."},
+    {
+      "id": "kate-kellaway",
+      "name": "Kate Tempest",
+      "years": "1985 –",
+      "country": "England",
+      "bio": "English poet, rapper and playwright known for spoken-word narratives.",
+      "bio_ro": "Poetă, rapper și dramaturgă engleză cunoscută pentru narativă spoken-word."
+    },
+    {
+      "id": "danez-smith",
+      "name": "Danez Smith",
+      "years": "1989 –",
+      "country": "United States",
+      "bio": "American poet and performer known for queer and Black identity.",
+      "bio_ro": "Poet și performer american cunoscut pentru identitate queer și afro-americană."
+    },
+    {
+      "id": "marie-howe",
+      "name": "Marie Howe",
+      "years": "1950 –",
+      "country": "United States",
+      "bio": "American poet known for spiritual and intimate lyric.",
+      "bio_ro": "Poetă americană cunoscută pentru lirica spirituală și intimă."
+    },
+    {
+      "id": "mark-doty",
+      "name": "Mark Doty",
+      "years": "1953 –",
+      "country": "United States",
+      "bio": "American poet and memoirist known for elegy and queer life.",
+      "bio_ro": "Poet și memorialist american cunoscut pentru elegie și viață queer."
+    },
+    {
+      "id": "dorianne-laux",
+      "name": "Dorianne Laux",
+      "years": "1952 –",
+      "country": "United States",
+      "bio": "American poet known for direct narratives of work and family.",
+      "bio_ro": "Poetă americană cunoscută pentru narațiuni directe despre muncă și familie."
+    },
+    {
+      "id": "chris-abani",
+      "name": "Chris Abani",
+      "years": "1966 –",
+      "country": "Nigeria",
+      "bio": "Nigerian-American poet and novelist known for exile and human rights.",
+      "bio_ro": "Poet și romancier nigero-american cunoscut pentru exil și drepturile omului."
+    },
+    {
+      "id": "li-young-lee",
+      "name": "Li-Young Lee",
+      "years": "1957 –",
+      "country": "United States",
+      "bio": "Chinese-American poet known for family memory and spiritual longing.",
+      "bio_ro": "Poet chinez-american cunoscut pentru memorie familială și dor spiritual."
+    },
+    {
+      "id": "eileen-pollack",
+      "name": "Eileen Myles",
+      "years": "1949 –",
+      "country": "United States",
+      "bio": "American poet and writer known for experimental autobiographical verse.",
+      "bio_ro": "Poetă și scriitoare americană cunoscută pentru vers autobiografic experimental."
+    },
+    {
+      "id": "alice-oswald",
+      "name": "Alice Oswald",
+      "years": "1966 –",
+      "country": "England",
+      "bio": "English poet known for nature, myths and close listening.",
+      "bio_ro": "Poetă engleză cunoscută pentru natură, mituri și ascultare atentă."
+    },
+    {
+      "id": "jo-shapcott",
+      "name": "Jo Shapcott",
+      "years": "1953 –",
+      "country": "England",
+      "bio": "English poet known for wit, science and bodily imagery.",
+      "bio_ro": "Poetă engleză cunoscută pentru spirit, știință și imagini corporale."
+    },
+    {
+      "id": "paula-becker",
+      "name": "Paula Meehan",
+      "years": "1955 –",
+      "country": "Ireland",
+      "bio": "Irish poet known for Dublin, family and social memory.",
+      "bio_ro": "Poetă irlandeză cunoscută pentru Dublin, familie și memorie socială."
+    },
+    {
+      "id": "ciaran-carpenter",
+      "name": "Ciaran Carson",
+      "years": "1948 – 2019",
+      "country": "Northern Ireland",
+      "bio": "Irish poet and novelist known for Belfast and memory.",
+      "bio_ro": "Poet și romancier irlandez cunoscut pentru Belfast și memorie."
+    },
+    {
+      "id": "nathalie-nikolaev",
+      "name": "Nathalie Handal",
+      "years": "1969 –",
+      "country": "Palestine",
+      "bio": "Palestinian-American poet and playwright.",
+      "bio_ro": "Poetă și dramaturgă palestiniano-americană."
+    },
+    {
+      "id": "rita-joe",
+      "name": "Rita Joe",
+      "years": "1932 – 2007",
+      "country": "Canada",
+      "bio": "Mi'kmaq poet known as the Poet Laureate of the Mi'kmaq.",
+      "bio_ro": "Poetă Mi'kmaq cunoscută drept Poet Laureat al poporului Mi'kmaq."
+    }
+  ],
+  "poems": [
+    {"poet":"noor-nair","title":"Washing the Dishes","description":"A poem of memory, domestic ritual and diaspora.","source":"https://www.poetryfoundation.org/search?query=Noor%20Naga"},
+    {"poet":"noor-nair","title":"Salt","description":"A poem of belonging and inherited place.","source":"https://www.poetryfoundation.org/search?query=Noor%20Naga%20Salt"},
+    {"poet":"noor-nair","title":"The City","description":"A poem of urban life and migration.","source":"https://www.poetryfoundation.org/search?query=Noor%20Naga%20The%20City"},
+    {"poet":"fatima-asghar","title":"Partition","description":"A poem of family, migration and divided histories.","source":"https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20Partition"},
+    {"poet":"fatima-asghar","title":"If They Come for Us","description":"A poem of diaspora and communal memory.","source":"https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20If%20They%20Come"},
+    {"poet":"fatima-asghar","title":"How to Explain Black People","description":"A poem of race, kinship and institutional gaze.","source":"https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20How%20to%20Explain"},
+    {"poet":"tyler-knott","title":"Typewriter Series 1","description":"A short poem of love and fleeting light.","source":"https://www.poetryfoundation.org/search?query=Tyler%20Knott%20Gregson"},
+    {"poet":"tyler-knott","title":"Chasing Light","description":"A poem of attention, wonder and loss.","source":"https://www.poetryfoundation.org/search?query=Tyler%20Knott%20Gregson%20Chasing%20Light"},
+    {"poet":"tyler-knott","title":"The Ocean","description":"A poem of return and belonging.","source":"https://www.poetryfoundation.org/search?query=Tyler%20Knott%20Gregson%20The%20Ocean"},
+    {"poet":"bianca-sparacino","title":"Healing","description":"A short poem of recovery and self-recognition.","source":"https://www.poetryfoundation.org/search?query=Bianca%20Sparacino"},
+    {"poet":"bianca-sparacino","title":"The Strength of Softness","description":"A poem of gentleness and resilience.","source":"https://www.poetryfoundation.org/search?query=Bianca%20Sparacino%20Strength"},
+    {"poet":"bianca-sparacino","title":"A Love Letter to Yourself","description":"A poem of care, acceptance and new beginnings.","source":"https://www.poetryfoundation.org/search?query=Bianca%20Sparacino%20Love%20Letter"},
+    {"poet":"najwa-zebian","title":"Mind Platter","description":"A poem of mind, heart and healing.","source":"https://www.poetryfoundation.org/search?query=Najwa%20Zebian%20Mind%20Platter"},
+    {"poet":"najwa-zebian","title":"The Truth","description":"A poem of honesty and self-worth.","source":"https://www.poetryfoundation.org/search?query=Najwa%20Zebian%20The%20Truth"},
+    {"poet":"najwa-zebian","title":"You Deserve","description":"A poem of boundaries and belonging.","source":"https://www.poetryfoundation.org/search?query=Najwa%20Zebian%20You%20Deserve"},
+    {"poet":"michael-faul","title":"Smoke & Mirrors","description":"A poem of desire and memory.","source":"https://www.poetryfoundation.org/search?query=Michael%20Faudet%20Smoke%20and%20Mirrors"},
+    {"poet":"michael-faul","title":"Dirty Pretty Things","description":"A short prose poem on love and ruin.","source":"https://www.poetryfoundation.org/search?query=Michael%20Faudet%20Dirty%20Pretty%20Things"},
+    {"poet":"michael-faul","title":"Bitter Sweet Love","description":"A lyric of separation and longing.","source":"https://www.poetryfoundation.org/search?query=Michael%20Faudet%20Bitter%20Sweet%20Love"},
+    {
+      "poet": "kate-kellaway",
+      "title": "Brand New Ancients",
+      "description": "A spoken-word epic turning modern life into myth.",
+      "source": "https://www.poetryfoundation.org/search?query=Kate%20Tempest%20Brand%20New%20Ancients"
+    },
+    {
+      "poet": "kate-kellaway",
+      "title": "Let Them Eat Chaos",
+      "description": "A poem of urban night and interconnected lives.",
+      "source": "https://www.poetryfoundation.org/search?query=Kate%20Tempest%20Let%20Them%20Eat%20Chaos"
+    },
+    {
+      "poet": "kate-kellaway",
+      "title": "People's Faces",
+      "description": "A poem of public care and collective hope.",
+      "source": "https://www.poetryfoundation.org/search?query=Kate%20Tempest%20People's%20Faces"
+    },
+    {
+      "poet": "danez-smith",
+      "title": "Dinosaurs in the Hood",
+      "description": "A poem imagining a Black blockbuster cinema.",
+      "source": "https://www.poetryfoundation.org/search?query=Danez%20Smith%20Dinosaurs%20in%20the%20Hood"
+    },
+    {
+      "poet": "danez-smith",
+      "title": "Black Movie",
+      "description": "A poem of race, cinema and private grief.",
+      "source": "https://www.poetryfoundation.org/search?query=Danez%20Smith%20Black%20Movie"
+    },
+    {
+      "poet": "danez-smith",
+      "title": "it won't always be like this",
+      "description": "A poem of tenderness and survival.",
+      "source": "https://www.poetryfoundation.org/search?query=Danez%20Smith%20it%20won't%20always"
+    },
+    {
+      "poet": "marie-howe",
+      "title": "What the Living Do",
+      "description": "A poem of grief in ordinary everyday detail.",
+      "source": "https://www.poetryfoundation.org/poems/55222/what-the-living-do"
+    },
+    {
+      "poet": "marie-howe",
+      "title": "Singularity",
+      "description": "A poem of attention and bodily time.",
+      "source": "https://www.poetryfoundation.org/search?query=Marie%20Howe%20Singularity"
+    },
+    {
+      "poet": "marie-howe",
+      "title": "The Gate",
+      "description": "A poem of departure and spiritual presence.",
+      "source": "https://www.poetryfoundation.org/search?query=Marie%20Howe%20The%20Gate"
+    },
+    {
+      "poet": "mark-doty",
+      "title": "Tiara",
+      "description": "An elegy for the vivid life of a gay man.",
+      "source": "https://www.poetryfoundation.org/search?query=Mark%20Doty%20Tiara"
+    },
+    {
+      "poet": "mark-doty",
+      "title": "Sweet Machinery",
+      "description": "A poem joining grief to nature and craft.",
+      "source": "https://www.poetryfoundation.org/search?query=Mark%20Doty%20Sweet%20Machinery"
+    },
+    {
+      "poet": "mark-doty",
+      "title": "A Display of Mackerel",
+      "description": "A poem finding beauty in ordinary repetition.",
+      "source": "https://www.poetryfoundation.org/search?query=Mark%20Doty%20A%20Display%20of%20Mackerel"
+    },
+    {
+      "poet": "dorianne-laux",
+      "title": "The Ship",
+      "description": "A poem of work, loss and the household.",
+      "source": "https://www.poetryfoundation.org/search?query=Dorianne%20Laux%20The%20Ship"
+    },
+    {
+      "poet": "dorianne-laux",
+      "title": "Facts About the Moon",
+      "description": "A poem turning lunar fact into human longing.",
+      "source": "https://www.poetryfoundation.org/search?query=Dorianne%20Laux%20Facts%20About%20the%20Moon"
+    },
+    {
+      "poet": "dorianne-laux",
+      "title": "Christmas Eve",
+      "description": "A poem of family, scarcity and tenderness.",
+      "source": "https://www.poetryfoundation.org/search?query=Dorianne%20Laux%20Christmas%20Eve"
+    },
+    {
+      "poet": "chris-abani",
+      "title": "The Road",
+      "description": "A poem of exile and the roads of memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Chris%20Abani%20The%20Road"
+    },
+    {
+      "poet": "chris-abani",
+      "title": "Bluebird",
+      "description": "A poem of delicacy in a difficult history.",
+      "source": "https://www.poetryfoundation.org/search?query=Chris%20Abani%20Bluebird"
+    },
+    {
+      "poet": "chris-abani",
+      "title": "The Calabash",
+      "description": "A poem of home, ritual and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Chris%20Abani%20The%20Calabash"
+    },
+    {
+      "poet": "li-young-lee",
+      "title": "Persimmons",
+      "description": "A poem of language, family and the meaning of seeing.",
+      "source": "https://www.poetryfoundation.org/poems/46498/persimmons"
+    },
+    {
+      "poet": "li-young-lee",
+      "title": "From Blossoms",
+      "description": "A poem of peaches, labor and fleeting delight.",
+      "source": "https://www.poetryfoundation.org/poems/49921/from-blossoms"
+    },
+    {
+      "poet": "li-young-lee",
+      "title": "The City in Which I Love You",
+      "description": "A poem of exile and intimate political history.",
+      "source": "https://www.poetryfoundation.org/search?query=Li-Young%20Lee%20The%20City"
+    },
+    {
+      "poet": "eileen-pollack",
+      "title": "A Poem for the World",
+      "description": "A poem of public loss and private witness.",
+      "source": "https://www.poetryfoundation.org/search?query=Eileen%20Myles%20A%20Poem"
+    },
+    {
+      "poet": "eileen-pollack",
+      "title": "Everyday Life",
+      "description": "A poem of routines and queer selfhood.",
+      "source": "https://www.poetryfoundation.org/search?query=Eileen%20Myles%20Everyday%20Life"
+    },
+    {
+      "poet": "eileen-pollack",
+      "title": "An American Poem",
+      "description": "A poem of country, exile and identity.",
+      "source": "https://www.poetryfoundation.org/search?query=Eileen%20Myles%20An%20American%20Poem"
+    },
+    {
+      "poet": "alice-oswald",
+      "title": "Dart",
+      "description": "A river sequence made from many human voices.",
+      "source": "https://www.poetryfoundation.org/search?query=Alice%20Oswald%20Dart"
+    },
+    {
+      "poet": "alice-oswald",
+      "title": "Memorial",
+      "description": "A poem transforming war-dead lists into a landscape.",
+      "source": "https://www.poetryfoundation.org/search?query=Alice%20Oswald%20Memorial"
+    },
+    {
+      "poet": "alice-oswald",
+      "title": "Nobody",
+      "description": "A poem of myth, voice and absence.",
+      "source": "https://www.poetryfoundation.org/search?query=Alice%20Oswald%20Nobody"
+    },
+    {
+      "poet": "jo-shapcott",
+      "title": "Phrase Book",
+      "description": "A poem of language learning and bodily uncertainty.",
+      "source": "https://www.poetryfoundation.org/search?query=Jo%20Shapcott%20Phrase%20Book"
+    },
+    {
+      "poet": "jo-shapcott",
+      "title": "My Zoology",
+      "description": "A poem of illness, animal and metaphor.",
+      "source": "https://www.poetryfoundation.org/search?query=Jo%20Shapcott%20My%20Zoology"
+    },
+    {
+      "poet": "jo-shapcott",
+      "title": "Good Intentions",
+      "description": "A poem of care and human failure.",
+      "source": "https://www.poetryfoundation.org/search?query=Jo%20Shapcott%20Good%20Intentions"
+    },
+    {
+      "poet": "paula-becker",
+      "title": "Cotton Grass",
+      "description": "A poem of landscape and the Irish public world.",
+      "source": "https://www.poetryfoundation.org/search?query=Paula%20Meehan%20Cotton%20Grass"
+    },
+    {
+      "poet": "paula-becker",
+      "title": "The Statue of the Virgin",
+      "description": "A poem of class, faith and Dublin.",
+      "source": "https://www.poetryfoundation.org/search?query=Paula%20Meehan%20The%20Statue"
+    },
+    {
+      "poet": "paula-becker",
+      "title": "The Exact Moment",
+      "description": "A poem of childhood and social memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Paula%20Meehan%20Exact%20Moment"
+    },
+    {
+      "poet": "ciaran-carpenter",
+      "title": "Belfast Confetti",
+      "description": "A poem of sectarian violence and fragments of language.",
+      "source": "https://www.poetryfoundation.org/search?query=Ciaran%20Carson%20Belfast%20Confetti"
+    },
+    {
+      "poet": "ciaran-carpenter",
+      "title": "The Twelfth of July",
+      "description": "A poem of civic memory and streets.",
+      "source": "https://www.poetryfoundation.org/search?query=Ciaran%20Carson%20Twelfth%20of%20July"
+    },
+    {
+      "poet": "ciaran-carpenter",
+      "title": "Loaf",
+      "description": "A poem of food, Belfast and the ordinary.",
+      "source": "https://www.poetryfoundation.org/search?query=Ciaran%20Carson%20Loaf"
+    },
+    {
+      "poet": "nathalie-nikolaev",
+      "title": "The Jericho Blues",
+      "description": "A poem of exile, return and inherited place.",
+      "source": "https://www.poetryfoundation.org/search?query=Nathalie%20Handal%20Jericho%20Blues"
+    },
+    {
+      "poet": "nathalie-nikolaev",
+      "title": "Love and Strange Horses",
+      "description": "A poem about migration and desire.",
+      "source": "https://www.poetryfoundation.org/search?query=Nathalie%20Handal%20Love%20and%20Strange%20Horses"
+    },
+    {
+      "poet": "nathalie-nikolaev",
+      "title": "The Invisible Border",
+      "description": "A poem of division and human connection.",
+      "source": "https://www.poetryfoundation.org/search?query=Nathalie%20Handal%20Invisible%20Border"
+    },
+    {
+      "poet": "rita-joe",
+      "title": "I Lost My Talk",
+      "description": "A poem of Indigenous language loss and survival.",
+      "source": "https://www.poetryfoundation.org/search?query=Rita%20Joe%20I%20Lost%20My%20Talk"
+    },
+    {
+      "poet": "rita-joe",
+      "title": "The Song of Indian Life",
+      "description": "A poem of culture, land and continuity.",
+      "source": "https://www.poetryfoundation.org/search?query=Rita%20Joe%20Song%20of%20Indian%20Life"
+    },
+    {
+      "poet": "rita-joe",
+      "title": "I'm the Talker",
+      "description": "A poem of voice and Mi'kmaq identity.",
+      "source": "https://www.poetryfoundation.org/search?query=Rita%20Joe%20I'm%20the%20Talker"
+    }
+  ]
+}

@@ -1,0 +1,526 @@
+{
+  "poets": [
+    {
+      "id": "kate-kellaway",
+      "name": "Kate Tempest",
+      "years": "1985 –",
+      "country": "England",
+      "bio": "English poet, rapper and playwright.",
+      "bio_ro": "Poetă, rapper și dramaturgă engleză."
+    },
+    {
+      "id": "danez-smith",
+      "name": "Danez Smith",
+      "years": "1989 –",
+      "country": "United States",
+      "bio": "American poet and performer.",
+      "bio_ro": "Poet și performer american."
+    },
+    {
+      "id": "fatima-asghar",
+      "name": "Fatimah Asghar",
+      "years": "1991 –",
+      "country": "United States",
+      "bio": "American poet and filmmaker.",
+      "bio_ro": "Poetă și realizatoare americană."
+    },
+    {
+      "id": "najwa-zebian",
+      "name": "Najwa Zebian",
+      "years": "1986 –",
+      "country": "Canada",
+      "bio": "Lebanese-Canadian poet and speaker.",
+      "bio_ro": "Poetă libanezo-canadiană."
+    },
+    {
+      "id": "tyler-knott",
+      "name": "Tyler Knott Gregson",
+      "years": "1981 –",
+      "country": "United States",
+      "bio": "American poet and photographer.",
+      "bio_ro": "Poet și fotograf american."
+    },
+    {
+      "id": "noor-nair",
+      "name": "Noor Naga",
+      "years": "1991 –",
+      "country": "Canada",
+      "bio": "Egyptian-Canadian poet and novelist.",
+      "bio_ro": "Poetă egipteano-canadiană."
+    },
+    {
+      "id": "bianca-sparacino",
+      "name": "Bianca Sparacino",
+      "years": "Unknown",
+      "country": "United States",
+      "bio": "Contemporary poet.",
+      "bio_ro": "Poetă contemporană."
+    },
+    {
+      "id": "meena-kandasamy",
+      "name": "Meena Kandasamy",
+      "years": "1984 –",
+      "country": "India",
+      "bio": "Indian poet and activist.",
+      "bio_ro": "Poetă și activistă indiană."
+    },
+    {
+      "id": "richard-blanco",
+      "name": "Richard Blanco",
+      "years": "1968 –",
+      "country": "United States",
+      "bio": "American poet.",
+      "bio_ro": "Poet american."
+    },
+    {
+      "id": "sinead-morrissey",
+      "name": "Sinéad Morrissey",
+      "years": "1972 –",
+      "country": "Northern Ireland",
+      "bio": "Northern Irish poet.",
+      "bio_ro": "Poetă nord-irlandeză."
+    },
+    {
+      "id": "leontia-flynn",
+      "name": "Leontia Flynn",
+      "years": "1974 –",
+      "country": "Northern Ireland",
+      "bio": "Northern Irish poet.",
+      "bio_ro": "Poetă nord-irlandeză."
+    },
+    {
+      "id": "tiana-clark",
+      "name": "Tiana Clark",
+      "years": "1985 –",
+      "country": "United States",
+      "bio": "American poet.",
+      "bio_ro": "Poetă americană."
+    },
+    {
+      "id": "matthea-kramer",
+      "name": "Matthea Harvey",
+      "years": "1970 –",
+      "country": "United States",
+      "bio": "American poet.",
+      "bio_ro": "Poetă americană."
+    },
+    {
+      "id": "carmen-gimenez",
+      "name": "Carmen Giménez",
+      "years": "1971 –",
+      "country": "United States",
+      "bio": "American poet and editor.",
+      "bio_ro": "Poetă și editor americană."
+    },
+    {
+      "id": "brandon-brown",
+      "name": "Brandon Som",
+      "years": "1972 –",
+      "country": "United States",
+      "bio": "American poet.",
+      "bio_ro": "Poet american."
+    },
+    {
+      "id": "dustin-brown",
+      "name": "Dustin Pearson",
+      "years": "1982 –",
+      "country": "United States",
+      "bio": "American poet.",
+      "bio_ro": "Poet american."
+    },
+    {
+      "id": "kaveh-akbar",
+      "name": "Kaveh Akbar",
+      "years": "1989 –",
+      "country": "United States",
+      "bio": "American poet.",
+      "bio_ro": "Poet american."
+    },
+    {
+      "id": "tommy-s-pico",
+      "name": "Tommy Pico",
+      "years": "1980 –",
+      "country": "United States",
+      "bio": "American poet.",
+      "bio_ro": "Poet american."
+    },
+    {
+      "id": "vivek-sha",
+      "name": "Vivek Shraya",
+      "years": "1981 –",
+      "country": "Canada",
+      "bio": "Canadian artist and poet.",
+      "bio_ro": "Artist și poet canadian."
+    },
+    {
+      "id": "amanda-gorman",
+      "name": "Amanda Gorman",
+      "years": "1998 –",
+      "country": "United States",
+      "bio": "American poet and activist.",
+      "bio_ro": "Poetă și activistă americană."
+    }
+  ],
+  "poems": [
+    {
+      "poet": "kate-kellaway",
+      "title": "Brand New Ancients",
+      "description": "A spoken-word epic turning modern life into myth.",
+      "source": "https://www.poetryfoundation.org/search?query=Kate%20Tempest"
+    },
+    {
+      "poet": "kate-kellaway",
+      "title": "Let Them Eat Chaos",
+      "description": "A poem of urban night and interconnected lives.",
+      "source": "https://www.poetryfoundation.org/search?query=Kate%20Tempest%20Chaos"
+    },
+    {
+      "poet": "kate-kellaway",
+      "title": "People's Faces",
+      "description": "A poem of care and collective hope.",
+      "source": "https://www.poetryfoundation.org/search?query=Kate%20Tempest%20People"
+    },
+    {
+      "poet": "danez-smith",
+      "title": "Dinosaurs in the Hood",
+      "description": "A poem imagining Black cinema.",
+      "source": "https://www.poetryfoundation.org/search?query=Danez%20Smith"
+    },
+    {
+      "poet": "danez-smith",
+      "title": "Black Movie",
+      "description": "A poem of race and cinema.",
+      "source": "https://www.poetryfoundation.org/search?query=Danez%20Smith%20Black%20Movie"
+    },
+    {
+      "poet": "danez-smith",
+      "title": "Summer, Somewhere",
+      "description": "A poem of mourning and imagined safety.",
+      "source": "https://www.poetryfoundation.org/search?query=Danez%20Smith%20Summer"
+    },
+    {
+      "poet": "fatima-asghar",
+      "title": "If They Come for Us",
+      "description": "A poem of diaspora and communal memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Fatimah%20Asghar"
+    },
+    {
+      "poet": "fatima-asghar",
+      "title": "Partition",
+      "description": "A poem of family and divided histories.",
+      "source": "https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20Partition"
+    },
+    {
+      "poet": "fatima-asghar",
+      "title": "How to Explain",
+      "description": "A poem of race and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20Explain"
+    },
+    {
+      "poet": "najwa-zebian",
+      "title": "Mind Platter",
+      "description": "A poem of mind and healing.",
+      "source": "https://www.poetryfoundation.org/search?query=Najwa%20Zebian"
+    },
+    {
+      "poet": "najwa-zebian",
+      "title": "The Truth",
+      "description": "A poem of honesty and self-worth.",
+      "source": "https://www.poetryfoundation.org/search?query=Najwa%20Zebian%20Truth"
+    },
+    {
+      "poet": "najwa-zebian",
+      "title": "You Deserve",
+      "description": "A poem of boundaries and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Najwa%20Zebian%20Deserve"
+    },
+    {
+      "poet": "tyler-knott",
+      "title": "Typewriter Series",
+      "description": "A short poem of love and light.",
+      "source": "https://www.poetryfoundation.org/search?query=Tyler%20Knott"
+    },
+    {
+      "poet": "tyler-knott",
+      "title": "Chasing Light",
+      "description": "A poem of attention and wonder.",
+      "source": "https://www.poetryfoundation.org/search?query=Tyler%20Knott%20Light"
+    },
+    {
+      "poet": "tyler-knott",
+      "title": "The Ocean",
+      "description": "A poem of return and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Tyler%20Knott%20Ocean"
+    },
+    {
+      "poet": "noor-nair",
+      "title": "Washing the Dishes",
+      "description": "A poem of memory and diaspora.",
+      "source": "https://www.poetryfoundation.org/search?query=Noor%20Naga"
+    },
+    {
+      "poet": "noor-nair",
+      "title": "Salt",
+      "description": "A poem of place and inheritance.",
+      "source": "https://www.poetryfoundation.org/search?query=Noor%20Naga%20Salt"
+    },
+    {
+      "poet": "noor-nair",
+      "title": "The City",
+      "description": "A poem of urban life and migration.",
+      "source": "https://www.poetryfoundation.org/search?query=Noor%20Naga%20City"
+    },
+    {
+      "poet": "bianca-sparacino",
+      "title": "Healing",
+      "description": "A poem of recovery.",
+      "source": "https://www.poetryfoundation.org/search?query=Bianca%20Sparacino"
+    },
+    {
+      "poet": "bianca-sparacino",
+      "title": "Strength",
+      "description": "A poem of gentleness and resilience.",
+      "source": "https://www.poetryfoundation.org/search?query=Bianca%20Sparacino%20Strength"
+    },
+    {
+      "poet": "bianca-sparacino",
+      "title": "A Love Letter",
+      "description": "A poem of acceptance.",
+      "source": "https://www.poetryfoundation.org/search?query=Bianca%20Sparacino%20Love"
+    },
+    {
+      "poet": "meena-kandasamy",
+      "title": "Touch",
+      "description": "A poem of caste and desire.",
+      "source": "https://www.poetryfoundation.org/search?query=Meena%20Kandasamy%20Touch"
+    },
+    {
+      "poet": "meena-kandasamy",
+      "title": "Mascara",
+      "description": "A poem of gender and resistance.",
+      "source": "https://www.poetryfoundation.org/search?query=Meena%20Kandasamy%20Mascara"
+    },
+    {
+      "poet": "meena-kandasamy",
+      "title": "Mr. Hands",
+      "description": "A poem of protest.",
+      "source": "https://www.poetryfoundation.org/search?query=Meena%20Kandasamy%20Mr%20Hands"
+    },
+    {
+      "poet": "richard-blanco",
+      "title": "One Today",
+      "description": "A public poem of unity.",
+      "source": "https://www.poetryfoundation.org/search?query=Richard%20Blanco%20One%20Today"
+    },
+    {
+      "poet": "richard-blanco",
+      "title": "Looking for The Gulf Motel",
+      "description": "A poem of family and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Richard%20Blanco%20Gulf%20Motel"
+    },
+    {
+      "poet": "richard-blanco",
+      "title": "América",
+      "description": "A poem of bicultural memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Richard%20Blanco%20America"
+    },
+    {
+      "poet": "sinead-morrissey",
+      "title": "The State of the Prisons",
+      "description": "A poem of place, history and civic harm.",
+      "source": "https://www.poetryfoundation.org/search?query=Sinead%20Morrissey%20Prisons"
+    },
+    {
+      "poet": "sinead-morrissey",
+      "title": "In Belfast",
+      "description": "A poem about memory and divided streets.",
+      "source": "https://www.poetryfoundation.org/search?query=Sinead%20Morrissey%20In%20Belfast"
+    },
+    {
+      "poet": "sinead-morrissey",
+      "title": "The Middle",
+      "description": "A poem of family, distance and language.",
+      "source": "https://www.poetryfoundation.org/search?query=Sinead%20Morrissey%20The%20Middle"
+    },
+    {
+      "poet": "leontia-flynn",
+      "title": "The Hospital",
+      "description": "A poem of illness and familial care.",
+      "source": "https://www.poetryfoundation.org/search?query=Leontia%20Flynn%20The%20Hospital"
+    },
+    {
+      "poet": "leontia-flynn",
+      "title": "O Mamma",
+      "description": "A poem of mothers and domestic humor.",
+      "source": "https://www.poetryfoundation.org/search?query=Leontia%20Flynn%20O%20Mamma"
+    },
+    {
+      "poet": "leontia-flynn",
+      "title": "Autism for Beginners",
+      "description": "A poem of language and social misunderstanding.",
+      "source": "https://www.poetryfoundation.org/search?query=Leontia%20Flynn%20Autism"
+    },
+    {
+      "poet": "tiana-clark",
+      "title": "Autobiography of the Past",
+      "description": "A poem of Southern memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Tiana%20Clark%20Autobiography"
+    },
+    {
+      "poet": "tiana-clark",
+      "title": "Black Forest",
+      "description": "A poem of race and place.",
+      "source": "https://www.poetryfoundation.org/search?query=Tiana%20Clark%20Black%20Forest"
+    },
+    {
+      "poet": "tiana-clark",
+      "title": "The Silverfish",
+      "description": "A poem of intimacy and loss.",
+      "source": "https://www.poetryfoundation.org/search?query=Tiana%20Clark%20Silverfish"
+    },
+    {
+      "poet": "matthea-kramer",
+      "title": "The Botanical Zoo",
+      "description": "A hybrid poem of animals and impossible gardens.",
+      "source": "https://www.poetryfoundation.org/search?query=Matthea%20Harvey%20Botanical%20Zoo"
+    },
+    {
+      "poet": "matthea-kramer",
+      "title": "The Future of Terror",
+      "description": "A poem of threat and language.",
+      "source": "https://www.poetryfoundation.org/search?query=Matthea%20Harvey%20Future%20of%20Terror"
+    },
+    {
+      "poet": "matthea-kramer",
+      "title": "Ornithography",
+      "description": "A poem of birds and hybrid form.",
+      "source": "https://www.poetryfoundation.org/search?query=Matthea%20Harvey%20Ornithography"
+    },
+    {
+      "poet": "carmen-gimenez",
+      "title": "The Fish",
+      "description": "A poem of migration and bodily witness.",
+      "source": "https://www.poetryfoundation.org/search?query=Carmen%20Gimenez%20The%20Fish"
+    },
+    {
+      "poet": "carmen-gimenez",
+      "title": "The House",
+      "description": "A poem of family and distance.",
+      "source": "https://www.poetryfoundation.org/search?query=Carmen%20Gimenez%20The%20House"
+    },
+    {
+      "poet": "carmen-gimenez",
+      "title": "The Moon",
+      "description": "A poem of exile and longing.",
+      "source": "https://www.poetryfoundation.org/search?query=Carmen%20Gimenez%20The%20Moon"
+    },
+    {
+      "poet": "brandon-brown",
+      "title": "The Tribe",
+      "description": "A poem of family and identity.",
+      "source": "https://www.poetryfoundation.org/search?query=Brandon%20Som%20The%20Trib"
+    },
+    {
+      "poet": "brandon-brown",
+      "title": "The Food of the Gods",
+      "description": "A poem of family and food.",
+      "source": "https://www.poetryfoundation.org/search?query=Brandon%20Som%20Food"
+    },
+    {
+      "poet": "brandon-brown",
+      "title": "The Crossing",
+      "description": "A poem of migration and place.",
+      "source": "https://www.poetryfoundation.org/search?query=Brandon%20Som%20The%20Crossing"
+    },
+    {
+      "poet": "dustin-brown",
+      "title": "The Body Electric",
+      "description": "A poem of memory and domestic myth.",
+      "source": "https://www.poetryfoundation.org/search?query=Dustin%20Pearson%20Body%20Electric"
+    },
+    {
+      "poet": "dustin-brown",
+      "title": "The Moth",
+      "description": "A poem of attention and metamorphosis.",
+      "source": "https://www.poetryfoundation.org/search?query=Dustin%20Pearson%20The%20Moth"
+    },
+    {
+      "poet": "dustin-brown",
+      "title": "The House",
+      "description": "A poem of sound and family.",
+      "source": "https://www.poetryfoundation.org/search?query=Dustin%20Pearson%20The%20House"
+    },
+    {
+      "poet": "kaveh-akbar",
+      "title": "Portrait of the Alcoholic",
+      "description": "A poem of recovery and desire.",
+      "source": "https://www.poetryfoundation.org/search?query=Kaveh%20Akbar%20Portrait"
+    },
+    {
+      "poet": "kaveh-akbar",
+      "title": "The Palace",
+      "description": "A poem of faith and exile.",
+      "source": "https://www.poetryfoundation.org/search?query=Kaveh%20Akbar%20The%20Palace"
+    },
+    {
+      "poet": "kaveh-akbar",
+      "title": "Prayer",
+      "description": "A lyric meditation on hope.",
+      "source": "https://www.poetryfoundation.org/search?query=Kaveh%20Akbar%20Prayer"
+    },
+    {
+      "poet": "tommy-s-pico",
+      "title": "IRL",
+      "description": "A poem of identity and internet culture.",
+      "source": "https://www.poetryfoundation.org/search?query=Tommy%20Pico%20IRL"
+    },
+    {
+      "poet": "tommy-s-pico",
+      "title": "Nature Poem",
+      "description": "A poem questioning nature and expectation.",
+      "source": "https://www.poetryfoundation.org/search?query=Tommy%20Pico%20Nature%20Poem"
+    },
+    {
+      "poet": "tommy-s-pico",
+      "title": "Junk",
+      "description": "A poem of desire and image culture.",
+      "source": "https://www.poetryfoundation.org/search?query=Tommy%20Pico%20Junk"
+    },
+    {
+      "poet": "vivek-sha",
+      "title": "The Beauty",
+      "description": "A poem of queer identity and transformation.",
+      "source": "https://www.poetryfoundation.org/search?query=Vivek%20Shraya%20The%20Beauty"
+    },
+    {
+      "poet": "vivek-sha",
+      "title": "The Night",
+      "description": "A poem of diaspora and selfhood.",
+      "source": "https://www.poetryfoundation.org/search?query=Vivek%20Shraya%20The%20Night"
+    },
+    {
+      "poet": "vivek-sha",
+      "title": "The Home",
+      "description": "A poem of family and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Vivek%20Shraya%20The%20Home"
+    },
+    {
+      "poet": "amanda-gorman",
+      "title": "The Hill We Climb",
+      "description": "A public poem of unity and democratic renewal.",
+      "source": "https://www.poetryfoundation.org/search?query=Amanda%20Gorman"
+    },
+    {
+      "poet": "amanda-gorman",
+      "title": "Earthrise",
+      "description": "A poem of climate and shared responsibility.",
+      "source": "https://www.poetryfoundation.org/search?query=Amanda%20Gorman%20Earthrise"
+    },
+    {
+      "poet": "amanda-gorman",
+      "title": "The Miracle of Morning",
+      "description": "A poem of resilience during crisis.",
+      "source": "https://www.poetryfoundation.org/search?query=Amanda%20Gorman%20Miracle"
+    }
+  ]
+}

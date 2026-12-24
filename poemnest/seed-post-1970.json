@@ -1,0 +1,346 @@
+{
+  "poets": [
+    {
+      "id": "sinead-morrissey",
+      "name": "Sinéad Morrissey",
+      "years": "1972 –",
+      "country": "Northern Ireland",
+      "bio": "Northern Irish poet and former Belfast Poet Laureate.",
+      "bio_ro": "Poetă nord-irlandeză și fostă Poet Laureată a Belfastului."
+    },
+    {
+      "id": "leontia-flynn",
+      "name": "Leontia Flynn",
+      "years": "1974 –",
+      "country": "Northern Ireland",
+      "bio": "Northern Irish poet known for wit and contemporary life.",
+      "bio_ro": "Poetă nord-irlandeză cunoscută pentru spirit și viața contemporană."
+    },
+    {
+      "id": "tiana-clark",
+      "name": "Tiana Clark",
+      "years": "1985 –",
+      "country": "United States",
+      "bio": "American poet known for race, memory and Southern life.",
+      "bio_ro": "Poetă americană cunoscută pentru rasă, memorie și Sudul Americii."
+    },
+    {
+      "id": "matthea-kramer",
+      "name": "Matthea Harvey",
+      "years": "1970 –",
+      "country": "United States",
+      "bio": "American poet known for hybrid and speculative verse.",
+      "bio_ro": "Poetă americană cunoscută pentru vers hibrid și speculativ."
+    },
+    {
+      "id": "carmen-gimenez",
+      "name": "Carmen Giménez",
+      "years": "1971 –",
+      "country": "United States",
+      "bio": "American poet and editor known for migration and lyrical clarity.",
+      "bio_ro": "Poetă și editor americană cunoscută pentru migrație și lirică clară."
+    },
+    {
+      "id": "brandon-brown",
+      "name": "Brandon Som",
+      "years": "1972 –",
+      "country": "United States",
+      "bio": "American poet known for family, technology and food.",
+      "bio_ro": "Poet american cunoscut pentru familie, tehnologie și hrană."
+    },
+    {
+      "id": "dustin-brown",
+      "name": "Dustin Pearson",
+      "years": "1982 –",
+      "country": "United States",
+      "bio": "American poet known for sound, memory and domestic myth.",
+      "bio_ro": "Poet american cunoscut pentru sunet, memorie și mit domestic."
+    },
+    {
+      "id": "kaveh-akbar",
+      "name": "Kaveh Akbar",
+      "years": "1989 –",
+      "country": "United States",
+      "bio": "American poet and editor known for spiritual and personal verse.",
+      "bio_ro": "Poet și editor american cunoscut pentru lirică spirituală și personală."
+    },
+    {
+      "id": "tommy-s-pico",
+      "name": "Tommy Pico",
+      "years": "1980 –",
+      "country": "United States",
+      "bio": "American poet of Kumeyaay descent known for hybrid performance.",
+      "bio_ro": "Poet american de origine Kumeyaay cunoscut pentru performanță hibridă."
+    },
+    {
+      "id": "vivek-sha",
+      "name": "Vivek Shraya",
+      "years": "1981 –",
+      "country": "Canada",
+      "bio": "Canadian artist and poet known for queer identity and diasporic life.",
+      "bio_ro": "Artist și poet canadian cunoscut pentru identitate queer și viață diasporică."
+    },
+    {
+      "id": "nathalie-handal",
+      "name": "Nathalie Handal",
+      "years": "1969 –",
+      "country": "Palestine",
+      "bio": "Palestinian-American poet and playwright.",
+      "bio_ro": "Poetă palestiniano-americană."
+    },
+    {
+      "id": "mahogany-browne",
+      "name": "Mahogany L. Browne",
+      "years": "1976 –",
+      "country": "United States",
+      "bio": "American poet and curator.",
+      "bio_ro": "Poetă americană și curator."
+    },
+    {
+      "id": "franny-choi",
+      "name": "Franny Choi",
+      "years": "1989 –",
+      "country": "United States",
+      "bio": "American poet known for technology and identity.",
+      "bio_ro": "Poetă americană cunoscută pentru tehnologie și identitate."
+    },
+    {
+      "id": "danez-smith",
+      "name": "Danez Smith",
+      "years": "1989 –",
+      "country": "United States",
+      "bio": "American poet known for Black and queer identity.",
+      "bio_ro": "Poet american cunoscut pentru identitate afro-americană și queer."
+    },
+    {
+      "id": "ocean-vuong",
+      "name": "Ocean Vuong",
+      "years": "1988 –",
+      "country": "United States",
+      "bio": "Vietnamese-American poet and novelist.",
+      "bio_ro": "Poet vietnamezo-american și romancier."
+    },
+    {
+      "id": "rupi-kaur",
+      "name": "Rupi Kaur",
+      "years": "1992 –",
+      "country": "Canada",
+      "bio": "Canadian poet known for contemporary verse.",
+      "bio_ro": "Poetă canadiană cunoscută pentru vers contemporan."
+    },
+    {
+      "id": "noor-nair",
+      "name": "Noor Naga",
+      "years": "1991 –",
+      "country": "Canada",
+      "bio": "Egyptian-Canadian poet and novelist.",
+      "bio_ro": "Poetă egipteano-canadiană."
+    },
+    {
+      "id": "fatima-asghar",
+      "name": "Fatimah Asghar",
+      "years": "1991 –",
+      "country": "United States",
+      "bio": "American poet and filmmaker.",
+      "bio_ro": "Poetă și realizatoare americană."
+    },
+    {
+      "id": "camonghne-felix",
+      "name": "Camonghne Felix",
+      "years": "1992 –",
+      "country": "United States",
+      "bio": "American poet and writer.",
+      "bio_ro": "Poetă și scriitoare americană."
+    },
+    {
+      "id": "amanda-gorman",
+      "name": "Amanda Gorman",
+      "years": "1998 –",
+      "country": "United States",
+      "bio": "American poet and activist known for public oratory.",
+      "bio_ro": "Poetă și activistă americană cunoscută pentru oratorie publică."
+    }
+  ],
+  "poems": [
+    {
+      "poet": "sinead-morrissey",
+      "title": "The State of the Prisons",
+      "description": "A poem of place, history and civic harm.",
+      "source": "https://www.poetryfoundation.org/search?query=Sinead%20Morrissey%20Prisons"
+    },
+    {
+      "poet": "sinead-morrissey",
+      "title": "In Belfast",
+      "description": "A poem about memory and divided streets.",
+      "source": "https://www.poetryfoundation.org/search?query=Sinead%20Morrissey%20In%20Belfast"
+    },
+    {
+      "poet": "sinead-morrissey",
+      "title": "The Middle",
+      "description": "A poem of family, distance and language.",
+      "source": "https://www.poetryfoundation.org/search?query=Sinead%20Morrissey%20The%20Middle"
+    },
+    {
+      "poet": "leontia-flynn",
+      "title": "The Hospital",
+      "description": "A poem of illness and familial care.",
+      "source": "https://www.poetryfoundation.org/search?query=Leontia%20Flynn%20The%20Hospital"
+    },
+    {
+      "poet": "leontia-flynn",
+      "title": "O Mamma",
+      "description": "A poem of mothers and domestic humor.",
+      "source": "https://www.poetryfoundation.org/search?query=Leontia%20Flynn%20O%20Mamma"
+    },
+    {
+      "poet": "leontia-flynn",
+      "title": "Autism for Beginners",
+      "description": "A poem of language and social misunderstanding.",
+      "source": "https://www.poetryfoundation.org/search?query=Leontia%20Flynn%20Autism"
+    },
+    {
+      "poet": "tiana-clark",
+      "title": "Autobiography of the Past",
+      "description": "A poem of Southern memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Tiana%20Clark%20Autobiography"
+    },
+    {
+      "poet": "tiana-clark",
+      "title": "Black Forest",
+      "description": "A poem of race and place.",
+      "source": "https://www.poetryfoundation.org/search?query=Tiana%20Clark%20Black%20Forest"
+    },
+    {
+      "poet": "tiana-clark",
+      "title": "The Silverfish",
+      "description": "A poem of intimacy and loss.",
+      "source": "https://www.poetryfoundation.org/search?query=Tiana%20Clark%20Silverfish"
+    },
+    {
+      "poet": "matthea-kramer",
+      "title": "The Botanical Zoo",
+      "description": "A hybrid poem of animals and impossible gardens.",
+      "source": "https://www.poetryfoundation.org/search?query=Matthea%20Harvey%20Botanical%20Zoo"
+    },
+    {
+      "poet": "matthea-kramer",
+      "title": "The Future of Terror",
+      "description": "A speculative poem of threat and language.",
+      "source": "https://www.poetryfoundation.org/search?query=Matthea%20Harvey%20Future%20of%20Terror"
+    },
+    {
+      "poet": "matthea-kramer",
+      "title": "Ornithography",
+      "description": "A poem of birds and hybrid form.",
+      "source": "https://www.poetryfoundation.org/search?query=Matthea%20Harvey%20Ornithography"
+    },
+    {
+      "poet": "carmen-gimenez",
+      "title": "The Fish",
+      "description": "A poem of migration and bodily witness.",
+      "source": "https://www.poetryfoundation.org/search?query=Carmen%20Gimenez%20The%20Fish"
+    },
+    {
+      "poet": "carmen-gimenez",
+      "title": "The House",
+      "description": "A poem of family and distance.",
+      "source": "https://www.poetryfoundation.org/search?query=Carmen%20Gimenez%20The%20House"
+    },
+    {
+      "poet": "carmen-gimenez",
+      "title": "The Moon",
+      "description": "A poem of exile and longing.",
+      "source": "https://www.poetryfoundation.org/search?query=Carmen%20Gimenez%20The%20Moon"
+    },
+    {
+      "poet": "brandon-brown",
+      "title": "The Tribe",
+      "description": "A poem of family and identity.",
+      "source": "https://www.poetryfoundation.org/search?query=Brandon%20Som%20The%20Trib"
+    },
+    {
+      "poet": "brandon-brown",
+      "title": "The Food of the Gods",
+      "description": "A poem of family, technology and food.",
+      "source": "https://www.poetryfoundation.org/search?query=Brandon%20Som%20Food"
+    },
+    {
+      "poet": "brandon-brown",
+      "title": "The Crossing",
+      "description": "A poem of migration and place.",
+      "source": "https://www.poetryfoundation.org/search?query=Brandon%20Som%20The%20Crossing"
+    },
+    {
+      "poet": "dustin-brown",
+      "title": "The Body Electric",
+      "description": "A poem of memory and domestic myth.",
+      "source": "https://www.poetryfoundation.org/search?query=Dustin%20Pearson%20Body%20Electric"
+    },
+    {
+      "poet": "dustin-brown",
+      "title": "The Moth",
+      "description": "A poem of attention and metamorphosis.",
+      "source": "https://www.poetryfoundation.org/search?query=Dustin%20Pearson%20The%20Moth"
+    },
+    {
+      "poet": "dustin-brown",
+      "title": "The House",
+      "description": "A poem of sound and family.",
+      "source": "https://www.poetryfoundation.org/search?query=Dustin%20Pearson%20The%20House"
+    },
+    {
+      "poet": "vivek-sha",
+      "title": "The Beauty",
+      "description": "A poem of queer identity and transformation.",
+      "source": "https://www.poetryfoundation.org/search?query=Vivek%20Shraya%20The%20Beauty"
+    },
+    {
+      "poet": "vivek-sha",
+      "title": "The Night",
+      "description": "A poem of diaspora and selfhood.",
+      "source": "https://www.poetryfoundation.org/search?query=Vivek%20Shraya%20The%20Night"
+    },
+    {
+      "poet": "vivek-sha",
+      "title": "The Home",
+      "description": "A poem of family and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Vivek%20Shraya%20The%20Home"
+    },
+    {
+      "poet": "tommy-s-pico",
+      "title": "IRL",
+      "description": "A poem of identity, internet and friendship.",
+      "source": "https://www.poetryfoundation.org/search?query=Tommy%20Pico%20IRL"
+    },
+    {
+      "poet": "tommy-s-pico",
+      "title": "Nature Poem",
+      "description": "A hybrid poem questioning nature and expectation.",
+      "source": "https://www.poetryfoundation.org/search?query=Tommy%20Pico%20Nature%20Poem"
+    },
+    {
+      "poet": "tommy-s-pico",
+      "title": "Junk",
+      "description": "A poem of desire and image culture.",
+      "source": "https://www.poetryfoundation.org/search?query=Tommy%20Pico%20Junk"
+    },
+    {
+      "poet": "amanda-gorman",
+      "title": "The Hill We Climb",
+      "description": "A public poem of unity and democratic renewal.",
+      "source": "https://www.poetryfoundation.org/search?query=Amanda%20Gorman%20The%20Hill%20We%20Climb"
+    },
+    {
+      "poet": "amanda-gorman",
+      "title": "Earthrise",
+      "description": "A poem of climate, distance and shared responsibility.",
+      "source": "https://www.poetryfoundation.org/search?query=Amanda%20Gorman%20Earthrise"
+    },
+    {
+      "poet": "amanda-gorman",
+      "title": "The Miracle of Morning",
+      "description": "A poem of resilience during crisis.",
+      "source": "https://www.poetryfoundation.org/search?query=Amanda%20Gorman%20Miracle%20of%20Morning"
+    }
+  ]
+}

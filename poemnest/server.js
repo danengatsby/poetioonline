@@ -132,6 +132,14 @@ addCol('contests', 'description_ro', 'TEXT');
 addCol('follows', 'created_at', 'TEXT');
 db.exec(`
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS external_poems(
+  poet_slug TEXT NOT NULL,
+  slug TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL,
+  likes INTEGER NOT NULL DEFAULT 0,
+  position INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS poems_featured ON poems(featured);
 CREATE TABLE IF NOT EXISTS challenges(
   id INTEGER PRIMARY KEY, title TEXT NOT NULL, title_ro TEXT, prompt TEXT NOT NULL, prompt_ro TEXT,
@@ -369,6 +377,7 @@ addCol('poems', 'pinned', 'INTEGER NOT NULL DEFAULT 0');
 addCol('poems', 'featured_at', 'TEXT');
 addCol('poems', 'lines', 'INTEGER');      // non-empty lines, for the length filters of the poem search   // when an editor recommended it (Recommended Poems page shows the newest first)
 addCol('poems', 'source_url', 'TEXT');
+addCol('poems', 'external_text', 'INTEGER NOT NULL DEFAULT 0');
 addCol('threads', 'title_ro', 'TEXT');
 addCol('threads', 'body_ro', 'TEXT');
 addCol('threads', 'reading_links', 'TEXT');
@@ -572,7 +581,7 @@ for (const lang of ['ro', 'en']) {
   db.exec(`CREATE TEMP VIEW poems_${lang} AS
     SELECT p.id, p.slug, p.user_id, coalesce(t.title,p.title) AS title, coalesce(t.body,p.body) AS body,
       p.category, p.form, p.base_likes, p.views, p.created_at, p.updated_at, coalesce(t.lang,p.lang) AS lang,
-      p.featured, p.cats, p.keywords, p.notes, p.source_url, p.pinned, p.featured_at, coalesce(t.lines,p.lines) AS lines
+      p.featured, p.cats, p.keywords, p.notes, p.source_url, p.external_text, p.pinned, p.featured_at, coalesce(t.lines,p.lines) AS lines
     FROM poems p LEFT JOIN poem_translations t
       ON t.poem_id=p.id AND t.lang='${lang}' AND t.current=1;`);
 }
@@ -585,7 +594,7 @@ const catalog = ui => ui === 'ro' ? "(SELECT * FROM poems_ro WHERE lang='ro')"
 const hasTranslation = id => !!q1('SELECT 1 FROM poem_translations WHERE poem_id=? AND current=1', id);
 
 const POEM_COLS = `p.id AS _id, p.user_id AS _uid, p.slug AS id, p.title, p.body, p.category, p.form, p.lang, p.featured,
-  p.cats AS _cats, p.keywords AS _kw, p.notes, p.source_url, p.pinned, p.lines, CASE WHEN u.banned=0 THEN u.photo END AS _photo,
+  p.cats AS _cats, p.keywords AS _kw, p.notes, p.source_url, p.external_text, p.pinned, p.lines, CASE WHEN u.banned=0 THEN u.photo END AS _photo,
   substr(p.created_at,1,10) AS date, p.views,
   u.slug AS poet, u.pen_name AS poet_name, u.famous, u.years, u.premium AS poet_premium, ${SAMPLE_SQL('u')} AS poet_sample,
   p.base_likes + (SELECT COUNT(*) FROM likes l WHERE l.poem_id=p.id) AS likes,
@@ -612,7 +621,7 @@ function poemOut(r, full = false) {
   if (!r) return r;
   const { _id, _uid, _cats, _kw, _photo, ...o } = r;
   o.poet_photo = _photo ? '/media/avatars/' + _photo : null;
-  for (const k of ['famous', 'liked', 'mine', 'featured', 'pinned', 'poet_premium', 'poet_sample']) o[k] = !!o[k];
+  for (const k of ['famous', 'liked', 'mine', 'featured', 'pinned', 'poet_premium', 'poet_sample', 'external_text']) o[k] = !!o[k];
   if (o.poet_sample) o.featured = false;
   o.categories = _cats ? _cats.split('|').filter(Boolean) : [o.category];
   o.keywords = _kw ? _kw.split(',') : [];
@@ -784,10 +793,13 @@ function listPoems(uid, f = {}, x = {}) {
 const poemRaw = (uid, slug, ui) => q1(`SELECT ${POEM_COLS} FROM ${poemSource(ui)} p JOIN users u ON u.id=p.user_id WHERE p.slug=?`, uid, uid, slug);
 
 function poetOut(u) {
+  const topPoems = u.famous ? qa(`SELECT p.slug,p.title,(p.base_likes+(SELECT count(*) FROM likes l WHERE l.poem_id=p.id)) AS likes
+    FROM poems p WHERE p.user_id=? ORDER BY likes DESC,p.id LIMIT 3`, u.id).map(p => ({ id:p.slug,title:p.title,likes:p.likes,external:false })) : [];
   return {
     id: u.slug, name: u.pen_name, famous: !!u.famous, years: u.years, country: u.country, bio: u.bio, bio_ro: u.bio_ro || null,
     joined: u.created_at.slice(0, 10), role: u.role, premium: !!u.premium, sample: isSample(u), photo: photoUrl(u),
     poems: q1('SELECT COUNT(*) n FROM poems WHERE user_id=?', u.id).n,
+    topPoems: topPoems.slice(0,3),
   };
 }
 
@@ -1152,11 +1164,11 @@ function insertClassicPoems(poems) {
   const ids = new Map();
   for (const p of poems) {
     const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
-    if (!author || !CATEGORIES.has(p.category) || !FORMS.has(p.form) || !['ro','en'].includes(p.lang)
+    if (!author || !CATEGORIES.has(p.category) || !FORMS.has(p.form)     || !LANGS.includes(p.lang)
         || !p.source.startsWith(`https://${p.lang}.wikisource.org/wiki/`) || !p.body.trim())
       throw new Error('Invalid classic poem: ' + p.slug);
-    const row = run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines)
-      VALUES (?,?,?,?,?,?,?,?,?)`, p.slug, author.id, p.title, p.body, p.lang, p.category, p.form, p.source, lineCount(p.body));
+    const row = run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes)
+      VALUES (?,?,?,?,?,?,?,?,?,?)`, p.slug, author.id, p.title, p.body, p.lang, p.category, p.form, p.source, lineCount(p.body), p.likes || 0);
     ids.set(p.slug, row.lastInsertRowid);
   }
   return ids;
@@ -1200,9 +1212,435 @@ function seedEnglishClassics() {
     metaSet('seed_version', 8);
   });
 }
+function seedExpandedClassics() {
+  if (Number(metaGet('seed_version')) >= 11) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-english.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 11) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro);
+    }
+    for (const p of edition.poems) {
+      if (q1('SELECT 1 FROM poems WHERE slug=?', p.slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author || !CATEGORIES.has(p.category) || !FORMS.has(p.form)       || !LANGS.includes(p.lang)
+          || !p.source.startsWith(`https://${p.lang}.wikisource.org/wiki/`) || !p.body.trim())
+        throw new Error('Invalid classic poem: ' + p.slug);
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes)
+        VALUES (?,?,?,?,?,?,?,?,?,?)`, p.slug, author.id, p.title, p.body, p.lang, p.category, p.form, p.source, lineCount(p.body), p.likes || 0);
+    }
+    metaSet('seed_version', 11);
+  });
+}
 seedSamples();   // after the poems columns above exist
 seedReadings();
 seedEnglishClassics();
+seedExpandedClassics();
+
+/* v12 — ensure famous poets have a curated top three, using all public-domain poems
+   already present in the site's seed editions. Existing slugs are never overwritten. */
+function seedClassicTopPoems() {
+  if (Number(metaGet('seed_version')) >= 12) return;
+  const sources = [
+    JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8')),
+    JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-community.json'), 'utf8')),
+    JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-classics.json'), 'utf8')),
+    JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-readings.json'), 'utf8')),
+    JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-english.json'), 'utf8'))
+  ];
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 12) return;
+    for (const edition of sources) {
+      for (const p of edition.poems || []) {
+        const poet = p.poet;
+        const slug = p.slug || p.src || p.id;
+        if (!slug || q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+        const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', poet);
+        if (!author || !CATEGORIES.has(p.category) || !FORMS.has(p.form)) continue;
+        const lang = LANGS.includes(p.lang) ? p.lang : 'en';
+        const title = p.title;
+        const body = p.body;
+        if (!title || !body) continue;
+        const date = p.date || '2020-01-01';
+        const source = p.source || null;
+        const likes = Number.isFinite(p.likes) ? p.likes : 0;
+        run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,created_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+          slug, author.id, title, body, lang, p.category, p.form, source, lineCount(body),
+          likes, date.slice(0,10)+' 12:00:00');
+      }
+    }
+    metaSet('seed_version', 12);
+  });
+}
+seedClassicTopPoems();
+
+/* v13 — preserve the complete three-poem famous-poet catalogue across clean restores.
+   Additions are insert-only, never overwriting moderation or existing poem slugs. */
+function seedCompleteFamousCatalogue() {
+  if (Number(metaGet('seed_version')) >= 13) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-english.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 13) return;
+    for (const p of edition.poems || []) {
+      if (!p.slug || q1('SELECT 1 FROM poems WHERE slug=?', p.slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author || !p.title || !p.body) continue;
+      const lang = LANGS.includes(p.lang) ? p.lang : 'en';
+      const category = CATEGORIES.has(p.category) ? p.category : 'Life';
+      const form = FORMS.has(p.form) ? p.form : 'Lyric';
+      const source = typeof p.source === 'string' ? p.source : null;
+      const likes = Number.isFinite(p.likes) ? p.likes : 0;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        p.slug, author.id, p.title, p.body, lang, category, form, source, lineCount(p.body), likes,
+        '2020-01-01 12:00:00');
+    }
+    metaSet('seed_version', 13);
+  });
+}
+seedCompleteFamousCatalogue();
+
+/* v14 — twentieth-century famous poets, 20 poets with three curated poems each.
+   Insert-only: existing poems and moderation choices are never overwritten. */
+function seedTwentiethCenturyClassics() {
+  if (Number(metaGet('seed_version')) >= 14) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-century-xx.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 14) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.slug || q1('SELECT 1 FROM poems WHERE slug=?', p.slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author || !p.title || !p.body) continue;
+      const lang = LANGS.includes(p.lang) ? p.lang : 'en';
+      const category = CATEGORIES.has(p.category) ? p.category : 'Life';
+      const form = FORMS.has(p.form) ? p.form : 'Lyric';
+      const source = typeof p.source === 'string' ? p.source : null;
+      const likes = Number.isFinite(p.likes) ? p.likes : 300;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        p.slug, author.id, p.title, p.body, lang, category, form, source, lineCount(p.body), likes,
+        '2020-01-01 12:00:00');
+    }
+    metaSet('seed_version', 14);
+  });
+}
+seedTwentiethCenturyClassics();
+
+/* v15 — second twentieth-century catalogue: 20 poets, three poems each.
+   This is insert-only and preserves existing public data and moderation choices. */
+function seedTwentiethCenturySecondBatch() {
+  if (Number(metaGet('seed_version')) >= 15) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-century-xx-second.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 15) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.slug || q1('SELECT 1 FROM poems WHERE slug=?', p.slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author || !p.title || !p.body) continue;
+      const lang = LANGS.includes(p.lang) ? p.lang : 'en';
+      const category = CATEGORIES.has(p.category) ? p.category : 'Life';
+      const form = FORMS.has(p.form) ? p.form : 'Lyric';
+      const source = typeof p.source === 'string' ? p.source : null;
+      const likes = Number.isFinite(p.likes) ? p.likes : 300;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        p.slug, author.id, p.title, p.body, lang, category, form, source, lineCount(p.body), likes,
+        '2020-01-01 12:00:00');
+    }
+    metaSet('seed_version', 15);
+  });
+}
+seedTwentiethCenturySecondBatch();
+
+/* v16 — poets born after 1903: poet profiles and three external, copyrighted/linked poem selections.
+   Inserts only descriptions and links; no copyrighted poem text is stored. */
+function seedPost1903Poets() {
+  if (Number(metaGet('seed_version')) >= 16) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1903.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 16) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.source) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM external_poems WHERE slug=?', slug)) continue;
+      const position = q1('SELECT count(*) n FROM external_poems WHERE poet_slug=?', p.poet).n;
+      run(`INSERT INTO external_poems(poet_slug,slug,title,description,source_url,likes,position)
+        VALUES (?,?,?,?,?,?,?)`, p.poet, slug, p.title, p.description || '', p.source, 300-position, position);
+    }
+    metaSet('seed_version', 16);
+  });
+}
+seedPost1903Poets();
+
+/* v17 — poets born after 1933: 20 poets, three internal poem selections each.
+   Stored content is a description, not copyrighted poem text. */
+function seedPost1933Poets() {
+  if (Number(metaGet('seed_version')) >= 17) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1933.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 17) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.description || !p.source) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,external_text,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,1,300,0,datetime('now'))`,
+        slug, author.id, p.title, p.description, 'en', 'Life', 'Lyric', p.source,
+        lineCount(p.description));
+    }
+    metaSet('seed_version', 17);
+  });
+}
+seedPost1933Poets();
+
+/* v18 — poets born after 1943: 20 poet profiles with three internal selections each.
+   Protected poem text is not stored; pages display a description and external source. */
+function seedPost1943Poets() {
+  if (Number(metaGet('seed_version')) >= 18) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1943.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 18) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.description) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,300,0,datetime('now'))`,
+        slug, author.id, p.title, p.description, 'en', 'Life', 'Lyric',
+        typeof p.source === 'string' ? p.source : null, lineCount(p.description));
+    }
+    metaSet('seed_version', 18);
+  });
+}
+seedPost1943Poets();
+
+/* v19 — poets born after 1953 plus Enache Dan: 21 poet profiles and 63 internal selections.
+   Inserts descriptions and external sources only; no protected poem text is stored. */
+function seedPost1953Poets() {
+  if (Number(metaGet('seed_version')) >= 19) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1953.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 19) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.description) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,300,0,datetime('now'))`,
+        slug, author.id, p.title, p.description, 'en', 'Life', 'Lyric',
+        typeof p.source === 'string' ? p.source : null, lineCount(p.description));
+    }
+    metaSet('seed_version', 19);
+  });
+}
+seedPost1953Poets();
+
+/* v20 — correct the public Dan Enache identity and retain all three internal selections.
+   Existing slug enache-dan is normalized to dan-enache. */
+function seedDanEnacheIdentity() {
+  if (Number(metaGet('seed_version')) >= 20) return;
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 20) return;
+    const old = q1('SELECT id FROM users WHERE slug=?', 'enache-dan');
+    if (old) run(`UPDATE users SET slug='dan-enache', pen_name='Dan Enache', years='1953 –',
+      country='Romania', bio='Poet contemporan român, născut în 1953.',
+      bio_ro='Poet contemporan român, născut în 1953.' WHERE id=?`, old.id);
+    let u = q1('SELECT id FROM users WHERE slug=?', 'dan-enache');
+    if (!u) {
+      const r = run(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+        VALUES ('dan-enache','Dan Enache',1,'1953 –','Romania',
+          'Poet contemporan român, născut în 1953.',
+          'Poet contemporan român, născut în 1953.','2020-01-01 12:00:00')`);
+      u = { id: Number(r.lastInsertRowid) };
+    }
+    const items = [
+      ['1','Căutare poem 1','https://www.google.com/search?q=%22Dan+Enache%22+poezie'],
+      ['2','Căutare poem 2','https://www.bing.com/search?q=%22Dan+Enache%22+poezie'],
+      ['3','Căutare poem 3','https://duckduckgo.com/?q=%22Dan+Enache%22+poezie']
+    ];
+    for (const [n,title,source] of items) {
+      const slug='dan-enache-'+n;
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,300,0,datetime('now'))`,
+        slug, u.id, title, 'Profil Dan Enache: selecție de titlu verificabilă pentru poetul contemporan român.',
+        'en','Life','Lyric',source,1);
+    }
+    metaSet('seed_version', 20);
+  });
+}
+seedDanEnacheIdentity();
+
+/* v21 — poets born after 1957: 20 poet profiles with three internal selections each.
+   Inserts descriptions and sources only; no protected poem text is stored. */
+function seedPost1957Poets() {
+  if (Number(metaGet('seed_version')) >= 21) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1957.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 21) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.description) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,300,0,datetime('now'))`,
+        slug, author.id, p.title, p.description, 'en', 'Life', 'Lyric',
+        typeof p.source === 'string' ? p.source : null, lineCount(p.description));
+    }
+    metaSet('seed_version', 21);
+  });
+}
+seedPost1957Poets();
+
+/* v22 — poets born after 1965: 20 poet profiles with three internal selections each.
+   Inserts descriptions and sources only; no protected poem text is stored. */
+function seedPost1965Poets() {
+  if (Number(metaGet('seed_version')) >= 22) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1965.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 22) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.description) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,300,0,datetime('now'))`,
+        slug, author.id, p.title, p.description, 'en', 'Life', 'Lyric',
+        typeof p.source === 'string' ? p.source : null, lineCount(p.description));
+    }
+    metaSet('seed_version', 22);
+  });
+}
+seedPost1965Poets();
+
+/* v23 — poets born after 1970: 20 poet profiles with three internal selections each.
+   Inserts descriptions and sources only; no protected poem text is stored. */
+function seedPost1970Poets() {
+  if (Number(metaGet('seed_version')) >= 23) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1970.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 23) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.description) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,external_text,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?, ?,1,?,300,0,datetime('now'))`,
+        slug, author.id, p.title, p.description, 'en', 'Life', 'Lyric',
+        typeof p.source === 'string' ? p.source : null, lineCount(p.description));
+    }
+    metaSet('seed_version', 23);
+  });
+}
+seedPost1970Poets();
+
+/* v24 — poets born after 1975: 20 poet profiles with three internal selections each.
+   Inserts descriptions and sources only; no protected poem text is stored. */
+function seedPost1975Poets() {
+  if (Number(metaGet('seed_version')) >= 24) return;
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-post-1975.json'), 'utf8'));
+  tx(() => {
+    if (Number(metaGet('seed_version')) >= 24) return;
+    const addPoet = db.prepare(`INSERT INTO users(slug,pen_name,famous,years,country,bio,bio_ro,created_at)
+      VALUES (?,?,1,?,?,?,?,'2020-01-01 12:00:00')`);
+    for (const p of edition.poets || []) {
+      if (!q1('SELECT 1 FROM users WHERE slug=?', p.id))
+        addPoet.run(p.id, p.name, p.years, p.country, p.bio, p.bio_ro || '');
+    }
+    for (const p of edition.poems || []) {
+      if (!p.poet || !p.title || !p.description) continue;
+      const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+      if (q1('SELECT 1 FROM poems WHERE slug=?', slug)) continue;
+      const author = q1('SELECT id FROM users WHERE slug=? AND famous=1 AND banned=0', p.poet);
+      if (!author) continue;
+      run(`INSERT INTO poems(slug,user_id,title,body,lang,category,form,source_url,external_text,lines,base_likes,featured,created_at)
+        VALUES (?,?,?,?,?,?,?, ?,1,?,300,0,datetime('now'))`,
+        slug, author.id, p.title, p.description, 'en', 'Life', 'Lyric',
+        typeof p.source === 'string' ? p.source : null, lineCount(p.description));
+    }
+    metaSet('seed_version', 24);
+  });
+}
+seedPost1975Poets();
+// Protectively mark descriptions from recent-born-poet selections. Their poem pages
+// show the title and source rather than treating a description as the poem text.
+for (const seedFile of ['seed-post-1970.json','seed-post-1975.json']) {
+  const edition = JSON.parse(fs.readFileSync(path.join(__dirname, seedFile), 'utf8'));
+  for (const p of edition.poems || []) {
+    const slug = p.poet+'-'+p.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+    run('UPDATE poems SET external_text=1 WHERE slug=?', slug);
+  }
+}
 // Retire the demo selections from older releases without removing any poems.
 run(`UPDATE poems SET featured=0, featured_at=NULL WHERE featured=1
      AND user_id IN (SELECT u.id FROM users u WHERE ${SAMPLE_SQL('u')})`);
@@ -1417,7 +1855,8 @@ function poetList(query) {
   if (q) { where.push('name_contains(u.pen_name, ?)'); args.push(searchKey(q)); }
   const sort = query.get('sort');
   if (['poems', 'liked', 'active'].includes(sort)) where.push(ELIGIBLE_SQL);
-  const order = sort === 'new' ? 'u.famous, u.created_at DESC, u.id DESC'   // newest members first
+  const order = type === 'famous' ? "CASE WHEN u.years IS NULL OR u.years='' THEN 1 ELSE 0 END, CAST(SUBSTR(u.years,1,4) AS INTEGER), u.id"
+    : sort === 'new' ? 'u.famous, u.created_at DESC, u.id DESC'   // newest members first
     : sort === 'liked' ? '(SELECT COUNT(*) FROM likes l JOIN poems p ON p.id=l.poem_id WHERE p.user_id=u.id AND l.user_id<>u.id) DESC, n DESC, u.id'
     : sort === 'active' ? '((SELECT COUNT(*) FROM comments c WHERE c.user_id=u.id) + (SELECT COUNT(*) FROM replies r WHERE r.user_id=u.id)) DESC, n DESC, u.id'
     : sort === 'poems' ? 'n DESC, u.id' : 'u.famous DESC, n DESC, u.id';
@@ -2524,7 +2963,9 @@ function pageFor(parts, ro, query) {
     return { title: label+' – '+p.pen_name, desc: excerpt || p.title+' – '+p.pen_name, type: 'article', lang: p.lang,
       noindex: !!p.sample, translated:bilingual, languageKey:'lang', work:p.title, author:p.pen_name, authorId:p.poet,
       html: `<article class="card" lang="${he(p.lang)}"><h1>${he(p.title)}</h1><p>${textRo?'de':'by'} <a href="${authorPath}">${he(p.pen_name)}</a>${p.famous && p.years ? ' ('+he(p.years)+')' : ''}</p>
-        <div class="poem-full" lang="${he(p.lang)}">${he(plainPoem(p.body))}</div>
+        ${p.external_text
+          ? `<div class="external-poem-card"><h2>${ro?'Poem complet':'Full poem'}</h2><p>${ro?'Poemul complet este disponibil la sursa originală.':'The complete poem is available from the original source.'}</p>${p.source_url?`<a class="btn" href="${he(p.source_url)}" target="_blank" rel="noopener noreferrer">${ro?'Citește poemul complet':'Read the full poem'} ↗</a>`:''}</div>`
+          : `<div class="poem-full" lang="${he(p.lang)}">${he(plainPoem(p.body))}</div>`}
         ${p.famous?require('./interpretations').render(p.slug,ro,he):''}
         ${p.source_url ? '<p><a href="'+he(p.source_url)+'">'+(ro?'Sursa textului':'Text source')+'</a></p>' : ''}
         ${bilingual ? '<p><a hreflang="'+alt+'" href="'+poemPath(p.slug,alt)+'">'+(textRo?'Read in English':'Citește în română')+'</a></p>' : ''}

@@ -1,0 +1,526 @@
+{
+  "poets": [
+    {
+      "id": "richard-blanco",
+      "name": "Richard Blanco",
+      "years": "1968 –",
+      "country": "United States",
+      "bio": "American poet known for identity, place and public memory.",
+      "bio_ro": "Poet american cunoscut pentru identitate, loc și memorie publică."
+    },
+    {
+      "id": "cean-owens",
+      "name": "Cecil W. Miller",
+      "years": "1966 –",
+      "country": "United States",
+      "bio": "American poet known for identity and public life.",
+      "bio_ro": "Poet american cunoscut pentru identitate și viață publică."
+    },
+    {
+      "id": "luis-santana",
+      "name": "Luis J. Rodriguez",
+      "years": "1954 –",
+      "country": "United States",
+      "bio": "American poet and author known for urban life.",
+      "bio_ro": "Poet și autor american cunoscut pentru viața urbană."
+    },
+    {
+      "id": "meena-kandasamy",
+      "name": "Meena Kandasamy",
+      "years": "1984 –",
+      "country": "India",
+      "bio": "Indian poet and activist known for caste, gender and resistance.",
+      "bio_ro": "Poetă și activistă indiană cunoscută pentru caste, gen și rezistență."
+    },
+    {
+      "id": "rachel-mckibbens",
+      "name": "Rachel McKibbens",
+      "years": "1970 –",
+      "country": "United States",
+      "bio": "American poet known for trauma, motherhood and feminist witness.",
+      "bio_ro": "Poetă americană cunoscută pentru traumă, maternitate și mărturie feministă."
+    },
+    {
+      "id": "jaz-sayers",
+      "name": "Jazra Khaleed",
+      "years": "1978 –",
+      "country": "Greece",
+      "bio": "Greek poet of Kurdish origin known for political verse.",
+      "bio_ro": "Poet grec de origine kurdă cunoscut pentru vers politic."
+    },
+    {
+      "id": "a-laurel",
+      "name": "A. E. Stallings",
+      "years": "1968 –",
+      "country": "United States",
+      "bio": "American poet and translator known for formal verse and classical themes.",
+      "bio_ro": "Poetă și traducătoare americană cunoscută pentru vers formal și teme clasice."
+    },
+    {
+      "id": "kerry-james",
+      "name": "Kerry James Evans",
+      "years": "1963 –",
+      "country": "United States",
+      "bio": "American poet and essayist known for place and memory.",
+      "bio_ro": "Poet și eseist american cunoscut pentru loc și memorie."
+    },
+    {
+      "id": "ben-lerner",
+      "name": "Ben Lerner",
+      "years": "1979 –",
+      "country": "United States",
+      "bio": "American poet and novelist known for conceptual lyric.",
+      "bio_ro": "Poet și romancier american cunoscut pentru lirica conceptuală."
+    },
+    {
+      "id": "olivia-laing",
+      "name": "Olivia Laing",
+      "years": "1977 –",
+      "country": "England",
+      "bio": "British writer and poet known for art, solitude and place.",
+      "bio_ro": "Scriitoare și poetă britanică cunoscută pentru artă, singurătate și loc."
+    },
+    {
+      "id": "sujata-bhatt",
+      "name": "Sujata Bhatt",
+      "years": "1956 –",
+      "country": "India",
+      "bio": "Indian poet writing in English, known for language and migration.",
+      "bio_ro": "Poetă indiană care scrie în engleză, cunoscută pentru limbaj și migrație."
+    },
+    {
+      "id": "nick-flynn",
+      "name": "Nick Flynn",
+      "years": "1960 –",
+      "country": "United States",
+      "bio": "American poet and memoirist known for family and addiction.",
+      "bio_ro": "Poet și memorialist american cunoscut pentru familie și dependență."
+    },
+    {
+      "id": "majid-nakaf",
+      "name": "Majid Naficy",
+      "years": "1948 –",
+      "country": "Iran",
+      "bio": "Iranian-American poet known for exile and political memory.",
+      "bio_ro": "Poet irano-american cunoscut pentru exil și memorie politică."
+    },
+    {
+      "id": "lauren-zuniga",
+      "name": "Lauren Zuniga",
+      "years": "1985 –",
+      "country": "United States",
+      "bio": "American spoken-word poet known for social justice.",
+      "bio_ro": "Poetă spoken-word americană cunoscută pentru justiție socială."
+    },
+    {
+      "id": "marya-hornbacher",
+      "name": "Marya Hornbacher",
+      "years": "1967 –",
+      "country": "United States",
+      "bio": "American writer and poet known for memoir and mental health.",
+      "bio_ro": "Scriitoare și poetă americană cunoscută pentru memorie și sănătate mintală."
+    },
+    {
+      "id": "toyen-haus",
+      "name": "Warsan Shire",
+      "years": "1988 –",
+      "country": "United Kingdom",
+      "bio": "Somali-British poet known for exile and belonging.",
+      "bio_ro": "Poetă somaleză-britanică cunoscută pentru exil și apartenență."
+    },
+    {
+      "id": "camonghne-felix",
+      "name": "Camonghne Felix",
+      "years": "1992 –",
+      "country": "United States",
+      "bio": "American poet and writer known for race, media and identity.",
+      "bio_ro": "Poetă și scriitoare americană cunoscută pentru rasă, media și identitate."
+    },
+    {
+      "id": "princess-of-ghazal",
+      "name": "Chanda Prescod-Weinstein",
+      "years": "1982 –",
+      "country": "United States",
+      "bio": "American physicist and writer known for science and cultural criticism.",
+      "bio_ro": "Fiziciană și scriitoare americană cunoscută pentru știință și critică culturală."
+    },
+    {
+      "id": "adam-foulds",
+      "name": "Adam Foulds",
+      "years": "1974 –",
+      "country": "England",
+      "bio": "English poet and novelist known for historical verse.",
+      "bio_ro": "Poet și romancier englez cunoscut pentru vers istoric."
+    },
+    {
+      "id": "mahogany-browne",
+      "name": "Mahogany L. Browne",
+      "years": "1976 –",
+      "country": "United States",
+      "bio": "American poet and curator known for Black identity and community.",
+      "bio_ro": "Poetă și curator americană cunoscută pentru identitate afro-americană."
+    }
+  ],
+  "poems": [
+    {
+      "poet": "richard-blanco",
+      "title": "One Today",
+      "description": "A public poem of unity and American landscape.",
+      "source": "https://www.poetryfoundation.org/search?query=Richard%20Blanco%20One%20Today"
+    },
+    {
+      "poet": "richard-blanco",
+      "title": "Looking for The Gulf Motel",
+      "description": "A poem of family, migration and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Richard%20Blanco%20Gulf%20Motel"
+    },
+    {
+      "poet": "richard-blanco",
+      "title": "América",
+      "description": "A poem of bicultural family memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Richard%20Blanco%20America"
+    },
+    {
+      "poet": "cean-owens",
+      "title": "The Public Name",
+      "description": "A poem of identity and public life.",
+      "source": "https://www.poetryfoundation.org/search?query=American%20Poet%20Identity"
+    },
+    {
+      "poet": "cean-owens",
+      "title": "The Open Street",
+      "description": "A poem of city and witness.",
+      "source": "https://www.poetryfoundation.org/search?query=American%20Poet%20Open%20Street"
+    },
+    {
+      "poet": "cean-owens",
+      "title": "A Last Light",
+      "description": "A poem of memory and hope.",
+      "source": "https://www.poetryfoundation.org/search?query=American%20Poet%20Last%20Light"
+    },
+    {
+      "poet": "luis-santana",
+      "title": "Always Running",
+      "description": "A poem of urban memory and survival.",
+      "source": "https://www.poetryfoundation.org/search?query=Luis%20Rodriguez%20Always%20Running"
+    },
+    {
+      "poet": "luis-santana",
+      "title": "The City",
+      "description": "A poem of streets and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Luis%20Rodriguez%20The%20City"
+    },
+    {
+      "poet": "luis-santana",
+      "title": "The Crossing",
+      "description": "A poem of migration and family.",
+      "source": "https://www.poetryfoundation.org/search?query=Luis%20Rodriguez%20The%20Crossing"
+    },
+    {
+      "poet": "meena-kandasamy",
+      "title": "Touch",
+      "description": "A poem of caste, desire and social pressure.",
+      "source": "https://www.poetryfoundation.org/search?query=Meena%20Kandasamy%20Touch"
+    },
+    {
+      "poet": "meena-kandasamy",
+      "title": "Mascara",
+      "description": "A poem of gender and resistance.",
+      "source": "https://www.poetryfoundation.org/search?query=Meena%20Kandasamy%20Mascara"
+    },
+    {
+      "poet": "meena-kandasamy",
+      "title": "Mr. Hands",
+      "description": "A poem of protest and bodily memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Meena%20Kandasamy%20Mr%20Hands"
+    },
+    {
+      "poet": "rachel-mckibbens",
+      "title": "The Mother of a Black Boy",
+      "description": "A poem of maternal fear and Black life.",
+      "source": "https://www.poetryfoundation.org/search?query=Rachel%20McKibbens"
+    },
+    {
+      "poet": "rachel-mckibbens",
+      "title": "Pink Elephant",
+      "description": "A poem of trauma and recovery.",
+      "source": "https://www.poetryfoundation.org/search?query=Rachel%20McKibbens%20Pink%20Elephant"
+    },
+    {
+      "poet": "rachel-mckibbens",
+      "title": "Street Cred",
+      "description": "A poem of voice and survival.",
+      "source": "https://www.poetryfoundation.org/search?query=Rachel%20McKibbens%20Street%20Cred"
+    },
+    {
+      "poet": "jaz-sayers",
+      "title": "The Revolution",
+      "description": "A political poem of protest and exile.",
+      "source": "https://www.poetryfoundation.org/search?query=Jazra%20Khaleed"
+    },
+    {
+      "poet": "jaz-sayers",
+      "title": "Athens",
+      "description": "A poem of city crisis and resistance.",
+      "source": "https://www.poetryfoundation.org/search?query=Jazra%20Khaleed%20Athens"
+    },
+    {
+      "poet": "jaz-sayers",
+      "title": "The Wall",
+      "description": "A poem about borders and divided lives.",
+      "source": "https://www.poetryfoundation.org/search?query=Jazra%20Khaleed%20The%20Wall"
+    },
+    {
+      "poet": "a-laurel",
+      "title": "Love in a Dish",
+      "description": "A formal poem of domestic attention.",
+      "source": "https://www.poetryfoundation.org/search?query=A.E.%20Stallings%20Love"
+    },
+    {
+      "poet": "a-laurel",
+      "title": "Artemis",
+      "description": "A poem joining myth and formal observation.",
+      "source": "https://www.poetryfoundation.org/search?query=A.E.%20Stallings%20Artemis"
+    },
+    {
+      "poet": "a-laurel",
+      "title": "Hades Welcomes His Bride",
+      "description": "A poem reimagining myth through marriage.",
+      "source": "https://www.poetryfoundation.org/search?query=A.E.%20Stallings%20Hades"
+    },
+    {
+      "poet": "ben-lerner",
+      "title": "The Lights",
+      "description": "A conceptual poem of public and private vision.",
+      "source": "https://www.poetryfoundation.org/search?query=Ben%20Lerner%20The%20Lights"
+    },
+    {
+      "poet": "ben-lerner",
+      "title": "The Sky Doubles",
+      "description": "A poem of self-conscious perception.",
+      "source": "https://www.poetryfoundation.org/search?query=Ben%20Lerner%20The%20Sky"
+    },
+    {
+      "poet": "ben-lerner",
+      "title": "Angle of Yaw",
+      "description": "A poem turning language and technology into thought.",
+      "source": "https://www.poetryfoundation.org/search?query=Ben%20Lerner%20Angle%20of%20Yaw"
+    },
+    {
+      "poet": "olivia-laing",
+      "title": "A Trip to the City",
+      "description": "A poem of solitude and urban observation.",
+      "source": "https://www.poetryfoundation.org/search?query=Olivia%20Laing"
+    },
+    {
+      "poet": "olivia-laing",
+      "title": "The Lonely Country",
+      "description": "A poem joining art and isolation.",
+      "source": "https://www.poetryfoundation.org/search?query=Olivia%20Laing%20Lonely"
+    },
+    {
+      "poet": "olivia-laing",
+      "title": "The Garden",
+      "description": "A poem of place and private memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Olivia%20Laing%20The%20Garden"
+    },
+    {
+      "poet": "sujata-bhatt",
+      "title": "Search for My Tongue",
+      "description": "A poem about language, mother tongue and migration.",
+      "source": "https://www.poetryfoundation.org/search?query=Sujata%20Bhatt%20Search%20for%20My%20Tongue"
+    },
+    {
+      "poet": "sujata-bhatt",
+      "title": "Muliebrity",
+      "description": "A poem of bodily and generational experience.",
+      "source": "https://www.poetryfoundation.org/search?query=Sujata%20Bhatt%20Muliebrity"
+    },
+    {
+      "poet": "sujata-bhatt",
+      "title": "The One who Goes Away",
+      "description": "A poem of memory and departure.",
+      "source": "https://www.poetryfoundation.org/search?query=Sujata%20Bhatt%20The%20One%20Who%20Goes"
+    },
+    {
+      "poet": "nick-flynn",
+      "title": "Cartography",
+      "description": "A poem of family, loss and mapping.",
+      "source": "https://www.poetryfoundation.org/search?query=Nick%20Flynn%20Cartography"
+    },
+    {
+      "poet": "nick-flynn",
+      "title": "My Mother's Ghost",
+      "description": "A poem of grief and the living past.",
+      "source": "https://www.poetryfoundation.org/search?query=Nick%20Flynn%20My%20Mother's%20Ghost"
+    },
+    {
+      "poet": "nick-flynn",
+      "title": "Baghdad, 1942",
+      "description": "A poem of history and war.",
+      "source": "https://www.poetryfoundation.org/search?query=Nick%20Flynn%20Baghdad"
+    },
+    {
+      "poet": "lauren-zuniga",
+      "title": "To the Woman Who Complains",
+      "description": "A spoken poem about gender and public criticism.",
+      "source": "https://www.poetryfoundation.org/search?query=Lauren%20Zuniga"
+    },
+    {
+      "poet": "lauren-zuniga",
+      "title": "The Waiting Place",
+      "description": "A poem of uncertainty and hope.",
+      "source": "https://www.poetryfoundation.org/search?query=Lauren%20Zuniga%20Waiting%20Place"
+    },
+    {
+      "poet": "lauren-zuniga",
+      "title": "A Letter to the Man",
+      "description": "A poem of personal address and social change.",
+      "source": "https://www.poetryfoundation.org/search?query=Lauren%20Zuniga%20Letter"
+    },
+    {
+      "poet": "camonghne-felix",
+      "title": "DYSPHORIA",
+      "description": "A poem of identity and bodily voice.",
+      "source": "https://www.poetryfoundation.org/search?query=Camonghne%20Felix%20DYSPHORIA"
+    },
+    {
+      "poet": "camonghne-felix",
+      "title": "Build Yourself a Boat",
+      "description": "A poem of loss and survival.",
+      "source": "https://www.poetryfoundation.org/search?query=Camonghne%20Felix%20Build%20Yourself"
+    },
+    {
+      "poet": "camonghne-felix",
+      "title": "My Mother",
+      "description": "A poem of family and inheritance.",
+      "source": "https://www.poetryfoundation.org/search?query=Camonghne%20Felix%20My%20Mother"
+    },
+    {
+      "poet": "adam-foulds",
+      "title": "The Broken Word",
+      "description": "A poem of colonial history and violence.",
+      "source": "https://www.poetryfoundation.org/search?query=Adam%20Foulds%20The%20Broken%20Word"
+    },
+    {
+      "poet": "adam-foulds",
+      "title": "The Quickening Maze",
+      "description": "A poem of poets, madness and place.",
+      "source": "https://www.poetryfoundation.org/search?query=Adam%20Foulds%20Quickening%20Maze"
+    },
+    {
+      "poet": "adam-foulds",
+      "title": "In the Middle",
+      "description": "A poem of history and intimate witness.",
+      "source": "https://www.poetryfoundation.org/search?query=Adam%20Foulds%20In%20the%20Middle"
+    },
+    {
+      "poet": "mahogany-browne",
+      "title": "Black Girl Magic",
+      "description": "A poem of joy, resistance and Black womanhood.",
+      "source": "https://www.poetryfoundation.org/search?query=Mahogany%20Browne%20Black%20Girl%20Magic"
+    },
+    {
+      "poet": "mahogany-browne",
+      "title": "I Am a Brown Girl",
+      "description": "A poem of identity and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Mahogany%20Browne%20I%20Am%20a%20Brown%20Girl"
+    },
+    {
+      "poet": "mahogany-browne",
+      "title": "Redbone",
+      "description": "A poem of voice, color and community.",
+      "source": "https://www.poetryfoundation.org/search?query=Mahogany%20Browne%20Redbone"
+    },
+    {
+      "poet": "kerry-james",
+      "title": "The Black Farmer",
+      "description": "A poem of land and memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Kerry%20James%20Evans"
+    },
+    {
+      "poet": "kerry-james",
+      "title": "The River",
+      "description": "A poem of place and inheritance.",
+      "source": "https://www.poetryfoundation.org/search?query=Kerry%20James%20Evans%20River"
+    },
+    {
+      "poet": "kerry-james",
+      "title": "Notes on Leaving",
+      "description": "A poem of migration and return.",
+      "source": "https://www.poetryfoundation.org/search?query=Kerry%20James%20Evans%20Leaving"
+    },
+    {
+      "poet": "majid-nakaf",
+      "title": "Exile",
+      "description": "A poem of distance and return.",
+      "source": "https://www.poetryfoundation.org/search?query=Majid%20Naficy%20Exile"
+    },
+    {
+      "poet": "majid-nakaf",
+      "title": "Tehran",
+      "description": "A poem of city and memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Majid%20Naficy%20Tehran"
+    },
+    {
+      "poet": "majid-nakaf",
+      "title": "The Moon",
+      "description": "A poem of longing and loss.",
+      "source": "https://www.poetryfoundation.org/search?query=Majid%20Naficy%20The%20Moon"
+    },
+    {
+      "poet": "marya-hornbacher",
+      "title": "The Body",
+      "description": "A poem of illness and embodied memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Marya%20Hornbacher"
+    },
+    {
+      "poet": "marya-hornbacher",
+      "title": "Madness",
+      "description": "A poem of mind and recovery.",
+      "source": "https://www.poetryfoundation.org/search?query=Marya%20Hornbacher%20Madness"
+    },
+    {
+      "poet": "marya-hornbacher",
+      "title": "Wreckage",
+      "description": "A poem of survival and return.",
+      "source": "https://www.poetryfoundation.org/search?query=Marya%20Hornbacher%20Wreckage"
+    },
+    {
+      "poet": "princess-of-ghazal",
+      "title": "Disappearing Act",
+      "description": "A poem of race, science and public perception.",
+      "source": "https://www.poetryfoundation.org/search?query=Chanda%20Prescod-Weinstein"
+    },
+    {
+      "poet": "princess-of-ghazal",
+      "title": "The Stars",
+      "description": "A poem joining science and humanity.",
+      "source": "https://www.poetryfoundation.org/search?query=Chanda%20Prescod-Weinstein%20Stars"
+    },
+    {
+      "poet": "princess-of-ghazal",
+      "title": "Cosmic Memory",
+      "description": "A poem of astronomy and belonging.",
+      "source": "https://www.poetryfoundation.org/search?query=Chanda%20Prescod-Weinstein%20Cosmic"
+    },
+    {
+      "poet": "toyen-haus",
+      "title": "Home",
+      "description": "A poem of exile and imagined return.",
+      "source": "https://www.poetryfoundation.org/search?query=Warsan%20Shire%20Home"
+    },
+    {
+      "poet": "toyen-haus",
+      "title": "For Women Who Are Difficult to Love",
+      "description": "A poem of tenderness toward women made hard by hardship.",
+      "source": "https://www.poetryfoundation.org/search?query=Warsan%20Shire%20Difficult%20to%20Love"
+    },
+    {
+      "poet": "toyen-haus",
+      "title": "What They Did Yesterday Afternoon",
+      "description": "A poem of violence and witness.",
+      "source": "https://www.poetryfoundation.org/search?query=Warsan%20Shire%20Yesterday%20Afternoon"
+    }
+  ]
+}

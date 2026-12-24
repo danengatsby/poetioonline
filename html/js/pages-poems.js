@@ -442,7 +442,9 @@ pages.poem = async (params, id) => {
       <div class="poem-head"><h1 lang="${esc(p.lang)}">${esc(p.title)}${p.featured?` <span class="badge-featured" title="${esc(t("Recommended"))}">✦</span>`:""}</h1>
         <div class="byline">${P.avatar(poet.name)}<div><a href="#/poet/${esc(poet.id)}"><b>${esc(poet.name)}</b></a>${P.premiumBadge(poet.premium)}${P.sampleBadge(poet.sample)}<div class="small muted">${poet.famous?esc(poet.years):t("Posted {date}",{date:P.fmtDate(p.date)})}</div></div></div>
       </div>
-      <div class="poem-full" lang="${esc(p.lang)}">${P.poemHtml(p.body)}</div>
+      ${p.external_text
+        ? `<div class="external-poem-card"><h2>${t("Full poem")}</h2><p>${t("The complete poem is available from the original source.")}</p>${p.source_url?`<a class="btn btn-sm" href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer">${t("Read the full poem")} ↗</a>`:""}</div>`
+        : `<div class="poem-full" lang="${esc(p.lang)}">${P.poemHtml(p.body)}</div>`}
       ${P.artPanel("poem",p.id,p.art,p.mine,d.canModerate,p.selected)}
       ${p.audio||p.mine?`<section class="pt-audio">
         ${p.audio?`<audio controls preload="none" aria-label="${P.lang==='ro'?'Recitare':'Poem reading'}" src="/api/recordings/${enc(id)}"></audio>`:''}
@@ -521,9 +523,10 @@ pages.poets = async (params) => {
   const type=params.get("type")||"all", country=params.get("country")||"", sort=POET_SORTS[params.get("sort")]?params.get("sort"):"", search=(params.get("q")||"").trim();
   const page=Math.max(1, parseInt(params.get("page"),10)||1);
   const q=new URLSearchParams({type}); if(country) q.set("country",country); if(sort) q.set("sort",sort); if(search) q.set("q",search);
-  const [r,side]=await Promise.all([api("GET",`/poets?${q}&limit=${POETS_PAGE}&offset=${(page-1)*POETS_PAGE}`), P.sidebar()]);
-  const pagesN=Math.max(1, Math.ceil(r.total/POETS_PAGE));
-  if(page>pagesN&&r.total) return P.redirect("/poets?"+q);
+  const famousOnly=type==="famous";
+  const [r,side]=await Promise.all([api("GET",`/poets?${q}&limit=${famousOnly?300:POETS_PAGE}&offset=${famousOnly?0:(page-1)*POETS_PAGE}`), P.sidebar()]);
+  const pagesN=famousOnly?1:Math.max(1, Math.ceil(r.total/POETS_PAGE));
+  if(page>pagesN&&r.total&&!famousOnly) return P.redirect("/poets?"+q);
   const href=n=>"#/poets?"+q+(n>1?"&page="+n:"");
   const pager=()=>{ if(pagesN<2) return "";
     const from=Math.max(1,Math.min(page-2,pagesN-4)), to=Math.min(pagesN,from+4), nums=[];
@@ -538,7 +541,11 @@ pages.poets = async (params) => {
   ${type==="sample"?`<p class="notice">${t("These example profiles were created by POETIO to demonstrate the site.")}</p>`:`<p class="muted">${t("Discover classic poets and the members writing today.")}</p>`}
   <div class="tabs">${tab("all",t("All Poets"))}${tab("member",t("Member Poets"))}<a href="#/poets?type=member&sort=new" class="${sort==="new"&&!country&&!search?"active":""}">${t("New Poets")}</a>${tab("famous",t("Classic Poets"))}${tab("sample",t("Sample accounts"))}</div>
   ${r.total>POETS_PAGE?`<p class="small muted">${t("Page {n} of {total}",{n:page,total:pagesN})}</p>`:""}
-  <div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("No poets yet.")}</p>`}</div>${pager()}</div>${side}</div>`;
+  ${type==="famous"
+    ? `<div class="table-wrap"><table class="data famous-poets-table"><thead><tr><th class="num">${t("No.")}</th><th>${t("Period")}</th><th>${t("Poet")}</th><th>${t("Country")}</th><th>${t("Top poems")}</th></tr></thead><tbody>
+      ${r.items.map((p,i)=>`<tr><td class="num famous-poets-number">${i+1}</td><td class="nowrap">${esc(p.years||"—")}</td><td><a href="#/poet/${esc(p.id)}">${esc(p.name)}</a>${P.premiumBadge(p.premium)}${P.sampleBadge(p.sample)}</td><td>${p.country?esc(P.countryName(p.country)):"—"}</td><td>${(p.topPoems||[]).map((x,j)=>`<div class="top-poem"><span class="top-poem-rank">${j+1}.</span> <a href="#/poem/${enc(x.id)}">${esc(x.title)}</a> <span class="muted">♥ ${x.likes||0}</span>${x.description?`<div class="small muted">${esc(x.description)}</div>`:""}</div>`).join("")||"—"}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">${t("No poets yet.")}</td></tr>`}
+      </tbody></table></div>`
+    : `<div class="cards">${r.items.map(P.poetCard).join("")||`<p class="muted">${t("No poets yet.")}</p>`}</div>`}${pager()}</div>${side}</div>`;
 };
 pages.poets.after = () => {
   const f=$("#poet-search"); if(f) f.onsubmit=e=>{ e.preventDefault(); const q=$("#poet-q").value.trim(); location.hash=q?"#/poets?q="+enc(q):"#/poets?type=member"; };

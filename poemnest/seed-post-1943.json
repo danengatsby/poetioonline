@@ -1,0 +1,472 @@
+{
+  "poets": [
+    {
+      "id": "paul-muldoon",
+      "name": "Paul Muldoon",
+      "years": "1951 –",
+      "country": "Northern Ireland",
+      "bio": "Irish poet known for formal dexterity and playful, layered verse.",
+      "bio_ro": "Poet irlandez cunoscut pentru măiestria formală și versul ludic."
+    },
+    {
+      "id": "carol-ann-duffy",
+      "name": "Carol Ann Duffy",
+      "years": "1955 –",
+      "country": "Scotland",
+      "bio": "Scottish poet and former Poet Laureate of the United Kingdom.",
+      "bio_ro": "Poetă scoțiană și fostă Poet Laureat a Regatului Unit."
+    },
+    {
+      "id": "sharon-olds",
+      "name": "Sharon Olds",
+      "years": "1942 –",
+      "country": "United States",
+      "bio": "American poet known for confessional, bodily and domestic verse.",
+      "bio_ro": "Poetă americană cunoscută pentru lirica confesională."
+    },
+    {
+      "id": "don-paterson",
+      "name": "Don Paterson",
+      "years": "1963 –",
+      "country": "Scotland",
+      "bio": "Scottish poet and musician known for formal precision and wit.",
+      "bio_ro": "Poet și muzician scoțian cunoscut pentru precizie și spirit."
+    },
+    {
+      "id": "liz-lochhead",
+      "name": "Liz Lochhead",
+      "years": "1947 –",
+      "country": "Scotland",
+      "bio": "Scottish poet, playwright and former Makar.",
+      "bio_ro": "Poetă și dramaturgă scoțiană, fostă Makar."
+    },
+    {
+      "id": "simon-armitage",
+      "name": "Simon Armitage",
+      "years": "1963 –",
+      "country": "England",
+      "bio": "English poet and current Poet Laureate.",
+      "bio_ro": "Poet englez și Poet Laureat actual."
+    },
+    {
+      "id": "patricia-lockwood",
+      "name": "Patricia Lockwood",
+      "years": "1982 –",
+      "country": "United States",
+      "bio": "American poet and memoirist known for internet culture and lyrical satire.",
+      "bio_ro": "Poetă și memorialistă americană cunoscută pentru cultura digitală și satira lirică."
+    },
+    {
+      "id": "kaveh-akbar",
+      "name": "Kaveh Akbar",
+      "years": "1989 –",
+      "country": "United States",
+      "bio": "American poet and editor known for spiritual and personal verse.",
+      "bio_ro": "Poet și editor american cunoscut pentru lirica personală și spirituală."
+    },
+    {
+      "id": "fatimah-askia",
+      "name": "Fatimah Asghar",
+      "years": "1991 –",
+      "country": "United States",
+      "bio": "American poet and filmmaker known for poems of identity and care.",
+      "bio_ro": "Poetă și realizatoare americană cunoscută pentru identitate și îngrijire."
+    },
+    {
+      "id": "hanif-abdurraqib",
+      "name": "Hanif Abdurraqib",
+      "years": "1983 –",
+      "country": "United States",
+      "bio": "American poet and essayist known for music, culture and grief.",
+      "bio_ro": "Poet și eseist american cunoscut pentru muzică, cultură și durere."
+    },
+    {
+      "id": "kevin-young",
+      "name": "Kevin Young",
+      "years": "1970 –",
+      "country": "United States",
+      "bio": "American poet and essayist known for jazz, history and family elegy.",
+      "bio_ro": "Poet și eseist american cunoscut pentru jazz, istorie și elegie familială."
+    },
+    {
+      "id": "nathalie-handal",
+      "name": "Nathalie Handal",
+      "years": "1969 –",
+      "country": "Palestine",
+      "bio": "Palestinian-American poet and playwright.",
+      "bio_ro": "Poetă și dramaturgă palestiniano-americană."
+    },
+    {
+      "id": "nayyirah-waheed",
+      "name": "Nayyirah Waheed",
+      "years": "Unknown",
+      "country": "United States",
+      "bio": "Contemporary poet known for concise verse about identity and healing.",
+      "bio_ro": "Poetă contemporană cunoscută pentru versuri scurte despre identitate și vindecare."
+    },
+    {
+      "id": "lang-leav",
+      "name": "Lang Leav",
+      "years": "1980 –",
+      "country": "New Zealand",
+      "bio": "New Zealand poet and author known for accessible contemporary verse.",
+      "bio_ro": "Poetă și autoare neozeelandeză cunoscută pentru lirică contemporană accesibilă."
+    },
+    {
+      "id": "atticus-poet",
+      "name": "Atticus",
+      "years": "Unknown",
+      "country": "Canada",
+      "bio": "Canadian poet known for concise, widely shared love poems.",
+      "bio_ro": "Poet canadian cunoscut pentru poeme scurte despre dragoste."
+    },
+    {
+      "id": "michael-faul",
+      "name": "Michael Faudet",
+      "years": "Unknown",
+      "country": "New Zealand",
+      "bio": "New Zealand poet known for brief prose poems and romantic verse.",
+      "bio_ro": "Poet neozeelandez cunoscut pentru proză poetică și vers romantic."
+    },
+    {
+      "id": "tess-gallagher",
+      "name": "Tess Gallagher",
+      "years": "1943 –",
+      "country": "United States",
+      "bio": "American poet known for spare lyric and elegy.",
+      "bio_ro": "Poetă americană cunoscută pentru lirică sobră și elegie."
+    },
+    {
+      "id": "jorie-graham",
+      "name": "Jorie Graham",
+      "years": "1950 –",
+      "country": "United States",
+      "bio": "American poet known for philosophical, expansive verse.",
+      "bio_ro": "Poetă americană cunoscută pentru versul filosofic și expansiv."
+    },
+    {
+      "id": "eavan-boland",
+      "name": "Eavan Boland",
+      "years": "1944 – 2020",
+      "country": "Ireland",
+      "bio": "Irish poet known for domestic history and women's lives.",
+      "bio_ro": "Poetă irlandeză cunoscută pentru istorie domestică și viața femeilor."
+    },
+    {
+      "id": "niyazi-hasan",
+      "name": "Niyi Osundare",
+      "years": "1947 –",
+      "country": "Nigeria",
+      "bio": "Nigerian poet known for social commitment and oral rhythms.",
+      "bio_ro": "Poet nigerian cunoscut pentru angajament social și ritm oral."
+    }
+  ],
+  "poems": [
+    {
+      "poet": "paul-muldoon",
+      "title": "Quoof",
+      "description": "A poem of memory, family and the survival of a private word.",
+      "source": "https://www.poetryfoundation.org/search?query=Paul%20Muldoon%20Quoof"
+    },
+    {
+      "poet": "paul-muldoon",
+      "title": "Why Brownlee Left",
+      "description": "A layered narrative of departure and rural loss.",
+      "source": "https://www.poetryfoundation.org/search?query=Paul%20Muldoon%20Why%20Brownlee%20Left"
+    },
+    {
+      "poet": "paul-muldoon",
+      "title": "The Soap-Pill",
+      "description": "A poem moving between domestic detail and formal play.",
+      "source": "https://www.poetryfoundation.org/search?query=Paul%20Muldoon%20The%20Soap-Pill"
+    },
+    {
+      "poet": "carol-ann-duffy",
+      "title": "Valentine",
+      "description": "A poem rejecting conventional romance through an onion's shape.",
+      "source": "https://www.poetryfoundation.org/search?query=Carol%20Ann%20Duffy%20Valentine"
+    },
+    {
+      "poet": "carol-ann-duffy",
+      "title": "Mrs Midas",
+      "description": "A domestic rewriting of the Midas myth.",
+      "source": "https://www.poetryfoundation.org/search?query=Carol%20Ann%20Duffy%20Mrs%20Midas"
+    },
+    {
+      "poet": "carol-ann-duffy",
+      "title": "Prayer",
+      "description": "A poem finding prayer in small, everyday acts.",
+      "source": "https://www.poetryfoundation.org/search?query=Carol%20Ann%20Duffy%20Prayer"
+    },
+    {
+      "poet": "sharon-olds",
+      "title": "I Go Back to May 1937",
+      "description": "A poem addressing a young couple on the verge of marriage.",
+      "source": "https://www.poetryfoundation.org/search?query=Sharon%20Olds%20I%20Go%20Back%20to%20May"
+    },
+    {
+      "poet": "sharon-olds",
+      "title": "The Bus",
+      "description": "A poem turning public transport into intimate social history.",
+      "source": "https://www.poetryfoundation.org/search?query=Sharon%20Olds%20The%20Bus"
+    },
+    {
+      "poet": "sharon-olds",
+      "title": "Sisters",
+      "description": "A poem of family, memory and bodily inheritance.",
+      "source": "https://www.poetryfoundation.org/search?query=Sharon%20Olds%20Sisters"
+    },
+    {
+      "poet": "don-paterson",
+      "title": "Waking with Russell",
+      "description": "A poem of fatherhood, sleep and imagined inheritance.",
+      "source": "https://www.poetryfoundation.org/search?query=Don%20Paterson%20Waking%20with%20Russell"
+    },
+    {
+      "poet": "don-paterson",
+      "title": "Nil Nil",
+      "description": "A poem on football, disappointment and class.",
+      "source": "https://www.poetryfoundation.org/search?query=Don%20Paterson%20Nil%20Nil"
+    },
+    {
+      "poet": "don-paterson",
+      "title": "God's Grandeur",
+      "description": "A lyric meditation on faith and the natural world.",
+      "source": "https://www.poetryfoundation.org/search?query=Don%20Paterson%20Gods%20Grandeur"
+    },
+    {
+      "poet": "liz-lochhead",
+      "title": "Revelation",
+      "description": "A childhood poem turning a remembered bull into fear and awe.",
+      "source": "https://www.poetryfoundation.org/search?query=Liz%20Lochhead%20Revelation"
+    },
+    {
+      "poet": "liz-lochhead",
+      "title": "Kidspoem/Bairnsang",
+      "description": "A poem of children, language and growing up in Scotland.",
+      "source": "https://www.poetryfoundation.org/search?query=Liz%20Lochhead%20Kidspoem"
+    },
+    {
+      "poet": "liz-lochhead",
+      "title": "Poem for My Sister",
+      "description": "A poem addressing sisterhood and women's shared lives.",
+      "source": "https://www.poetryfoundation.org/search?query=Liz%20Lochhead%20Poem%20for%20My%20Sister"
+    },
+    {
+      "poet": "simon-armitage",
+      "title": "Remains",
+      "description": "A poem of a soldier haunted by a split-second wartime decision.",
+      "source": "https://www.poetryfoundation.org/search?query=Simon%20Armitage%20Remains"
+    },
+    {
+      "poet": "simon-armitage",
+      "title": "Zoom!",
+      "description": "A comic poem about speed, childhood and an imagined future.",
+      "source": "https://www.poetryfoundation.org/search?query=Simon%20Armitage%20Zoom"
+    },
+    {
+      "poet": "simon-armitage",
+      "title": "Out of the Blue",
+      "description": "A poem responding to September 11 and its visual memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Simon%20Armitage%20Out%20of%20the%20Blue"
+    },
+    {
+      "poet": "patricia-lockwood",
+      "title": "Rape Joke",
+      "description": "A prose-poem about trauma, speech and audience.",
+      "source": "https://www.poetryfoundation.org/search?query=Patricia%20Lockwood%20Rape%20Joke"
+    },
+    {
+      "poet": "patricia-lockwood",
+      "title": "The Wonderful Egg",
+      "description": "A poem of internet wit and uncanny domestic detail.",
+      "source": "https://www.poetryfoundation.org/search?query=Patricia%20Lockwood%20The%20Wonderful%20Egg"
+    },
+    {
+      "poet": "patricia-lockwood",
+      "title": "My God",
+      "description": "A poem of memory, belief and inherited language.",
+      "source": "https://www.poetryfoundation.org/search?query=Patricia%20Lockwood%20My%20God"
+    },
+    {
+      "poet": "kaveh-akbar",
+      "title": "Portrait of the Alcoholic",
+      "description": "A poem of recovery, shame and the cost of desire.",
+      "source": "https://www.poetryfoundation.org/search?query=Kaveh%20Akbar%20Portrait"
+    },
+    {
+      "poet": "kaveh-akbar",
+      "title": "The Palace",
+      "description": "A poem about faith, exile and the body's inheritance.",
+      "source": "https://www.poetryfoundation.org/search?query=Kaveh%20Akbar%20The%20Palace"
+    },
+    {
+      "poet": "kaveh-akbar",
+      "title": "Prayer",
+      "description": "A lyrical meditation on addiction and hope.",
+      "source": "https://www.poetryfoundation.org/search?query=Kaveh%20Akbar%20Prayer"
+    },
+    {
+      "poet": "fatimah-askia",
+      "title": "If They Come for Us",
+      "description": "A poem of belonging, loss and diaspora.",
+      "source": "https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20If%20They%20Come"
+    },
+    {
+      "poet": "fatimah-askia",
+      "title": "How to Explain Black People",
+      "description": "A poem of race, kinship and institutional gaze.",
+      "source": "https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20How%20to%20Explain"
+    },
+    {
+      "poet": "fatimah-askia",
+      "title": "Partition",
+      "description": "A poem shaped by partition, family and migration.",
+      "source": "https://www.poetryfoundation.org/search?query=Fatimah%20Asghar%20Partition"
+    },
+    {
+      "poet": "hanif-abdurraqib",
+      "title": "The Avenue",
+      "description": "A poem of neighborhood memory and music.",
+      "source": "https://www.poetryfoundation.org/search?query=Hanif%20Abdurraqib%20The%20Avenue"
+    },
+    {
+      "poet": "hanif-abdurraqib",
+      "title": "After Asking for a Good-Night Kiss",
+      "description": "A poem of intimacy, shame and friendship.",
+      "source": "https://www.poetryfoundation.org/search?query=Hanif%20Abdurraqib%20Good-Night%20Kiss"
+    },
+    {
+      "poet": "hanif-abdurraqib",
+      "title": "The Fans",
+      "description": "A poem on spectatorship, grief and communal memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Hanif%20Abdurraqib%20The%20Fans"
+    },
+    {
+      "poet": "kevin-young",
+      "title": "Erratum",
+      "description": "A poem of loss that revises the archive.",
+      "source": "https://www.poetryfoundation.org/search?query=Kevin%20Young%20Erratum"
+    },
+    {
+      "poet": "kevin-young",
+      "title": "Dear Life",
+      "description": "A poem about the family book and its silences.",
+      "source": "https://www.poetryfoundation.org/search?query=Kevin%20Young%20Dear%20Life"
+    },
+    {
+      "poet": "kevin-young",
+      "title": "For the Confederate Dead",
+      "description": "A poem responding to memorial and public history.",
+      "source": "https://www.poetryfoundation.org/search?query=Kevin%20Young%20Confederate%20Dead"
+    },
+    {
+      "poet": "nathalie-handal",
+      "title": "The Jericho Blues",
+      "description": "A poem of exile, return and inherited place.",
+      "source": "https://www.poetryfoundation.org/search?query=Nathalie%20Handal%20Jericho%20Blues"
+    },
+    {
+      "poet": "nathalie-handal",
+      "title": "Love and Strange Horses",
+      "description": "A poem about migration and desire.",
+      "source": "https://www.poetryfoundation.org/search?query=Nathalie%20Handal%20Love%20and%20Strange%20Horses"
+    },
+    {
+      "poet": "nathalie-handal",
+      "title": "The Invisible Border",
+      "description": "A poem of division and human connection.",
+      "source": "https://www.poetryfoundation.org/search?query=Nathalie%20Handal%20Invisible%20Border"
+    },
+    {
+      "poet": "lang-leav",
+      "title": "Love & Misadventure",
+      "description": "A compact contemporary poem on love and memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Lang%20Leav%20Love%20and%20Misadventure"
+    },
+    {
+      "poet": "lang-leav",
+      "title": "The Places We’ll Go",
+      "description": "A poem of departure and imagined future.",
+      "source": "https://www.poetryfoundation.org/search?query=Lang%20Leav%20The%20Places%20We%20Will%20Go"
+    },
+    {
+      "poet": "lang-leav",
+      "title": "Love",
+      "description": "A short lyric on the fragility of affection.",
+      "source": "https://www.poetryfoundation.org/search?query=Lang%20Leav%20Love"
+    },
+    {
+      "poet": "nayyirah-waheed",
+      "title": "Salt",
+      "description": "A short poem of identity and self-recognition.",
+      "source": "https://www.poetryfoundation.org/search?query=Nayyirah%20Waheed%20Salt"
+    },
+    {
+      "poet": "nayyirah-waheed",
+      "title": "For the First Time",
+      "description": "A brief poem on beginning and becoming.",
+      "source": "https://www.poetryfoundation.org/search?query=Nayyirah%20Waheed%20For%20the%20First%20Time"
+    },
+    {
+      "poet": "nayyirah-waheed",
+      "title": "Home",
+      "description": "A compact poem on belonging and the body.",
+      "source": "https://www.poetryfoundation.org/search?query=Nayyirah%20Waheed%20Home"
+    },
+    {
+      "poet": "atticus-poet",
+      "title": "Love Her Wild",
+      "description": "A short poem of romantic freedom.",
+      "source": "https://www.poetryfoundation.org/search?query=Atticus%20Love%20Her%20Wild"
+    },
+    {
+      "poet": "atticus-poet",
+      "title": "The Stars",
+      "description": "A compact poem of wonder and desire.",
+      "source": "https://www.poetryfoundation.org/search?query=Atticus%20The%20Stars"
+    },
+    {
+      "poet": "atticus-poet",
+      "title": "Wild Heart",
+      "description": "A brief poem on courage and intimacy.",
+      "source": "https://www.poetryfoundation.org/search?query=Atticus%20Wild%20Heart"
+    },
+    {
+      "poet": "michael-faul",
+      "title": "Dirty Pretty Things",
+      "description": "A short prose poem on love and ruin.",
+      "source": "https://www.poetryfoundation.org/search?query=Michael%20Faudet%20Dirty%20Pretty%20Things"
+    },
+    {
+      "poet": "michael-faul",
+      "title": "Smoke & Mirrors",
+      "description": "A poem of desire and memory.",
+      "source": "https://www.poetryfoundation.org/search?query=Michael%20Faudet%20Smoke%20and%20Mirrors"
+    },
+    {
+      "poet": "michael-faul",
+      "title": "Bitter Sweet Love",
+      "description": "A lyric of separation and longing.",
+      "source": "https://www.poetryfoundation.org/search?query=Michael%20Faudet%20Bitter%20Sweet%20Love"
+    },
+    {
+      "poet": "pierre-reverdy",
+      "title": "The Window",
+      "description": "A poem of Cubist light and everyday mystery.",
+      "source": "https://www.poetryfoundation.org/search?query=Pierre%20Reverdy%20The%20Window"
+    },
+    {
+      "poet": "pierre-reverdy",
+      "title": "The Roof",
+      "description": "A poem about pressure, distance and shelter.",
+      "source": "https://www.poetryfoundation.org/search?query=Pierre%20Reverdy%20The%20Roof"
+    },
+    {
+      "poet": "pierre-reverdy",
+      "title": "The Sea",
+      "description": "A short lyric of waves and separation.",
+      "source": "https://www.poetryfoundation.org/search?query=Pierre%20Reverdy%20The%20Sea"
+    }
+  ]
+}

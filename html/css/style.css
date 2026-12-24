@@ -190,6 +190,16 @@ table.data th,table.data td{padding:8px 10px;border-bottom:1px solid var(--line)
 table.data th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 table.data .num{text-align:right}
 table.data select{width:auto;padding:.3em .5em}
+.famous-poets-table th:nth-child(1){width:55px}
+.famous-poets-table th:nth-child(2){width:150px}
+.famous-poets-table th:nth-child(4){width:180px}
+.famous-poets-table th:nth-child(5){width:260px}
+.famous-poets-number{font-weight:700;color:var(--muted)}
+.top-poem{line-height:1.6}
+.top-poem-rank{display:inline-block;width:1.5em;font-weight:700;color:var(--muted)}
+.external-poem-card{border:1px solid var(--line);border-left:4px solid var(--nav-d,#0d3b66);background:#f7f9fc;padding:18px 20px;margin:12px 0}
+.external-poem-card h2{margin:0 0 8px}
+.external-poem-card p{margin:0 0 14px}
 table.compare{border-collapse:collapse;width:100%}
 table.compare th,table.compare td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:center}
 table.compare td:first-child,table.compare th:first-child{text-align:left}

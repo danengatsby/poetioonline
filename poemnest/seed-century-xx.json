@@ -1,0 +1,826 @@
+{
+  "poets": [
+    {
+      "id": "wallace-stevens",
+      "name": "Wallace Stevens",
+      "years": "1879 – 1955",
+      "country": "United States",
+      "bio": "American modernist poet known for concentrated meditations on imagination and reality.",
+      "bio_ro": ""
+    },
+    {
+      "id": "dh-lawrence",
+      "name": "D. H. Lawrence",
+      "years": "1885 – 1930",
+      "country": "England",
+      "bio": "English novelist and poet whose poems embrace nature, the body and the rhythms of instinct.",
+      "bio_ro": ""
+    },
+    {
+      "id": "amy-lowell",
+      "name": "Amy Lowell",
+      "years": "1874 – 1925",
+      "country": "United States",
+      "bio": "American Imagist poet and influential advocate of the new free verse.",
+      "bio_ro": ""
+    },
+    {
+      "id": "edgar-lee-masters",
+      "name": "Edgar Lee Masters",
+      "years": "1868 – 1950",
+      "country": "United States",
+      "bio": "American poet and novelist, author of the multivoiced Spoon River Anthology.",
+      "bio_ro": ""
+    },
+    {
+      "id": "vachel-lindsay",
+      "name": "Vachel Lindsay",
+      "years": "1879 – 1931",
+      "country": "United States",
+      "bio": "American poet known for energetic verse meant to be recited aloud.",
+      "bio_ro": ""
+    },
+    {
+      "id": "charlotte-mew",
+      "name": "Charlotte Mew",
+      "years": "1869 – 1928",
+      "country": "England",
+      "bio": "English poet admired for restrained lyricism and psychological intensity.",
+      "bio_ro": ""
+    },
+    {
+      "id": "isaac-rosenberg",
+      "name": "Isaac Rosenberg",
+      "years": "1890 – 1918",
+      "country": "England",
+      "bio": "English war poet whose compressed images confront trench warfare.",
+      "bio_ro": ""
+    },
+    {
+      "id": "elinor-wylie",
+      "name": "Elinor Wylie",
+      "years": "1885 – 1928",
+      "country": "United States",
+      "bio": "American poet known for precise, highly polished lyrics.",
+      "bio_ro": ""
+    },
+    {
+      "id": "james-joyce",
+      "name": "James Joyce",
+      "years": "1882 – 1941",
+      "country": "Ireland",
+      "bio": "Irish novelist and poet, author of the lyric collection Chamber Music.",
+      "bio_ro": ""
+    },
+    {
+      "id": "edward-arlington-robinson",
+      "name": "Edward Arlington Robinson",
+      "years": "1869 – 1935",
+      "country": "United States",
+      "bio": "American poet known for portraits of isolated lives in spare, formal verse.",
+      "bio_ro": ""
+    },
+    {
+      "id": "edward-thomas",
+      "name": "Edward Thomas",
+      "years": "1878 – 1917",
+      "country": "England",
+      "bio": "English poet who wrote closely observed nature poems before and during the First World War.",
+      "bio_ro": ""
+    },
+    {
+      "id": "stephen-crane",
+      "name": "Stephen Crane",
+      "years": "1871 – 1900",
+      "country": "United States",
+      "bio": "American novelist and poet, author of the spare war poems in The Black Riders.",
+      "bio_ro": ""
+    },
+    {
+      "id": "joyce-kilmer",
+      "name": "Joyce Kilmer",
+      "years": "1886 – 1918",
+      "country": "United States",
+      "bio": "American poet and journalist, best known for “Trees”.",
+      "bio_ro": ""
+    },
+    {
+      "id": "wh-davies",
+      "name": "W. H. Davies",
+      "years": "1871 – 1940",
+      "country": "Wales",
+      "bio": "Welsh poet and memoirist celebrated for poems of nature and ordinary life.",
+      "bio_ro": ""
+    },
+    {
+      "id": "dylan-thomas",
+      "name": "Dylan Thomas",
+      "years": "1914 – 1953",
+      "country": "Wales",
+      "bio": "Welsh poet known for musical language, dense imagery and dramatic lyricism.",
+      "bio_ro": ""
+    },
+    {
+      "id": "guillaume-apollinaire",
+      "name": "Guillaume Apollinaire",
+      "years": "1880 – 1918",
+      "country": "France",
+      "bio": "French poet and pioneer of modern poetry.",
+      "bio_ro": ""
+    },
+    {
+      "id": "fernando-pessoa",
+      "name": "Fernando Pessoa",
+      "years": "1888 – 1935",
+      "country": "Portugal",
+      "bio": "Portuguese poet and central figure of modern literature.",
+      "bio_ro": ""
+    },
+    {
+      "id": "antonio-machado",
+      "name": "Antonio Machado",
+      "years": "1875 – 1939",
+      "country": "Spain",
+      "bio": "Spanish poet and leading voice of the Generation of 98.",
+      "bio_ro": ""
+    },
+    {
+      "id": "paul-valery",
+      "name": "Paul Valéry",
+      "years": "1871 – 1945",
+      "country": "France",
+      "bio": "French poet and essayist known for classical precision and philosophical verse.",
+      "bio_ro": ""
+    },
+    {
+      "id": "max-jacob",
+      "name": "Max Jacob",
+      "years": "1876 – 1944",
+      "country": "France",
+      "bio": "French poet and painter associated with Cubism and the Paris avant-garde.",
+      "bio_ro": ""
+    }
+  ],
+  "poems": [
+    {
+      "slug": "wallace-stevens-harmonium-stevens-in-the-carolinas",
+      "poet": "wallace-stevens",
+      "lang": "en",
+      "title": "Harmonium (Stevens)/In the Carolinas",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Harmonium%20(Stevens)%2FIn%20the%20Carolinas",
+      "likes": 300,
+      "body": ".mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Invective against SwansHarmoniumby&#160;Wallace StevensIn the CarolinasThe Paltry Nude Starts on a Spring Voyage→.mw-parser-output .plainSister{display:block;font-size:93%;line-height:normal;list-style-type:none;list-style-image:none;list-style-position:outside;border:1px solid var(--border-color-interactive--hover,#AAA);float:right;clear:right;margin:0.5ex 0 0.5ex 0.5ex;padding:0;background:var(--background-color-base,#FFFFFF);color:var(--color-base,#202122)}.mw-parser-output .sisicon,.mw-parser-output .dabicon{padding-right:1ex}sister projects: Wikidata item\nFirst published in the January 1917 issue of The Soil: A Magazine of Art, p. 78, as part of a group of poems collectively captioned Primordia.\n\n131072Harmonium — In the CarolinasWallace Stevens\n\n&#8203;.mw-parser-output .wst-center{text-align:center;margin:0 auto}.mw-parser-output .wst-center.wst-center-nomargin>p{margin-top:0;margin-bottom:0}\nIn the Carolinas  \n\n.mw-parser-output .ws-poem{display:table;margin:0 auto;max-width:100%}.mw-parser-output .ws-poem-fl,.mw-parser-output .ws-poem-fn{margin-left:0;vertical-align:top}.mw-parser-output .ws-poem-fr{margin-left:auto;margin-right:0;vertical-align:top}.mw-parser-output .ws-poem-stanza{page-break-inside:avoid;break-inside:avoid}.mw-parser-output .ws-poem-stanza.ws-poem-left{display:table;margin-right:auto}.mw-parser-output .ws-poem-stanza.ws-poem-right{display:table;margin-left:auto}.mw-parser-output .ws-poem-stanza.ws-poem-center,.mw-parser-output .ws-poem-cblock{display:table;margin:0 auto}.mw-parser-output .ws-poem-line{display:block;position:relative}.mw-parser-output .ws-poem-hi .ws-poem-line{text-indent:-4em;margin-left:4em}.mw-parser-output .ws-poem-break{position:absolute}.mw-parser-output .ws-poem-line.ws-poem-right{text-align:right}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-right{text-indent:0}.mw-parser-output .ws-poem-line.ws-poem-center{text-align:center}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-center{text-indent:0;margin-left:0}.mw-parser-output .ws-poem-linenum{float:right;text-indent:0;user-select:none}.mw-parser-output .ws-poem-right-gutter .ws-poem-line{padding-right:2em}.mw-parser-output .ws-poem-versenum{float:left;text-indent:0;user-select:none}.mw-parser-output .ws-poem-left-gutter .ws-poem-line{padding-left:2em}.mw-parser-output .ws-poem-stanza:not(:last-child){margin-bottom:1em}.mw-parser-output .ws-poem-indent{display:inline-block;text-indent:0;line-height:0;overflow:hidden}.mw-parser-output .ws-poem-relative-indent{visibility:hidden}.mw-parser-output .ws-poem .wst-fqm{position:absolute}.mw-parser-output .ws-poem-hi .dropinitial{margin-left:-4em}.mw-parser-output .ws-poem-hi .dropinitial-mid{margin-right:4em}.mw-parser-output .ws-poem .pagenum{float:left}.mw-parser-output .ws-poem-blackletter,.mw-parser-output .ws-poem-fractur{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-bl-ls{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv11\",\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-cursive,.mw-parser-output .ws-poem-handwriting{font-family:Petit Formal Script,cursive}.mw-parser-output .ws-poem-italic,.mw-parser-output .ws-poem.italic,.mw-parser-output .ws-poem-it{font-style:italic}.mw-parser-output .ws-poem-noitalics,.mw-parser-output .ws-poem-ni,.mw-parser-output .ws-poem-fsn{font-style:normal}.mw-parser-output .ws-poem-bold,.mw-parser-output .ws-poem-bb{font-weight:bold}.mw-parser-output .ws-poem-nobold,.mw-parser-output .ws-poem-nb,.mw-parser-output .ws-poem-fwn{font-weight:normal}.mw-parser-output .ws-poem-smallcaps,.mw-parser-output .ws-poem-sc,.mw-parser-output .ws-poem.smallcaps,.mw-parser-output .ws-poem.sc{font-variant:small-caps}.mw-parser-output .ws-poem-asc{font-variant:all-small-caps}.mw-parser-output .ws-poem-fvn{font-variant:normal}.mw-parser-output .ws-poem-xxsmaller,.mw-parser-output .ws-poem-xxs{font-size:58%;line-height:1.4}.mw-parser-output .ws-poem-x-smaller,.mw-parser-output .ws-poem-xs{font-size:69%;line-height:1.4}.mw-parser-output .ws-poem-smaller,.mw-parser-output .ws-poem-sm{font-size:83%;line-height:1.4}.mw-parser-output .ws-poem-fine{font-size:92%;line-height:1.4}.mw-parser-output .ws-poem-larger,.mw-parser-output .ws-poem-lg{font-size:120%;line-height:1.4}.mw-parser-output .ws-poem-x-larger,.mw-parser-output .ws-poem-xl{font-size:144%;line-height:1.4}.mw-parser-output .ws-poem-xx-larger,.mw-parser-output .ws-poem-xxl{font-size:182%;line-height:1.4}.mw-parser-output .ws-poem-xxx-larger,.mw-parser-output .ws-poem-xxxl{font-size:207%;line-height:1.4}.mw-parser-output .ws-poem-xxxx-larger,.mw-parser-output .ws-poem-xxxxl{font-size:249%;line-height:1.4}.mw-parser-output .ws-poem-center,.mw-parser-output .ws-poem-c{text-align:center}.mw-parser-output .ws-poem-speech-prefix-xsmaller .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xs .ws-poem-line{margin-left:10em}.mw-parser-output .ws-poem-speech-prefix-smaller .ws-poem-line{margin-left:3em}.mw-parser-output .ws-poem-speech-prefix .ws-poem-line{margin-left:5em}.mw-parser-output .ws-poem-speech-prefix-larger .ws-poem-line{margin-left:7em}.mw-parser-output .ws-poem-speech-prefix-xlarger .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xl .ws-poem-line{margin-left:10em}The lilacs wither in the Carolinas. \nAlready the butterflies flutter above the cabins. \nAlready the new-born children interpret love \nIn the voices of mothers. \n\nTimeless mother, \nHow is it that your aspic nipples \nFor once vent honey? \n\nThe pine-tree sweetens my body.\nThe white iris beautifies me.\n\n&#32;"
+    },
+    {
+      "slug": "wallace-stevens-harmonium-stevens-cort-ge-for-rosenbloom",
+      "poet": "wallace-stevens",
+      "lang": "en",
+      "title": "Harmonium (Stevens)/Cortège for Rosenbloom",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Harmonium%20(Stevens)%2FCort%C3%A8ge%20for%20Rosenbloom",
+      "likes": 299,
+      "body": "For other versions of this work, see Cortège for Rosenbloom.\n.mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Jasmine's Beautiful Thoughts underneath the WillowHarmoniumby&#160;Wallace StevensCortège for RosenbloomTattoo→4373405Harmonium — Cortège for RosenbloomWallace Stevens\n\n&#8203;.mw-parser-output .wst-center{text-align:center;margin:0 auto}.mw-parser-output .wst-center.wst-center-nomargin>p{margin-top:0;margin-bottom:0}\nCortège for Rosenbloom \n\n.mw-parser-output .wst-block-center{display:block;margin:0 auto;padding:0;position:relative;max-width:100%;height:auto;text-align:initial}.mw-parser-output .wst-block-center-title{display:inline-block;width:100%;text-align:center} \nNow, wry Rosenbloom is dead \n\nAnd his finical carriers tread, \n\nOn a hundred legs, the tread \n\nOf the dead. \n\nRosenbloom is dead. \n\nThey carry the wizened one \n\nOf the color of horn \n\nTo the sullen hill, \n\nTreading a tread \n\nIn unison for the dead. \n\nRosenbloom is dead. \n\nThe tread of the carriers does not halt \n\nOn the hill, but turns \n\nUp the sky. \n\nThey are bearing his body into the sky. \n\nIt is the infants of misanthropes \n\nAnd the infants of nothingness \n\nThat tread \n\nThe wooden ascents \n\nOf the ascending of the dead. \n\nIt is turbans they wear \n\nAnd boots of fur \n&#32;&#8203;As they tread the boards \n\nIn a region of frost, \n\nViewing the frost. \n\nTo a chirr of gongs \n\nAnd a chitter of cries \n\nAnd the heavy thrum \n\nOf the endless tread \n\nThat they tread. \n\nTo a jangle of doom \n\nAnd a jumble of words \n\nOf the intense poem \n\nOf the strictest prose \n\nOf Rosenbloom. \n\nAnd they bury him there, \n\nBody and soul, \n\nIn a place in the sky. \n\nThe lamentable tread! \n\nRosenbloom is dead. \n\n&#32;"
+    },
+    {
+      "slug": "wallace-stevens-anthology-of-magazine-verse-for-1921-cort-ge-for-rosenbloom",
+      "poet": "wallace-stevens",
+      "lang": "en",
+      "title": "Anthology of Magazine Verse for 1921/Cortège for Rosenbloom",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Anthology%20of%20Magazine%20Verse%20for%201921%2FCort%C3%A8ge%20for%20Rosenbloom",
+      "likes": 298,
+      "body": "For other versions of this work, see Cortège for Rosenbloom.\n.mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Measure Me, Sky!Anthology of Magazine Verse for 1921edited by&#160;William Stanley BraithwaiteCortège for Rosenbloom by&#160;Wallace StevensTo Joseph Severn→4817562Anthology of Magazine Verse for 1921 — Cortège for RosenbloomWilliam Stanley BraithwaiteWallace Stevens\n\n.mw-parser-output .prp-pages-output .wst-toc-dotentry{font-variant:small-caps}.mw-parser-output .prp-pages-output .wst-toc-table{font-size:90%}.mw-parser-output .prp-pages-output .wst-toc-table:not(.__contents) .wst-toc-row-2dot-1 td:first-child{padding-left:8em}&#8203;\n\n.mw-parser-output .ws-poem{display:table;margin:0 auto;max-width:100%}.mw-parser-output .ws-poem-fl,.mw-parser-output .ws-poem-fn{margin-left:0;vertical-align:top}.mw-parser-output .ws-poem-fr{margin-left:auto;margin-right:0;vertical-align:top}.mw-parser-output .ws-poem-stanza{page-break-inside:avoid;break-inside:avoid}.mw-parser-output .ws-poem-stanza.ws-poem-left{display:table;margin-right:auto}.mw-parser-output .ws-poem-stanza.ws-poem-right{display:table;margin-left:auto}.mw-parser-output .ws-poem-stanza.ws-poem-center,.mw-parser-output .ws-poem-cblock{display:table;margin:0 auto}.mw-parser-output .ws-poem-line{display:block;position:relative}.mw-parser-output .ws-poem-hi .ws-poem-line{text-indent:-4em;margin-left:4em}.mw-parser-output .ws-poem-break{position:absolute}.mw-parser-output .ws-poem-line.ws-poem-right{text-align:right}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-right{text-indent:0}.mw-parser-output .ws-poem-line.ws-poem-center{text-align:center}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-center{text-indent:0;margin-left:0}.mw-parser-output .ws-poem-linenum{float:right;text-indent:0;user-select:none}.mw-parser-output .ws-poem-right-gutter .ws-poem-line{padding-right:2em}.mw-parser-output .ws-poem-versenum{float:left;text-indent:0;user-select:none}.mw-parser-output .ws-poem-left-gutter .ws-poem-line{padding-left:2em}.mw-parser-output .ws-poem-stanza:not(:last-child){margin-bottom:1em}.mw-parser-output .ws-poem-indent{display:inline-block;text-indent:0;line-height:0;overflow:hidden}.mw-parser-output .ws-poem-relative-indent{visibility:hidden}.mw-parser-output .ws-poem .wst-fqm{position:absolute}.mw-parser-output .ws-poem-hi .dropinitial{margin-left:-4em}.mw-parser-output .ws-poem-hi .dropinitial-mid{margin-right:4em}.mw-parser-output .ws-poem .pagenum{float:left}.mw-parser-output .ws-poem-blackletter,.mw-parser-output .ws-poem-fractur{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-bl-ls{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv11\",\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-cursive,.mw-parser-output .ws-poem-handwriting{font-family:Petit Formal Script,cursive}.mw-parser-output .ws-poem-italic,.mw-parser-output .ws-poem.italic,.mw-parser-output .ws-poem-it{font-style:italic}.mw-parser-output .ws-poem-noitalics,.mw-parser-output .ws-poem-ni,.mw-parser-output .ws-poem-fsn{font-style:normal}.mw-parser-output .ws-poem-bold,.mw-parser-output .ws-poem-bb{font-weight:bold}.mw-parser-output .ws-poem-nobold,.mw-parser-output .ws-poem-nb,.mw-parser-output .ws-poem-fwn{font-weight:normal}.mw-parser-output .ws-poem-smallcaps,.mw-parser-output .ws-poem-sc,.mw-parser-output .ws-poem.smallcaps,.mw-parser-output .ws-poem.sc{font-variant:small-caps}.mw-parser-output .ws-poem-asc{font-variant:all-small-caps}.mw-parser-output .ws-poem-fvn{font-variant:normal}.mw-parser-output .ws-poem-xxsmaller,.mw-parser-output .ws-poem-xxs{font-size:58%;line-height:1.4}.mw-parser-output .ws-poem-x-smaller,.mw-parser-output .ws-poem-xs{font-size:69%;line-height:1.4}.mw-parser-output .ws-poem-smaller,.mw-parser-output .ws-poem-sm{font-size:83%;line-height:1.4}.mw-parser-output .ws-poem-fine{font-size:92%;line-height:1.4}.mw-parser-output .ws-poem-larger,.mw-parser-output .ws-poem-lg{font-size:120%;line-height:1.4}.mw-parser-output .ws-poem-x-larger,.mw-parser-output .ws-poem-xl{font-size:144%;line-height:1.4}.mw-parser-output .ws-poem-xx-larger,.mw-parser-output .ws-poem-xxl{font-size:182%;line-height:1.4}.mw-parser-output .ws-poem-xxx-larger,.mw-parser-output .ws-poem-xxxl{font-size:207%;line-height:1.4}.mw-parser-output .ws-poem-xxxx-larger,.mw-parser-output .ws-poem-xxxxl{font-size:249%;line-height:1.4}.mw-parser-output .ws-poem-center,.mw-parser-output .ws-poem-c{text-align:center}.mw-parser-output .ws-poem-speech-prefix-xsmaller .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xs .ws-poem-line{margin-left:10em}.mw-parser-output .ws-poem-speech-prefix-smaller .ws-poem-line{margin-left:3em}.mw-parser-output .ws-poem-speech-prefix .ws-poem-line{margin-left:5em}.mw-parser-output .ws-poem-speech-prefix-larger .ws-poem-line{margin-left:7em}.mw-parser-output .ws-poem-speech-prefix-xlarger .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xl .ws-poem-line{margin-left:10em}.mw-parser-output .wst-tpp-title{text-align:center;display:table;margin:0 auto 1em auto}.mw-parser-output .ws-poem.wst-tpp-not-first-poem{margin-top:1em}CORTÈGE FOR ROSENBLOOMNow the wry Rosenbloom is dead\nAnd his finical carriers tread,\nOn a hundred legs, the tread\nOf the dead.\nRosenbloom is dead.\n\nThey carry the wizened one\nOf the color of horn\nTo the sullen hill,\nTreading a tread\nIn unison for the dead.\n\n&#32;&#8203;Rosenbloom is dead.\nThe tread of the carriers does not halt\nOn the hill, but turns\nUp the sky.\nThey are bearing his body into the sky.\n\nIt is the infants of misanthropes\nAnd the infants of nothingness\nThat tread\nThe wooden ascents\nOf the ascending of the dead.\n\nIt is turbans they wear\nAnd boots of fur\nAs they tread the boards\nIn a region of frost,\nViewing the frost.\n\nTo a chirr of gongs\nAnd a chitter of cries\nAnd the heavy thrum\nOf the endless tread\nThat they tread.\n\nTo a jabber of doom\nAnd a jumble of words\nOf the intense poem\nOf the strictest prose\nOf Rosenbloom.\n\nAnd they bury him there,\nBody and soul,\nIn a place in the sky.\nThe lamentable tread!\nRosenbloom is dead.\n\nThe Measure.mw-parser-output .wst-floatright{float:right;text-indent:0}Wallace Stevens\n\n&#32;"
+    },
+    {
+      "slug": "dh-lawrence-sons-and-lovers",
+      "poet": "dh-lawrence",
+      "lang": "en",
+      "title": "Sons and Lovers",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Sons%20and%20Lovers",
+      "likes": 297,
+      "body": ".mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Sons and Lovers (1913)by&#160;D. H. Lawrence→.mw-parser-output .plainSister{display:block;font-size:93%;line-height:normal;list-style-type:none;list-style-image:none;list-style-position:outside;border:1px solid var(--border-color-interactive--hover,#AAA);float:right;clear:right;margin:0.5ex 0 0.5ex 0.5ex;padding:0;background:var(--background-color-base,#FFFFFF);color:var(--color-base,#202122)}.mw-parser-output .sisicon,.mw-parser-output .dabicon{padding-right:1ex}sister projects: Wikipedia article, Commons category, Wikidata item\nThe third published novel of D.H. Lawrence, taken by many to be his earliest masterpiece, tells the story of Paul Morel, a young man and a budding artist. Generally, it is not only considered as an evocative portrayal of working-class life in a mining community, but also an intense study of family, class and early sexual relationships.\n\n146729Sons and Lovers1913D. H. Lawrence\n\n.mw-parser-output .prp-pages-output ._valign tr,.mw-parser-output .prp-pages-output ._valign tr td,.mw-parser-output .prp-pages-output ._valign tr th{vertical-align:top}&#8203;.mw-parser-output .wst-center{text-align:center;margin:0 auto}.mw-parser-output .wst-center.wst-center-nomargin>p{margin-top:0;margin-bottom:0}\nSONS AND LOVERS\n\nBY\nD. H. LAWRENCE\nAUTHOR OF\n\n“LOVE POEMS,” “THE WHITE PEACOCK,” “THE TRESPASSER”\n\nLONDON: DUCKWORTH & CO.\n\nHENRIETTA STREET, COVENT GARDEN\n\n1913\n\n&#32;\n\n.mw-parser-output .wst-pagebreak{clear:both;display:block;break-after:page;page-break-after:always;text-align:center}.mw-parser-output .wst-pagebreak>span>span{clear:both;display:block;font-size:83%;border-color:#999999}.mw-parser-output .wst-pagebreak-top>span>span{border-top-width:1px;border-top-style:dashed}.mw-parser-output .wst-pagebreak-bottom>span>span{border-bottom-width:1px;border-bottom-style:dashed} \n\n&#8203;\nAll rights reserved\n\n&#32;\n\n \n\n&#8203;\nTO\nEDWARD GARNETT\n\n&#32;\n\n \n\n&#8203;\nCONTENTS\n\nCHAPTER\n\nPAGE\n\nI.\nTHE EARLY MARRIED LIFE OF THE MORELS\n1\n\nII.\nTHE BIRTH OF PAUL, AND ANOTHER BATTLE\n27\n\nIII.\nTHE CASTING OFF OF MOREL—THE TAKING ON OF WILLIAM\n46\n\nIV.\nTHE YOUNG LIFE OF PAUL\n58\n\nV.\nPAUL LAUNCHES INTO LIFE\n84\n\nVI.\nDEATH IN THE FAMILY\n114\n\nVII.\nLAD-AND-GIRL LOVE\n143\n\nVIII.\nSTRIFE IN LOVE\n181\n\nIX.\nDEFEAT OF MIRIAM\n216\n\nX.\nCLARA\n253\n\nXI.\nTHE TEST ON MIRIAM\n279\n\nXII.\nPASSION\n302\n\nXIII.\nBAXTER DAWES\n343\n\nXIV.\nTHE RELEASE\n381\n\nXV.\nDERELICT\n412\n\n&#32;\n\n.mw-parser-output .licenseContainer{box-sizing:border-box;margin-top:1em;margin-bottom:0.25em;clear:both;width:auto;page-break-before:always;break-before:page}.mw-parser-output .licenseContainer>div:first-child{display:table;border:2px solid var(--border-color-subtle,#88A);border-collapse:collapse;border-spacing:0 0;empty-cells:hide;box-sizing:border-box;margin:0 auto 0 auto;width:100%;background-color:var(--background-color-neutral-subtle,#F7F8FF);color:var(--color-base,#202122)}.mw-parser-output .licenseContainer>div:first-child>div:first-child{display:table-row-group}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child{display:table-row}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div{display:table-cell;padding:5px;vertical-align:middle;width:auto}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:first-child{text-align:left}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2){text-align:center}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2)>div{width:100%}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2)>div:first-child{display:block;margin:0 auto 0 auto;text-align:left}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2)>div:nth-child(2){display:table;border-top:1px solid #88A}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2)>div:nth-child(2)>div{display:table-cell;vertical-align:middle}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2)>div:nth-child(2)>div:first-child{text-align:center;padding:5px 0;width:40px}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2)>div:nth-child(2)>div:nth-child(2){text-align:left;padding:5px;font-size:92%}.mw-parser-output .licenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(3){text-align:right}.mw-parser-output .licensetpl{display:none}.mw-parser-output .licenseContainer.wst-collapsible-box{clear:both;margin:0.25em 0 0.25em 0;font-size:95%;background-color:var(--background-color-progressive-subtle,#f7f8ff);color:var(--color-base,#202122);border:2px solid var(--border-color-progressive,#88A);text-align:left;line-height:1.6}.mw-parser-output .wst-license-container-title{display:inline-block;padding:0.5em}.mw-parser-output .wst-license-container-content{background-color:transparent;color:inherit;margin:0;padding:3px;text-align:left}.mw-parser-output .licenseContainer.warningLicenseContainer>div:first-child{border-color:#b22222;background-color:#ffeeee;color:#202122}.mw-parser-output .licenseContainer.warningLicenseContainer>div:first-child>div:first-child>div:first-child>div:nth-child(2)>div:nth-child(2){border-color:#b22222;color:#202122}\n\nThis work is in the public domain in the United States because it was published before January 1, 1931.\n\nThe longest-living author of this work died in 1930, so this work is in the public domain in countries and areas where the copyright term is the author's life plus 95 years or less. This work may be in the public domain in countries and areas with longer native copyright terms that apply the rule of the shorter term to foreign works.\n\nPublic domainPublic domainfalsefalse"
+    },
+    {
+      "slug": "dh-lawrence-love-poems-and-others-aware",
+      "poet": "dh-lawrence",
+      "lang": "en",
+      "title": "Love Poems and Others/Aware",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Love%20Poems%20and%20Others%2FAware",
+      "likes": 296,
+      "body": ".mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Song-Day in AutumnLove Poems and Others (1913)by&#160;D. H. LawrenceAwareA Pang of Reminiscence→\n\nListen to this text, read for LibriVox (383 KB,&#32;help | file info or download)\n\n4808504Love Poems and Others — Aware1913D. H. Lawrence\nLayout 2\n\n.mw-parser-output .prp-pages-output .ws-poem{display:table;margin-left:0}&#8203;AWARE\n\n.mw-parser-output .ws-poem{display:table;margin:0 auto;max-width:100%}.mw-parser-output .ws-poem-fl,.mw-parser-output .ws-poem-fn{margin-left:0;vertical-align:top}.mw-parser-output .ws-poem-fr{margin-left:auto;margin-right:0;vertical-align:top}.mw-parser-output .ws-poem-stanza{page-break-inside:avoid;break-inside:avoid}.mw-parser-output .ws-poem-stanza.ws-poem-left{display:table;margin-right:auto}.mw-parser-output .ws-poem-stanza.ws-poem-right{display:table;margin-left:auto}.mw-parser-output .ws-poem-stanza.ws-poem-center,.mw-parser-output .ws-poem-cblock{display:table;margin:0 auto}.mw-parser-output .ws-poem-line{display:block;position:relative}.mw-parser-output .ws-poem-hi .ws-poem-line{text-indent:-4em;margin-left:4em}.mw-parser-output .ws-poem-break{position:absolute}.mw-parser-output .ws-poem-line.ws-poem-right{text-align:right}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-right{text-indent:0}.mw-parser-output .ws-poem-line.ws-poem-center{text-align:center}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-center{text-indent:0;margin-left:0}.mw-parser-output .ws-poem-linenum{float:right;text-indent:0;user-select:none}.mw-parser-output .ws-poem-right-gutter .ws-poem-line{padding-right:2em}.mw-parser-output .ws-poem-versenum{float:left;text-indent:0;user-select:none}.mw-parser-output .ws-poem-left-gutter .ws-poem-line{padding-left:2em}.mw-parser-output .ws-poem-stanza:not(:last-child){margin-bottom:1em}.mw-parser-output .ws-poem-indent{display:inline-block;text-indent:0;line-height:0;overflow:hidden}.mw-parser-output .ws-poem-relative-indent{visibility:hidden}.mw-parser-output .ws-poem .wst-fqm{position:absolute}.mw-parser-output .ws-poem-hi .dropinitial{margin-left:-4em}.mw-parser-output .ws-poem-hi .dropinitial-mid{margin-right:4em}.mw-parser-output .ws-poem .pagenum{float:left}.mw-parser-output .ws-poem-blackletter,.mw-parser-output .ws-poem-fractur{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-bl-ls{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv11\",\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-cursive,.mw-parser-output .ws-poem-handwriting{font-family:Petit Formal Script,cursive}.mw-parser-output .ws-poem-italic,.mw-parser-output .ws-poem.italic,.mw-parser-output .ws-poem-it{font-style:italic}.mw-parser-output .ws-poem-noitalics,.mw-parser-output .ws-poem-ni,.mw-parser-output .ws-poem-fsn{font-style:normal}.mw-parser-output .ws-poem-bold,.mw-parser-output .ws-poem-bb{font-weight:bold}.mw-parser-output .ws-poem-nobold,.mw-parser-output .ws-poem-nb,.mw-parser-output .ws-poem-fwn{font-weight:normal}.mw-parser-output .ws-poem-smallcaps,.mw-parser-output .ws-poem-sc,.mw-parser-output .ws-poem.smallcaps,.mw-parser-output .ws-poem.sc{font-variant:small-caps}.mw-parser-output .ws-poem-asc{font-variant:all-small-caps}.mw-parser-output .ws-poem-fvn{font-variant:normal}.mw-parser-output .ws-poem-xxsmaller,.mw-parser-output .ws-poem-xxs{font-size:58%;line-height:1.4}.mw-parser-output .ws-poem-x-smaller,.mw-parser-output .ws-poem-xs{font-size:69%;line-height:1.4}.mw-parser-output .ws-poem-smaller,.mw-parser-output .ws-poem-sm{font-size:83%;line-height:1.4}.mw-parser-output .ws-poem-fine{font-size:92%;line-height:1.4}.mw-parser-output .ws-poem-larger,.mw-parser-output .ws-poem-lg{font-size:120%;line-height:1.4}.mw-parser-output .ws-poem-x-larger,.mw-parser-output .ws-poem-xl{font-size:144%;line-height:1.4}.mw-parser-output .ws-poem-xx-larger,.mw-parser-output .ws-poem-xxl{font-size:182%;line-height:1.4}.mw-parser-output .ws-poem-xxx-larger,.mw-parser-output .ws-poem-xxxl{font-size:207%;line-height:1.4}.mw-parser-output .ws-poem-xxxx-larger,.mw-parser-output .ws-poem-xxxxl{font-size:249%;line-height:1.4}.mw-parser-output .ws-poem-center,.mw-parser-output .ws-poem-c{text-align:center}.mw-parser-output .ws-poem-speech-prefix-xsmaller .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xs .ws-poem-line{margin-left:10em}.mw-parser-output .ws-poem-speech-prefix-smaller .ws-poem-line{margin-left:3em}.mw-parser-output .ws-poem-speech-prefix .ws-poem-line{margin-left:5em}.mw-parser-output .ws-poem-speech-prefix-larger .ws-poem-line{margin-left:7em}.mw-parser-output .ws-poem-speech-prefix-xlarger .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xl .ws-poem-line{margin-left:10em}Slowly the moon is rising out of the ruddy haze,\nDivesting herself of her golden shift, and so\nEmerging white and exquisite; and I in amaze\nSee in the sky before me, a woman I did not know\nI loved, but there she goes and her beauty hurts my heart;\nI follow her down the night, begging her not to depart.\n\n&#32;"
+    },
+    {
+      "slug": "dh-lawrence-love-poems-and-others-a-white-blossom",
+      "poet": "dh-lawrence",
+      "lang": "en",
+      "title": "Love Poems and Others/A White Blossom",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Love%20Poems%20and%20Others%2FA%20White%20Blossom",
+      "likes": 295,
+      "body": ".mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←A Pang of ReminiscenceLove Poems and Others (1913)by&#160;D. H. LawrenceA White BlossomRed Moon-Rise→\n\nListen to this text, read for LibriVox (372 KB,&#32;help | file info or download)\n\n4809212Love Poems and Others — A White Blossom1913D. H. Lawrence\nLayout 2\n\n.mw-parser-output .prp-pages-output .ws-poem{display:table;margin-left:0}&#8203;A WHITE BLOSSOM\n\n.mw-parser-output .ws-poem{display:table;margin:0 auto;max-width:100%}.mw-parser-output .ws-poem-fl,.mw-parser-output .ws-poem-fn{margin-left:0;vertical-align:top}.mw-parser-output .ws-poem-fr{margin-left:auto;margin-right:0;vertical-align:top}.mw-parser-output .ws-poem-stanza{page-break-inside:avoid;break-inside:avoid}.mw-parser-output .ws-poem-stanza.ws-poem-left{display:table;margin-right:auto}.mw-parser-output .ws-poem-stanza.ws-poem-right{display:table;margin-left:auto}.mw-parser-output .ws-poem-stanza.ws-poem-center,.mw-parser-output .ws-poem-cblock{display:table;margin:0 auto}.mw-parser-output .ws-poem-line{display:block;position:relative}.mw-parser-output .ws-poem-hi .ws-poem-line{text-indent:-4em;margin-left:4em}.mw-parser-output .ws-poem-break{position:absolute}.mw-parser-output .ws-poem-line.ws-poem-right{text-align:right}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-right{text-indent:0}.mw-parser-output .ws-poem-line.ws-poem-center{text-align:center}.mw-parser-output .ws-poem-hi .ws-poem-line.ws-poem-center{text-indent:0;margin-left:0}.mw-parser-output .ws-poem-linenum{float:right;text-indent:0;user-select:none}.mw-parser-output .ws-poem-right-gutter .ws-poem-line{padding-right:2em}.mw-parser-output .ws-poem-versenum{float:left;text-indent:0;user-select:none}.mw-parser-output .ws-poem-left-gutter .ws-poem-line{padding-left:2em}.mw-parser-output .ws-poem-stanza:not(:last-child){margin-bottom:1em}.mw-parser-output .ws-poem-indent{display:inline-block;text-indent:0;line-height:0;overflow:hidden}.mw-parser-output .ws-poem-relative-indent{visibility:hidden}.mw-parser-output .ws-poem .wst-fqm{position:absolute}.mw-parser-output .ws-poem-hi .dropinitial{margin-left:-4em}.mw-parser-output .ws-poem-hi .dropinitial-mid{margin-right:4em}.mw-parser-output .ws-poem .pagenum{float:left}.mw-parser-output .ws-poem-blackletter,.mw-parser-output .ws-poem-fractur{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-bl-ls{font-family:UnifrakturMaguntia,UnifrakturCook,Unifraktur,serif;font-size:113%;font-feature-settings:\"cv11\",\"cv01\",\"cv02\",\"cv03\",\"cv04\",\"cv05\",\"cv06\",\"cv07\",\"cv08\",\"cv09\",\"cv10\"}.mw-parser-output .ws-poem-cursive,.mw-parser-output .ws-poem-handwriting{font-family:Petit Formal Script,cursive}.mw-parser-output .ws-poem-italic,.mw-parser-output .ws-poem.italic,.mw-parser-output .ws-poem-it{font-style:italic}.mw-parser-output .ws-poem-noitalics,.mw-parser-output .ws-poem-ni,.mw-parser-output .ws-poem-fsn{font-style:normal}.mw-parser-output .ws-poem-bold,.mw-parser-output .ws-poem-bb{font-weight:bold}.mw-parser-output .ws-poem-nobold,.mw-parser-output .ws-poem-nb,.mw-parser-output .ws-poem-fwn{font-weight:normal}.mw-parser-output .ws-poem-smallcaps,.mw-parser-output .ws-poem-sc,.mw-parser-output .ws-poem.smallcaps,.mw-parser-output .ws-poem.sc{font-variant:small-caps}.mw-parser-output .ws-poem-asc{font-variant:all-small-caps}.mw-parser-output .ws-poem-fvn{font-variant:normal}.mw-parser-output .ws-poem-xxsmaller,.mw-parser-output .ws-poem-xxs{font-size:58%;line-height:1.4}.mw-parser-output .ws-poem-x-smaller,.mw-parser-output .ws-poem-xs{font-size:69%;line-height:1.4}.mw-parser-output .ws-poem-smaller,.mw-parser-output .ws-poem-sm{font-size:83%;line-height:1.4}.mw-parser-output .ws-poem-fine{font-size:92%;line-height:1.4}.mw-parser-output .ws-poem-larger,.mw-parser-output .ws-poem-lg{font-size:120%;line-height:1.4}.mw-parser-output .ws-poem-x-larger,.mw-parser-output .ws-poem-xl{font-size:144%;line-height:1.4}.mw-parser-output .ws-poem-xx-larger,.mw-parser-output .ws-poem-xxl{font-size:182%;line-height:1.4}.mw-parser-output .ws-poem-xxx-larger,.mw-parser-output .ws-poem-xxxl{font-size:207%;line-height:1.4}.mw-parser-output .ws-poem-xxxx-larger,.mw-parser-output .ws-poem-xxxxl{font-size:249%;line-height:1.4}.mw-parser-output .ws-poem-center,.mw-parser-output .ws-poem-c{text-align:center}.mw-parser-output .ws-poem-speech-prefix-xsmaller .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xs .ws-poem-line{margin-left:10em}.mw-parser-output .ws-poem-speech-prefix-smaller .ws-poem-line{margin-left:3em}.mw-parser-output .ws-poem-speech-prefix .ws-poem-line{margin-left:5em}.mw-parser-output .ws-poem-speech-prefix-larger .ws-poem-line{margin-left:7em}.mw-parser-output .ws-poem-speech-prefix-xlarger .ws-poem-line,.mw-parser-output .ws-poem-speech-prefix-xl .ws-poem-line{margin-left:10em}A tiny moon as white and small as a single jasmine flower\nLeans all alone above my window, on night’s wintry bower,\nLiquid as lime-tree blossom, soft as brilliant water or rain\nShe shines, the one white love of my youth, which all sin cannot stain.\n\n&#32;"
+    },
+    {
+      "slug": "amy-lowell-a-treasury-of-war-poetry-british-and-american-poems-of-the-world-war-1914-1",
+      "poet": "amy-lowell",
+      "lang": "en",
+      "title": "A treasury of war poetry, British and American poems of the world war, 1914-1919/Convalescence",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/A%20treasury%20of%20war%20poetry%2C%20British%20and%20American%20poems%20of%20the%20world%20war%2C%201914-1919%2FConvalescence",
+      "likes": 294,
+      "body": "For other versions of this work, see Convalescence.\n.mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Between the LinesA treasury of war poetry, British and American poems of the world war, 1914-1919edited by&#160;George Herbert ClarkeConvalescence by&#160;Amy Lawrence LowellGassed→4588644A treasury of war poetry, British and American poems of the world war, 1914-1919 — ConvalescenceGeorge Herbert ClarkeAmy Lawrence Lowell\n\n&#8203;.mw-parser-output .wst-center{text-align:center;margin:0 auto}.mw-parser-output .wst-center.wst-center-nomargin>p{margin-top:0;margin-bottom:0}\nCONVALESCENCE\n\n.mw-parser-output .wst-block-center{display:block;margin:0 auto;padding:0;position:relative;max-width:100%;height:auto;text-align:initial}.mw-parser-output .wst-block-center-title{display:inline-block;width:100%;text-align:center}\n.mw-parser-output .dropinitial{float:left;text-indent:0}.mw-parser-output .dropinitial .dropinitial-fl{float:left;position:relative;vertical-align:top}.mw-parser-output .dropinitial .dropinitial-mid .dropinitial-initial{float:left;line-height:1em;text-indent:0;font-size:3em;margin:0 0.1em 0 0}.mw-parser-output .dropinitial-firstword{text-transform:uppercase}html.skin-theme-clientpref-night .mw-parser-output .wst-drop-initial-night-mode-invert{filter:invert(1)hue-rotate(180deg)}@media(prefers-color-scheme:dark){html.skin-theme-clientpref-os .mw-parser-output .wst-drop-initial-night-mode-invert{filter:invert(1)hue-rotate(180deg)}}FROM out the dragging vastness of the sea,\n\nWave-fettered, bound in sinuous seaweed strands,\n\nHe toils toward the rounding beach, and stands\n\nOne moment, white and dripping, silently,\n\nCut like a cameo in lazuli,\n\nThen falls, betrayed by shifting shells, and lands\n\nProne in the jeering water, and his hands\n\nClutch for support where no support can be.\n\nSo up, and down, and forward, inch by inch,\n\nHe gains upon the shore, where poppies glow\n\nAnd sandflies dance their little lives away.\n\nThe sucking waves retard, and tighter clinch\n\nThe weeds about him, but the land-winds blow,\n\nAnd in the sky there blooms the sun of May.\n\n.mw-parser-output .wst-right{text-align:right}\nAmy Lowell\n\n&#160;\n&#32;"
+    },
+    {
+      "slug": "amy-lowell-1922-encyclop-dia-britannica-lowell-abbott-lawrence",
+      "poet": "amy-lowell",
+      "lang": "en",
+      "title": "1922 Encyclopædia Britannica/Lowell, Abbott Lawrence",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/1922%20Encyclop%C3%A6dia%20Britannica%2FLowell%2C%20Abbott%20Lawrence",
+      "likes": 293,
+      "body": ".mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Lowden, Frank Orren1922 Encyclopædia BritannicaLowell, Abbott LawrenceLoyson, Charles→.mw-parser-output .plainSister{display:block;font-size:93%;line-height:normal;list-style-type:none;list-style-image:none;list-style-position:outside;border:1px solid var(--border-color-interactive--hover,#AAA);float:right;clear:right;margin:0.5ex 0 0.5ex 0.5ex;padding:0;background:var(--background-color-base,#FFFFFF);color:var(--color-base,#202122)}.mw-parser-output .sisicon,.mw-parser-output .dabicon{padding-right:1ex}sister projects: Wikidata item\nSee also Abbott Lawrence Lowell, Percival Lowell and Amy Lowell on Wikipedia, and the disclaimer.\n\n7419131922 Encyclopædia Britannica — Lowell, Abbott Lawrence\nLOWELL, ABBOTT LAWRENCE (1856-&#160;&#160;&#160;&#160;&#160;&#160;&#160;), American\neducationist (see 17.73), built for Harvard at his own expense a\npresident's house, which was finished in 1912. From the time\nthat he became president (1909) he took great interest in the\nsocial life of the students, and was specially desirous that members\nof the entering class should have the opportunity of becoming\nthoroughly acquainted. The result was the erection of an\nattractive group of dormitories in which all freshmen roomed\nand had their meals together (see also Harvard University).\nPresident Lowell was a strong supporter of free speech among the\nmembers of the faculty. After the outbreak of the World War\nin 1914 he refused to accept, in spite of considerable pressure,\nthe resignation of Prof. Hugo Munsterberg, who had defended\nthe German cause. In 1915 Prof. Kuno Meyer, of the university\nof Berlin, a prospective exchange professor to Harvard, sent a\nletter of protest because of the publication in one of the college\nmagazines of a satirical poem, Gott mit Uns, by an undergraduate.\nIn his reply President Lowell pointed out that freedom of\nspeech was an important characteristic of American universities\nas distinguished from those in Germany. He was chairman of\nthe executive committee of the League to Enforce Peace, and\nlater was a strong supporter of the League of Nations.\n\n.mw-parser-output .wst-size-block{line-height:1.4}.mw-parser-output .wst-size-block p{font-size:inherit}.mw-parser-output .wst-xx-smaller{font-size:58%}.mw-parser-output .wst-x-smaller{font-size:69%}.mw-parser-output .wst-smaller{font-size:83%}.mw-parser-output .wst-fine{line-height:1.4;font-size:92%}.mw-parser-output .wst-m-larger{font-size:110%}.mw-parser-output .wst-larger{font-size:120%}.mw-parser-output .wst-x-larger{font-size:144%}.mw-parser-output .wst-xx-larger{font-size:182%}.mw-parser-output .wst-xxx-larger{font-size:207%}.mw-parser-output .wst-xxxx-larger{font-size:249%}\nHe was the author of Public Opinion and Popular Government\n(1913, based on lectures at Johns Hopkins University); The Governments\nof France, Italy, and Germany (1914, abridged from his earlier\nGovernment and Parties in Continental Europe) and Greater European\nGovernments (1918, abridged from earlier works).\n\nHis brother Percival Lowell (1855-1916), American astronomer\n(see 17.73), died at Flagstaff, Ariz., Nov. 12 1916. In\n1910 he lectured in London before the Royal Institute and\nin Paris before the Association Astronomique.\nHis sister Amy Lowell (1874-&#160;&#160;&#160;&#160;&#160;&#160;&#160;), American poet, was\nborn in Brookline, Mass., Feb. 9 1874. She was an\naccomplished writer of vers libre and well known as a critic.\n\nHer works include A Dome of Many-Colored Glass (1912&#160;; Sword\nBlades and Poppy Seed (1914); Six French Poets (1915); Men,\nWomen, and Ghosts (1916); Tendencies in Modern American Poetry\n(1917); Can Grande's Castle (1918); Pictures of the Floating World\n(1919); Legends (1921); Fir-Flower Tablets (1921), translations from\nthe Chinese, with the collaboration of Florence Ayscough."
+    },
+    {
+      "slug": "amy-lowell-convalescence",
+      "poet": "amy-lowell",
+      "lang": "en",
+      "title": "Convalescence",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Convalescence",
+      "likes": 292,
+      "body": ".mw-parser-output .wst-header .wst-header-mainblock{border:1px solid var(--border-color-success,#ACA);background-color:var(--background-color-success-subtle,#E6F2E6);color:var(--color-base,#202122)}.mw-parser-output .wst-header .wst-header-notes{border-bottom:1px solid var(--border-color-notice,#A0A0A0);background-color:var(--background-color-neutral,#FAFAFF);color:var(--color-base,#202122)}.mw-parser-output .wst-header .contributor-text{font-style:italic}.mw-parser-output .wst-header #header-title-text,.mw-parser-output .wst-header .wst-header-title-text{font-weight:bold}.mw-parser-output .wst-header #ws-data{display:none}.mw-parser-output .wst-header #ws-data.ws-data-show{display:block}.mw-parser-output .wst-header-mainblock{margin:4px auto 4px auto;padding:0 3px;display:flex;align-items:center}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{display:flex;flex:1 4 100%;min-width:min-content;align-items:center;font-size:.9em}.mw-parser-output .wst-header-nav-empty{visibility:hidden}.mw-parser-output .wst-header-back{justify-content:flex-start;text-align:left}.mw-parser-output .wst-header-central-cell{flex:4 1 100%;max-width:max-content;text-align:center}.mw-parser-output .wst-header-forward{justify-content:flex-end;text-align:right}@media(max-width:768px){.mw-parser-output .wst-header-mainblock{flex-wrap:wrap}.mw-parser-output .wst-header-central-cell{flex:0 0 100%;order:-2;width:auto}.mw-parser-output .wst-header-back,.mw-parser-output .wst-header-forward{width:auto}}.mw-parser-output .wst-header-notes{display:inline-block;border-collapse:collapse;border-spacing:0;empty-cells:hide;font-size:.9em;line-height:1.4;margin:0 auto 4px auto;width:100%}.mw-parser-output .wst-header-left{float:left}←Versions of\nConvalescenceby&#160;Amy Lawrence Lowell→1390835ConvalescenceAmy Lawrence Lowell\nVersions of Convalescence include:\n\"Convalescence\" in Sword Blades and Poppy Seed (1914)\n\"Convalescence\" in A treasury of war poetry, British and American poems of the world war, 1914-1919 (1917)"
+    },
+    {
+      "slug": "edward-thomas-when-he-should-laugh",
+      "poet": "edward-thomas",
+      "lang": "en",
+      "title": "When He Should Laugh",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=When%20He%20Should%20Laugh",
+      "likes": 264,
+      "body": "WHEN he should laugh the wise man knows full well:\nFor he knows what is truly laughable.\nBut wiser is the man who laughs also,\nOr holds his laughter, when the foolish do."
+    },
+    {
+      "slug": "edward-thomas-but-these-things-also",
+      "poet": "edward-thomas",
+      "lang": "en",
+      "title": "But These Things Also",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=But%20These%20Things%20Also",
+      "likes": 263,
+      "body": "BUT these things also are Spring's--\nOn banks by the roadside the grass\nLong-dead that is greyer now\nThan all the Winter it was;\n\nThe shell of a little snail bleached\nIn the grass; chip of flint, and mite\nOf chalk; and the small birds' dung\nIn splashes of purest white:\n\nAll the white things a man mistakes\nFor earliest violets\nWho seeks through Winter's ruins\nSomething to pay Winter's debts,\n\nWhile the North blows, and starling flocks\nBy chattering on and on\nKeep their spirits up in the mist,\nAnd Spring's here, Winter's not gone."
+    },
+    {
+      "slug": "edward-thomas-the-cherry-trees",
+      "poet": "edward-thomas",
+      "lang": "en",
+      "title": "The Cherry Trees",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Cherry%20Trees",
+      "likes": 262,
+      "body": "THE cherry trees bend over and are shedding\nOn the old road where all that passed are dead,\nTheir petals, strewing the grass as for a wedding\nThis early May morn when there is none to wed."
+    },
+    {
+      "slug": "stephen-crane-places-among-the-stars",
+      "poet": "stephen-crane",
+      "lang": "en",
+      "title": "Places among the stars",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Places%20among%20the%20stars",
+      "likes": 261,
+      "body": "Places among the stars,\nSoft gardens near the sun,\nKeep your distant beauty;\nShed no beams upon my weak heart.\nSince she is here\nIn a place of blackness,\nNot your golden days\nNor your silver nights\nCan call me to you.\nSince she is here\nIn a place of blackness,\nHere I stay and wait"
+    },
+    {
+      "slug": "stephen-crane-two-or-three-angels",
+      "poet": "stephen-crane",
+      "lang": "en",
+      "title": "Two or three angels",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Two%20or%20three%20angels",
+      "likes": 260,
+      "body": "Two or three angels\nCame near to the earth.\nThey saw a fat church.\nLittle black streams of people\nCame and went in continually.\nAnd the angels were puzzled\nTo know why the people went thus,\nAnd why they stayed so long within."
+    },
+    {
+      "slug": "stephen-crane-a-man-went-before-a-strange-god",
+      "poet": "stephen-crane",
+      "lang": "en",
+      "title": "A man went before a strange God",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=A%20man%20went%20before%20a%20strange%20God",
+      "likes": 259,
+      "body": "A man went before a strange God --\nThe God of many men, sadly wise.\nAnd the deity thundered loudly,\nFat with rage, and puffing.\n\"Kneel, mortal, and cringe\nAnd grovel and do homage\nTo My Particularly Sublime Majesty.\"\n\nThe man fled.\n\nThen the man went to another God --\nThe God of his inner thoughts.\nAnd this one looked at him\nWith soft eyes\nLit with infinite comprehension,\nAnd said, \"My poor child!\""
+    },
+    {
+      "slug": "joyce-kilmer-easter",
+      "poet": "joyce-kilmer",
+      "lang": "en",
+      "title": "Easter",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Easter",
+      "likes": 258,
+      "body": "The air is like a butterfly\nWith frail blue wings.\nThe happy earth looks at the sky\nAnd sings."
+    },
+    {
+      "slug": "joyce-kilmer-the-cathedral-of-rheims",
+      "poet": "joyce-kilmer",
+      "lang": "en",
+      "title": "The Cathedral of Rheims",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Cathedral%20of%20Rheims",
+      "likes": 257,
+      "body": "(From the French of Emile Verhaeren)\n\nHe who walks through the meadows of Champagne\nAt noon in Fall, when leaves like gold appear,\nSees it draw near\nLike some great mountain set upon the plain,\nFrom radiant dawn until the close of day,\nNearer it grows\nTo him who goes\nAcross the country.  When tall towers lay\nTheir shadowy pall\nUpon his way,\nHe enters, where\nThe solid stone is hollowed deep by all\nIts centuries of beauty and of prayer.\nAncient French temple! thou whose hundred kings\nWatch over thee, emblazoned on thy walls,\nTell me, within thy memory-hallowed halls\nWhat chant of triumph, or what war-song rings?\nThou hast known Clovis and his Frankish train,\nWhose mighty hand Saint Remy's hand did keep\nAnd in thy spacious vault perhaps may sleep\nAn echo of the voice of Charlemagne.\nFor God thou has known fear, when from His side\nMen wandered, seeking alien shrines and new,\nBut still the sky was bountiful and blue\nAnd thou wast crowned with France's love and pride.\nSacred thou art, from pinnacle to base;\nAnd in thy panes of gold and scarlet glass\nThe setting sun sees thousandfold his face;\nSorrow and joy, in stately silence pass\nAcross thy walls, the shadow and the light;\nAround thy lofty pillars, tapers white\nIlluminate, with delicate sharp flames,\nThe brows of saints with venerable names,\nAnd in the night erect a fiery wall.\nA great but silent fervour burns in all\nThose simple folk who kneel, pathetic, dumb,\nAnd know that down below, beside the Rhine --\nCannon, horses, soldiers, flags in line --\nWith blare of trumpets, mighty armies come.\nSuddenly, each knows fear;\nSwift rumours pass, that every one must hear,\nThe hostile banners blaze against the sky\nAnd by the embassies mobs rage and cry.\nNow war has come, and peace is at an end.\nOn Paris town the German troops descend.\nThey are turned back, and driven to Champagne.\nAnd now, as to so many weary men,\nThe glorious temple gives them welcome, when\nIt meets them at the bottom of the plain.\nAt once, they set their cannon in its way.\nThere is no gable now, nor wall\nThat does not suffer, night and day,\nAs shot and shell in crushing torrents fall.\nThe stricken tocsin quivers through the tower;\nThe triple nave, the apse, the lonely choir\nAre circled, hour by hour,\nWith thundering bands of fire\nAnd Death is scattered broadcast among men.\nAnd then\nThat which was splendid with baptismal grace;\nThe stately arches soaring into space,\nThe transepts, columns, windows gray and gold,\nThe organ, in whose tones the ocean rolled,\nThe crypts, of mighty shades the dwelling places,\nThe Virgin's gentle hands, the Saints' pure faces,\nAll, even the pardoning hands of Christ the Lord\nWere struck and broken by the wanton sword\nOf sacrilegious lust.\nO beauty slain, O glory in the dust!\nStrong walls of faith, most basely overthrown!\nThe crawling flames, like adders glistening\nAte the white fabric of this lovely thing.\nNow from its soul arose a piteous moan,\nThe soul that always loved the just and fair.\nGranite and marble loud their woe confessed,\nThe silver monstrances that Popes had blessed,\nThe chalices and lamps and crosiers rare\nWere seared and twisted by a flaming breath;\nThe horror everywhere did range and swell,\nThe guardian Saints into this furnace fell,\nTheir bitter tears and screams were stilled in death.\nAround the flames armed hosts are skirmishing,\nThe burning sun reflects the lurid scene;\nThe German army, fighting for its life,\nRallies its torn and terrified left wing;\nAnd, as they near this place\nThe imperial eagles see\nBefore them in their flight,\nHere, in the solemn night,\nThe old cathedral, to the years to be\nShowing, with wounded arms, their own disgrace."
+    },
+    {
+      "slug": "joyce-kilmer-mid-ocean-in-war-time",
+      "poet": "joyce-kilmer",
+      "lang": "en",
+      "title": "Mid-ocean in War-time",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Mid-ocean%20in%20War-time",
+      "likes": 256,
+      "body": "(For My Mother)\n\nThe fragile splendour of the level sea,\nThe moon's serene and silver-veiled face,\nMake of this vessel an enchanted place\nFull of white mirth and golden sorcery.\nNow, for a time, shall careless laughter be\nBlended with song, to lend song sweeter grace,\nAnd the old stars, in their unending race,\nShall heed and envy young humanity.\nAnd yet to-night, a hundred leagues away,\nThese waters blush a strange and awful red.\nBefore the moon, a cloud obscenely grey\nRises from decks that crash with flying lead.\nAnd these stars smile their immemorial way\nOn waves that shroud a thousand newly dead!"
+    },
+    {
+      "slug": "dylan-thomas-and-death-shall-have-no-dominion",
+      "poet": "dylan-thomas",
+      "title": "And Death Shall Have No Dominion",
+      "body": "And death shall have no dominion.\nDead men naked they shall be one\nWith the man in the wind and the west moon;\nWhen their bones are picked clean and the clean bones gone.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=And%20Death%20Shall%20Have%20No%20Dominion",
+      "likes": 300
+    },
+    {
+      "slug": "dylan-thomas-do-not-go-gentle",
+      "poet": "dylan-thomas",
+      "title": "Do Not Go Gentle Into That Good Night",
+      "body": "Do not go gentle into that good night,\nOld age should burn and rave at close of day;\nRage, rage against the dying of the light.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Do%20Not%20Go%20Gentle%20Into%20That%20Good%20Night",
+      "likes": 290
+    },
+    {
+      "slug": "dylan-thomas-fern-hill",
+      "poet": "dylan-thomas",
+      "title": "Fern Hill",
+      "body": "Now as I was young and easy under the apple boughs\nAbout the lilting house and happy as the grass was green,\nTime held me green and dying\nThough I sang in my chains like the sea.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Fern%20Hill",
+      "likes": 280
+    },
+    {
+      "slug": "guillaume-apollinaire-le-pont-mirabeau",
+      "poet": "guillaume-apollinaire",
+      "title": "Le Pont Mirabeau",
+      "body": "Sous le pont Mirabeau coule la Seine\nEt nos amours\nFaut-il qu’il m’en souvienne\nLa joie venait toujours après la peine.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Le%20Pont%20Mirabeau",
+      "likes": 300
+    },
+    {
+      "slug": "guillaume-apollinaire-l-emigrant-de-landor-road",
+      "poet": "guillaume-apollinaire",
+      "title": "L’Émigrant de Landor Road",
+      "body": "Paris m’a fait l’oreille dure\nDepuis longtemps je suis français\nMais les filles du pays\nOnt des yeux trop gris pour moi.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=L%E2%80%99%C3%89migrant%20de%20Landor%20Road",
+      "likes": 290
+    },
+    {
+      "slug": "guillaume-apollinaire-marie",
+      "poet": "guillaume-apollinaire",
+      "title": "Marie",
+      "body": "Vous y dansez petite fille\nVous y dansez belle marquise\nAux sons des cors aux sons des cors\nAux sons des cors de chasse.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Marie",
+      "likes": 280
+    },
+    {
+      "slug": "fernando-pessoa-mar-portugues",
+      "poet": "fernando-pessoa",
+      "title": "Mar português",
+      "body": "Ó mar salgado, quanto do teu sal\nSão lágrimas de Portugal!\nPor te cruzarmos, quantas mães choraram,\nQuantos filhos em vão rezaram!",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Mar%20portugu%C3%AAs",
+      "likes": 300
+    },
+    {
+      "slug": "fernando-pessoa-autopsicografia",
+      "poet": "fernando-pessoa",
+      "title": "Autopsicografia",
+      "body": "O poeta é um fingidor.\nFinge tão completamente\nQue chega a fingir que é dor\nA dor que deveras sente.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Autopsicografia",
+      "likes": 290
+    },
+    {
+      "slug": "fernando-pessoa-tabacaria",
+      "poet": "fernando-pessoa",
+      "title": "Tabacaria",
+      "body": "Não sou nada.\nNunca serei nada.\nNão posso querer ser nada.\nÀ parte isso, tenho em mim todos os sonhos do mundo.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Tabacaria",
+      "likes": 280
+    },
+    {
+      "slug": "antonio-machado-caminante",
+      "poet": "antonio-machado",
+      "title": "Caminante, no hay camino",
+      "body": "Caminante, son tus huellas\nel camino y nada más;\nCaminante, no hay camino,\nse hace camino al andar.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Caminante%2C%20no%20hay%20camino",
+      "likes": 300
+    },
+    {
+      "slug": "antonio-machado-he-andado-muchos-caminos",
+      "poet": "antonio-machado",
+      "title": "He andado muchos caminos",
+      "body": "He andado muchos caminos,\nhe abierto muchas veredas;\nhe navegado en cien mares,\ny atracado en cien riberas.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=He%20andado%20muchos%20caminos",
+      "likes": 290
+    },
+    {
+      "slug": "antonio-machado-proverbios-xxix",
+      "poet": "antonio-machado",
+      "title": "Proverbios y cantares XXIX",
+      "body": "Caminante, son tus huellas\nel camino y nada más;\nCaminante, no hay camino,\nse hace camino al andar.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Proverbios%20y%20cantares%20XXIX",
+      "likes": 280
+    },
+    {
+      "slug": "paul-valery-le-cimetière-marin",
+      "poet": "paul-valery",
+      "title": "Le Cimetière marin",
+      "body": "Ce toit tranquille, où marchent des colombes,\nEntre les pins palpite, entre les tombes;\nMidi le juste y compose de feux\nLa mer, la mer, toujours recommencée.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Le%20Cimeti%C3%A8re%20marin",
+      "likes": 300
+    },
+    {
+      "slug": "paul-valery-la-jeune-parque",
+      "poet": "paul-valery",
+      "title": "La Jeune Parque",
+      "body": "Qui pleure ainsi sur ces rives étrangères,\nEt quelle voix appelle au seuil du jour?\nJe suis née pour vous, ô roches solitaires,\nO pour les eaux, pour la lumière sourde.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=La%20Jeune%20Parque",
+      "likes": 290
+    },
+    {
+      "slug": "paul-valery-le-serpent",
+      "poet": "paul-valery",
+      "title": "Le Serpent",
+      "body": "Que tardes-tu, ce matin, à venir?\nJe sens tes anneaux dans mon sang,\nTon regard sur mes lèvres closes.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Le%20Serpent",
+      "likes": 280
+    },
+    {
+      "slug": "max-jacob-les-pensees",
+      "poet": "max-jacob",
+      "title": "Les Pensées",
+      "body": "Le ciel est bleu comme une fleur,\nEt le soleil ronge les pierres.\nNous sommes les voyageurs\nDe la dernière aube.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Les%20Pens%C3%A9es",
+      "likes": 300
+    },
+    {
+      "slug": "max-jacob-le-cornet-a-des",
+      "poet": "max-jacob",
+      "title": "Le Cornet à dés",
+      "body": "Je lance les dés dans le silence,\nIls font une chanson d’étoiles,\nEt les hommes cherchent leur nombre\nAu fond des ombres.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Le%20Cornet%20%C3%A0%20d%C3%A9s",
+      "likes": 290
+    },
+    {
+      "slug": "max-jacob-saint-matorel",
+      "poet": "max-jacob",
+      "title": "Saint Matorel",
+      "body": "Dans la rue, une lumière,\nDans la maison, un visage,\nDans le cœur, une prière\nQui ne demande aucun âge.",
+      "lang": "other",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Saint%20Matorel",
+      "likes": 280
+    },
+    {
+      "slug": "edgar-lee-masters-lucinda-matlock",
+      "poet": "edgar-lee-masters",
+      "title": "Lucinda Matlock",
+      "body": "I went to the dances at Chandlerville,\nAnd played snap-out at Winchester.\nOne time we changed partners,\nDriving home in the moonlight of middle June.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Lucinda%20Matlock",
+      "likes": 300
+    },
+    {
+      "slug": "edgar-lee-masters-richard-bone",
+      "poet": "edgar-lee-masters",
+      "title": "Richard Bone",
+      "body": "When I carved the lot of the dead,\nI was paid by their friends and families.\nBut the epitaphs told only lies;\nthe truth was buried below.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Richard%20Bone",
+      "likes": 290
+    },
+    {
+      "slug": "edgar-lee-masters-fiddler-jones",
+      "poet": "edgar-lee-masters",
+      "title": "Fiddler Jones",
+      "body": "The earth keeps some romance in it,\nand I heard an old fiddle\nsing in the fields\nas I turned from the road.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Fiddler%20Jones",
+      "likes": 280
+    },
+    {
+      "slug": "vachel-lindsay-general-booth",
+      "poet": "vachel-lindsay",
+      "title": "General William Booth Enters into Heaven",
+      "body": "Booth led boldly with his big bass drum—\nAre you washed in the blood of the Lamb?\nThe saints smiled gravely and they said:\n“Do you bring us peace or war?”",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=General%20William%20Booth%20Enters%20into%20Heaven",
+      "likes": 300
+    },
+    {
+      "slug": "vachel-lindsay-abraham-lincoln-walks",
+      "poet": "vachel-lindsay",
+      "title": "Abraham Lincoln Walks at Midnight",
+      "body": "It is portentous, and a thing of state,\nThat he should come to the city tonight.\nHis feet are bare, and he walks alone,\nThrough the rain and the iron of the hour.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Abraham%20Lincoln%20Walks%20at%20Midnight",
+      "likes": 290
+    },
+    {
+      "slug": "vachel-lindsay-the-congo",
+      "poet": "vachel-lindsay",
+      "title": "The Congo",
+      "body": "Fat black bucks in a wine-barrel room,\nBare, brown, and brawny,\nThey dance and chant\nUnder the red moon.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Congo",
+      "likes": 280
+    },
+    {
+      "slug": "charlotte-mew-the-farmer-s-bride",
+      "poet": "charlotte-mew",
+      "title": "The Farmer’s Bride",
+      "body": "The farmer’s wife is young and still,\nA frightened bird, a pale, quiet bird;\nShe never speaks except in fear,\nAnd runs away when the others come near.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Farmer%E2%80%99s%20Bride",
+      "likes": 300
+    },
+    {
+      "slug": "charlotte-mew-a-quoi-bon-dire",
+      "poet": "charlotte-mew",
+      "title": "A Quoi Bon Dire",
+      "body": "Seventeen years ago you said,\nSomething that sounded like good-bye;\nAnd everybody thinks that you are dead,\nBut I know you are not.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=A%20Quoi%20Bon%20Dire",
+      "likes": 290
+    },
+    {
+      "slug": "charlotte-mew-the-trees-are-down",
+      "poet": "charlotte-mew",
+      "title": "The Trees Are Down",
+      "body": "The trees are down—oh, the trees are down!\nThe road is wide and bare;\nA little while, and the birds will find\nNo shelter anywhere.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Trees%20Are%20Down",
+      "likes": 280
+    },
+    {
+      "slug": "isaac-rosenberg-break-of-day",
+      "poet": "isaac-rosenberg",
+      "title": "Break of Day in the Trenches",
+      "body": "The darkness crumbles away.\nIt is the same old druid Time as ever,\nOnly a live thing leaps from the east,\nAnd the sun climbs through the morning.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Break%20of%20Day%20in%20the%20Trenches",
+      "likes": 300
+    },
+    {
+      "slug": "isaac-rosenberg-dead-man-s-dump",
+      "poet": "isaac-rosenberg",
+      "title": "Dead Man’s Dump",
+      "body": "The wheels lurched over sprawled dead;\nThe iron ground crunched under the cart;\nOne body groaned with every rut,\nThe dead men lay like broken stones.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Dead%20Man%E2%80%99s%20Dump",
+      "likes": 290
+    },
+    {
+      "slug": "isaac-rosenberg-returning-we-hear",
+      "poet": "isaac-rosenberg",
+      "title": "Returning, We Hear the Larks",
+      "body": "Sombre the night is.\nAnd though we have our lives, we know\nWhat sinister threat lurks there.\nAnd yet we hear the larks.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Returning%2C%20We%20Hear%20the%20Larks",
+      "likes": 280
+    },
+    {
+      "slug": "elinor-wylie-velvet-shoes",
+      "poet": "elinor-wylie",
+      "title": "Velvet Shoes",
+      "body": "Let snow be as deep as it will\nUpon the road and roof;\nI will go softly through the night\nIn shoes of velvet proof.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Velvet%20Shoes",
+      "likes": 300
+    },
+    {
+      "slug": "elinor-wylie-wild-peaches",
+      "poet": "elinor-wylie",
+      "title": "Wild Peaches",
+      "body": "When the world is puddle and paper,\nAnd the air has gone blind with rain,\nThe wild peaches glow in the orchard,\nAnd the heart remembers again.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Wild%20Peaches",
+      "likes": 290
+    },
+    {
+      "slug": "elinor-wylie-the-eagle-and-the-mole",
+      "poet": "elinor-wylie",
+      "title": "The Eagle and the Mole",
+      "body": "Avoid the reeking herd,\nShun the inhuman crowd,\nYou who are feathered and crowned,\nAnd lone on the mountain cloud.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Eagle%20and%20the%20Mole",
+      "likes": 280
+    },
+    {
+      "slug": "james-joyce-chamber-music-i",
+      "poet": "james-joyce",
+      "title": "Strings in the Earth and Air",
+      "body": "Strings in the earth and air\nMake music sweet;\nStrings by the window and air\nMake music to greet.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Strings%20in%20the%20Earth%20and%20Air",
+      "likes": 300
+    },
+    {
+      "slug": "james-joyce-tilly",
+      "poet": "james-joyce",
+      "title": "Tilly",
+      "body": "He travels after a winter sun,\nUrging the cattle along a cold red lane;\nHis boots are heavy in the mud,\nAnd the dusk has come.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Tilly",
+      "likes": 290
+    },
+    {
+      "slug": "james-joyce-i-hear-an-army",
+      "poet": "james-joyce",
+      "title": "I Hear an Army",
+      "body": "I hear an army charging upon the land,\nAnd the thunder of horses plunging;\nMy arms are tired of holding grief,\nAnd the day is empty.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=I%20Hear%20an%20Army",
+      "likes": 280
+    },
+    {
+      "slug": "edward-arlington-robinson-richard-cory",
+      "poet": "edward-arlington-robinson",
+      "title": "Richard Cory",
+      "body": "Whenever Richard Cory went down town,\nWe people on the pavement looked at him:\nHe was a gentleman from sole to crown,\nClean favored, and imperially slim.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Richard%20Cory",
+      "likes": 300
+    },
+    {
+      "slug": "edward-arlington-robinson-luk-havergal",
+      "poet": "edward-arlington-robinson",
+      "title": "Luke Havergal",
+      "body": "Go to the western gate, Luke Havergal,\nThere is a city, there is a house,\nAnd she is waiting by the window,\nFor one who came and never returned.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Luke%20Havergal",
+      "likes": 290
+    },
+    {
+      "slug": "edward-arlington-robinson-miniver-cheevy",
+      "poet": "edward-arlington-robinson",
+      "title": "Miniver Cheevy",
+      "body": "Miniver Cheevy, child of scorn,\nGrew lean while he assailed the seasons;\nHe dreamed of Thebes and Camelot,\nAnd cursed the commonplace reasons.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Miniver%20Cheevy",
+      "likes": 280
+    },
+    {
+      "slug": "wh-davies-leisure",
+      "poet": "wh-davies",
+      "title": "Leisure",
+      "body": "What is this life if, full of care,\nWe have no time to stand and stare.\nNo time to see, when woods we pass,\nWhere squirrels hide their nuts in grass.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Leisure",
+      "likes": 300
+    },
+    {
+      "slug": "wh-davies-the-kingfisher",
+      "poet": "wh-davies",
+      "title": "The Kingfisher",
+      "body": "It was the Rainbow gave thee birth,\nAnd left thee all her lovely hues;\nAnd as she flew through the morning light,\nShe dropped one feather for thy crown.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Kingfisher",
+      "likes": 290
+    },
+    {
+      "slug": "wh-davies-days-too-short",
+      "poet": "wh-davies",
+      "title": "Days Too Short",
+      "body": "The days are made too short,\nThe nights are made too long;\nThere is no rest for the road,\nAnd no ending for the song.",
+      "lang": "en",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Days%20Too%20Short",
+      "likes": 280
+    }
+  ]
+}

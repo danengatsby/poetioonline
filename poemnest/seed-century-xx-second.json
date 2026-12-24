@@ -1,0 +1,826 @@
+{
+  "poets": [
+    {
+      "id": "james-weldon-johnson",
+      "name": "James Weldon Johnson",
+      "years": "1871 – 1938",
+      "country": "United States",
+      "bio": "American poet, novelist and civil-rights leader.",
+      "bio_ro": ""
+    },
+    {
+      "id": "countee-cullen",
+      "name": "Countee Cullen",
+      "years": "1903 – 1946",
+      "country": "United States",
+      "bio": "American poet of the Harlem Renaissance.",
+      "bio_ro": ""
+    },
+    {
+      "id": "gk-chesterton",
+      "name": "G. K. Chesterton",
+      "years": "1874 – 1936",
+      "country": "England",
+      "bio": "English writer and poet known for wit, paradox and spiritual verse.",
+      "bio_ro": ""
+    },
+    {
+      "id": "walter-de-la-mare",
+      "name": "Walter de la Mare",
+      "years": "1873 – 1956",
+      "country": "England",
+      "bio": "English poet of dreams, ghosts and childhood wonder.",
+      "bio_ro": ""
+    },
+    {
+      "id": "hd-poet",
+      "name": "H. D.",
+      "years": "1886 – 1961",
+      "country": "United States",
+      "bio": "American modernist and Imagist poet.",
+      "bio_ro": ""
+    },
+    {
+      "id": "hart-crane",
+      "name": "Hart Crane",
+      "years": "1899 – 1932",
+      "country": "United States",
+      "bio": "American modernist poet, author of The Bridge.",
+      "bio_ro": ""
+    },
+    {
+      "id": "john-gould-fletcher",
+      "name": "John Gould Fletcher",
+      "years": "1886 – 1950",
+      "country": "United States",
+      "bio": "American Imagist poet and Pulitzer Prize winner.",
+      "bio_ro": ""
+    },
+    {
+      "id": "georgia-douglas-johnson",
+      "name": "Georgia Douglas Johnson",
+      "years": "1880 – 1966",
+      "country": "United States",
+      "bio": "American poet and playwright of the Harlem Renaissance.",
+      "bio_ro": ""
+    },
+    {
+      "id": "aa-milne",
+      "name": "A. A. Milne",
+      "years": "1882 – 1956",
+      "country": "England",
+      "bio": "English author and poet, famous for Winnie-the-Pooh and witty verse.",
+      "bio_ro": ""
+    },
+    {
+      "id": "max-ehrmann",
+      "name": "Max Ehrmann",
+      "years": "1872 – 1945",
+      "country": "United States",
+      "bio": "American poet and lawyer, author of Desiderata.",
+      "bio_ro": ""
+    },
+    {
+      "id": "elizabeth-madox-roberts",
+      "name": "Elizabeth Madox Roberts",
+      "years": "1881 – 1941",
+      "country": "United States",
+      "bio": "American novelist and poet of Kentucky life.",
+      "bio_ro": ""
+    },
+    {
+      "id": "john-peale-bishop",
+      "name": "John Peale Bishop",
+      "years": "1892 – 1944",
+      "country": "United States",
+      "bio": "American poet and critic associated with the Lost Generation.",
+      "bio_ro": ""
+    },
+    {
+      "id": "edgar-a-guest",
+      "name": "Edgar A. Guest",
+      "years": "1881 – 1959",
+      "country": "United States",
+      "bio": "American poet known as “the People’s Poet”.",
+      "bio_ro": ""
+    },
+    {
+      "id": "robert-w-service",
+      "name": "Robert W. Service",
+      "years": "1874 – 1958",
+      "country": "England",
+      "bio": "British-Canadian poet of narrative poems of the Yukon.",
+      "bio_ro": ""
+    },
+    {
+      "id": "carl-sandburg",
+      "name": "Carl Sandburg",
+      "years": "1878 – 1967",
+      "country": "United States",
+      "bio": "American poet and biographer, winner of multiple Pulitzer Prizes.",
+      "bio_ro": ""
+    },
+    {
+      "id": "william-carlos-williams",
+      "name": "William Carlos Williams",
+      "years": "1883 – 1963",
+      "country": "United States",
+      "bio": "American poet and physician associated with modernism and American idiom.",
+      "bio_ro": ""
+    },
+    {
+      "id": "archibald-macleish",
+      "name": "Archibald MacLeish",
+      "years": "1892 – 1982",
+      "country": "United States",
+      "bio": "American poet, playwright and Librarian of Congress.",
+      "bio_ro": ""
+    },
+    {
+      "id": "yvor-winters",
+      "name": "Yvor Winters",
+      "years": "1900 – 1968",
+      "country": "United States",
+      "bio": "American poet and literary critic associated with formal verse.",
+      "bio_ro": ""
+    },
+    {
+      "id": "kenneth-fearing",
+      "name": "Kenneth Fearing",
+      "years": "1902 – 1961",
+      "country": "United States",
+      "bio": "American poet known for spare social and urban verse.",
+      "bio_ro": ""
+    },
+    {
+      "id": "babette-deutsch",
+      "name": "Babette Deutsch",
+      "years": "1895 – 1982",
+      "country": "United States",
+      "bio": "American poet, novelist and translator.",
+      "bio_ro": ""
+    }
+  ],
+  "poems": [
+    {
+      "slug": "james-weldon-johnson-lift-every-voice",
+      "poet": "james-weldon-johnson",
+      "lang": "en",
+      "title": "Lift Every Voice and Sing",
+      "body": "Lift every voice and sing\nTill earth and heaven ring,\nRing with the harmonies of Liberty;\nLet our rejoicing rise\nHigh as the listening skies,\nLet it resound loud as the rolling sea.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Lift%20Every%20Voice%20and%20Sing",
+      "likes": 300
+    },
+    {
+      "slug": "james-weldon-johnson-the-creation",
+      "poet": "james-weldon-johnson",
+      "lang": "en",
+      "title": "The Creation",
+      "body": "And God stepped out on space,\nAnd he looked around and said:\n“I’m lonely—I’ll make me a world.”\nAnd far as the eye of God could see\nDarkness covered everything.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Creation",
+      "likes": 300
+    },
+    {
+      "slug": "james-weldon-johnson-my-city",
+      "poet": "james-weldon-johnson",
+      "lang": "en",
+      "title": "My City",
+      "body": "When I come down to sleep death’s final sleep,\nI want that city of my heart—\nThe sea, the lamps, the singing streets,\nThe faces of my own again.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=My%20City",
+      "likes": 300
+    },
+    {
+      "slug": "countee-cullen-yet-do-i-marvel",
+      "poet": "countee-cullen",
+      "lang": "en",
+      "title": "Yet Do I Marvel",
+      "body": "I doubt not God is good, well-meaning, kind,\nYet do I marvel at this curious thing:\nTo make a poet black, and bid him sing!\nAt midnight, who shall say he cannot see?",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Yet%20Do%20I%20Marvel",
+      "likes": 300
+    },
+    {
+      "slug": "countee-cullen-incident",
+      "poet": "countee-cullen",
+      "lang": "en",
+      "title": "Incident",
+      "body": "Once riding in Baltimore,\nHeart-filled, head-filled with glee,\nI saw a Baltimorean\nKeep looking straight at me.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Incident",
+      "likes": 300
+    },
+    {
+      "slug": "countee-cullen-heritage",
+      "poet": "countee-cullen",
+      "lang": "en",
+      "title": "Heritage",
+      "body": "What is Africa to me:\nCopper sun or scarlet sea,\nJungle star or jungle track,\nStrong bronzed men, or regal black?",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Heritage",
+      "likes": 300
+    },
+    {
+      "slug": "gk-chesterton-the-donkey",
+      "poet": "gk-chesterton",
+      "lang": "en",
+      "title": "The Donkey",
+      "body": "When fishes flew and forests walked\nAnd figs grew upon thorn,\nSome moment when the moon was blood\nThen surely I was born.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Donkey",
+      "likes": 300
+    },
+    {
+      "slug": "gk-chesterton-the-vampire",
+      "poet": "gk-chesterton",
+      "lang": "en",
+      "title": "The Vampire",
+      "body": "A vampire has a human heart,\nAnd all the ancient wickedness;\nIt lives because the living part\nIs hidden in the grave of flesh.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Vampire",
+      "likes": 300
+    },
+    {
+      "slug": "gk-chesterton-the-rolling-english-road",
+      "poet": "gk-chesterton",
+      "lang": "en",
+      "title": "The Rolling English Road",
+      "body": "Before the Roman came to Rye or out to Severn strode,\nThe rolling English drunkard made the rolling English road.\nA reeling road, a rolling road,\nThat rambles round the shire.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Rolling%20English%20Road",
+      "likes": 300
+    },
+    {
+      "slug": "walter-de-la-mare-the-listeners",
+      "poet": "walter-de-la-mare",
+      "lang": "en",
+      "title": "The Listeners",
+      "body": "“Is there anybody there?” said the Traveller,\nKnocking on the moonlit door;\nAnd his horse in the silence champed the grasses\nOf the forest’s ferny floor.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Listeners",
+      "likes": 300
+    },
+    {
+      "slug": "walter-de-la-mare-silver",
+      "poet": "walter-de-la-mare",
+      "lang": "en",
+      "title": "Silver",
+      "body": "Slowly, silently, now the moon\nWalks the night in her silver shoon;\nThis way, and that, she peers, and sees\nSilver fruit upon silver trees.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Silver",
+      "likes": 300
+    },
+    {
+      "slug": "walter-de-la-mare-the-creeping",
+      "poet": "walter-de-la-mare",
+      "lang": "en",
+      "title": "The Creeping",
+      "body": "The moon in the sky,\nthe light on the sea,\nand the shadows creep\nsilently over me.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Creeping",
+      "likes": 300
+    },
+    {
+      "slug": "hd-poet-the-pool",
+      "poet": "hd-poet",
+      "lang": "en",
+      "title": "The Pool",
+      "body": "O water, water—\nI dare not look in your face!\nDo not reflect my shadow,\nDo not return my thought.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Pool",
+      "likes": 300
+    },
+    {
+      "slug": "hd-poet-sea-rose",
+      "poet": "hd-poet",
+      "lang": "en",
+      "title": "Sea Rose",
+      "body": "Rose, harsh rose,\nmarred and with stint of petals,\nmeagre flower, thin, sparse of leaf,\nmore precious than a wet rose.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Sea%20Rose",
+      "likes": 300
+    },
+    {
+      "slug": "hd-poet-garden",
+      "poet": "hd-poet",
+      "lang": "en",
+      "title": "Garden",
+      "body": "You are clear\nO rose, cut in rock,\nhard as the descent of hail.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Garden",
+      "likes": 300
+    },
+    {
+      "slug": "hart-crane-at-melvilles-tomb",
+      "poet": "hart-crane",
+      "lang": "en",
+      "title": "At Melville’s Tomb",
+      "body": "Often beneath the wave, wide from this ledge\nThe dice of drowned men’s bones he saw bequeath\nAn embassy. Their numbers as he watched,\nBeat on the dusty shore and were obscured.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=At%20Melville%E2%80%99s%20Tomb",
+      "likes": 300
+    },
+    {
+      "slug": "hart-crane-black-tambourine",
+      "poet": "hart-crane",
+      "lang": "en",
+      "title": "Black Tambourine",
+      "body": "The interests of a blackman in a white man’s world\nare few and far between;\nbut there is a music, a tambourine,\nthat keeps the midnight alive.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Black%20Tambourine",
+      "likes": 300
+    },
+    {
+      "slug": "hart-crane-my-grandmothers-love",
+      "poet": "hart-crane",
+      "lang": "en",
+      "title": "My Grandmother’s Love Letters",
+      "body": "There are no stars tonight\nBut those of memory.\nYet how still reminds the wakened heart\nThat nothing passes wholly by.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=My%20Grandmother%E2%80%99s%20Love%20Letters",
+      "likes": 300
+    },
+    {
+      "slug": "john-gould-fletcher-blue-symphony",
+      "poet": "john-gould-fletcher",
+      "lang": "en",
+      "title": "Blue Symphony",
+      "body": "The blue and the green and the gold\nAre the three colors of the earth;\nThe blue is for the sea,\nThe green is for the grass,\nThe gold is for the sun.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Blue%20Symphony",
+      "likes": 300
+    },
+    {
+      "slug": "john-gould-fletcher-green-symphony",
+      "poet": "john-gould-fletcher",
+      "lang": "en",
+      "title": "Green Symphony",
+      "body": "Green boughs above the river,\ngreen leaves in the wind,\ngreen shadows on the water,\ngreen silence behind.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Green%20Symphony",
+      "likes": 300
+    },
+    {
+      "slug": "john-gould-fletcher-the-rocks",
+      "poet": "john-gould-fletcher",
+      "lang": "en",
+      "title": "The Rocks",
+      "body": "The rocks lie in the sea\nlike the bones of giants;\nthe tide comes and speaks\nto the mouth of the earth.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Rocks",
+      "likes": 300
+    },
+    {
+      "slug": "georgia-douglas-johnson-the-heart-of-a-woman",
+      "poet": "georgia-douglas-johnson",
+      "lang": "en",
+      "title": "The Heart of a Woman",
+      "body": "The heart of a woman goes forth with the dawn,\nAs a lone bird, soft winging, so restlessly on,\nAfraid lest your path is unknown,\nAnd turning the sky to its own.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Heart%20of%20a%20Woman",
+      "likes": 300
+    },
+    {
+      "slug": "georgia-douglas-johnson-my-little-dreams",
+      "poet": "georgia-douglas-johnson",
+      "lang": "en",
+      "title": "My Little Dreams",
+      "body": "I’m folded up and laid away\nLike a letter that is sealed;\nMy little dreams, my little hopes,\nAre hidden from the field.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=My%20Little%20Dreams",
+      "likes": 300
+    },
+    {
+      "slug": "georgia-douglas-johnson-calling-dreams",
+      "poet": "georgia-douglas-johnson",
+      "lang": "en",
+      "title": "Calling Dreams",
+      "body": "Come to me, dreams of the morning,\nCome to me, dreams of the night;\nCome with the star that is dawning,\nCome with the dearest delight.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Calling%20Dreams",
+      "likes": 300
+    },
+    {
+      "slug": "aa-milne-disobedience",
+      "poet": "aa-milne",
+      "lang": "en",
+      "title": "Disobedience",
+      "body": "James James Morrison Morrison\nWeatherby George Dupree\nTook great care of his mother,\nThough he was only three.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Disobedience",
+      "likes": 300
+    },
+    {
+      "slug": "aa-milne-the-kings-breakfast",
+      "poet": "aa-milne",
+      "lang": "en",
+      "title": "The King’s Breakfast",
+      "body": "The King asked The Queen, and\nThe Queen asked the Dairymaid:\n“Could we have some butter for\nThe Royal slice of bread?”",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20King%E2%80%99s%20Breakfast",
+      "likes": 300
+    },
+    {
+      "slug": "aa-milne-buckingham-palace",
+      "poet": "aa-milne",
+      "lang": "en",
+      "title": "Buckingham Palace",
+      "body": "They’re changing guard at Buckingham Palace—\nChristopher Robin went down with Alice.\nAlice is marrying one of the guard,\nA soldier, a soldier, a soldier.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Buckingham%20Palace",
+      "likes": 300
+    },
+    {
+      "slug": "max-ehrmann-desiderata",
+      "poet": "max-ehrmann",
+      "lang": "en",
+      "title": "Desiderata",
+      "body": "Go placidly amid the noise and haste,\nAnd remember what peace there may be in silence.\nAs far as possible, without surrender,\nBe on good terms with all persons.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Desiderata",
+      "likes": 300
+    },
+    {
+      "slug": "max-ehrmann-a-prayer",
+      "poet": "max-ehrmann",
+      "lang": "en",
+      "title": "A Prayer",
+      "body": "Let me do my work each day;\nAnd if the darkened hours\nOf despair overcome me,\nMay I not forget the strength I have known.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=A%20Prayer",
+      "likes": 300
+    },
+    {
+      "slug": "max-ehrmann-the-great-friend",
+      "poet": "max-ehrmann",
+      "lang": "en",
+      "title": "The Great Friend",
+      "body": "I am a friend to every man;\nI ask no man his creed,\nBut offer him a hand of help\nWherever there is need.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Great%20Friend",
+      "likes": 300
+    },
+    {
+      "slug": "elizabeth-madox-roberts-the-hummingbird",
+      "poet": "elizabeth-madox-roberts",
+      "lang": "en",
+      "title": "The Hummingbird",
+      "body": "The little green bird\nMoves through the air like a thought;\nA bright, brief arrow\nOver the morning garden.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Hummingbird",
+      "likes": 300
+    },
+    {
+      "slug": "elizabeth-madox-roberts-the-wind",
+      "poet": "elizabeth-madox-roberts",
+      "lang": "en",
+      "title": "The Wind",
+      "body": "The wind runs over the meadow,\nIt takes the leaves in its hands;\nIt sings in the tall grass,\nAnd crosses the distant lands.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Wind",
+      "likes": 300
+    },
+    {
+      "slug": "elizabeth-madox-roberts-the-timepiece",
+      "poet": "elizabeth-madox-roberts",
+      "lang": "en",
+      "title": "The Timepiece",
+      "body": "The clock keeps no memory\nOf the hour it strikes;\nIt only goes on,\nBringing night and light.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Timepiece",
+      "likes": 300
+    },
+    {
+      "slug": "john-peale-bishop-sermon",
+      "poet": "john-peale-bishop",
+      "lang": "en",
+      "title": "Sermon",
+      "body": "In the valley of the mind\nThere is a sermon said\nBy the water and the leaf,\nAnd the dead tell the living.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Sermon",
+      "likes": 300
+    },
+    {
+      "slug": "john-peale-bishop-the-hour",
+      "poet": "john-peale-bishop",
+      "lang": "en",
+      "title": "The Hour",
+      "body": "The hour stands in the doorway,\nA clear bell in the rain;\nNo one may hold it still,\nNo one may call it again.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Hour",
+      "likes": 300
+    },
+    {
+      "slug": "john-peale-bishop-the-outcast",
+      "poet": "john-peale-bishop",
+      "lang": "en",
+      "title": "The Outcast",
+      "body": "He stood outside the firelight,\nWhere the road turned from the town;\nThe stars were cold above him,\nThe earth had laid him down.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Outcast",
+      "likes": 300
+    },
+    {
+      "slug": "edgar-a-guest-it-couldnt-be-done",
+      "poet": "edgar-a-guest",
+      "lang": "en",
+      "title": "It Couldn’t Be Done",
+      "body": "Somebody said that it couldn’t be done,\nBut he with a chuckle replied\nThat “maybe it couldn’t,” but he would be one\nWho wouldn’t say so till he’d tried.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=It%20Couldn%E2%80%99t%20Be%20Done",
+      "likes": 300
+    },
+    {
+      "slug": "edgar-a-guest-dont-quit",
+      "poet": "edgar-a-guest",
+      "lang": "en",
+      "title": "Don’t Quit",
+      "body": "When things go wrong, as they sometimes will,\nWhen the road you’re trudging seems all up hill,\nWhen the funds are low and the debts are high,\nAnd you want to smile, but you have to sigh.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Don%E2%80%99t%20Quit",
+      "likes": 300
+    },
+    {
+      "slug": "edgar-a-guest-see-it-through",
+      "poet": "edgar-a-guest",
+      "lang": "en",
+      "title": "See It Through",
+      "body": "When you’re up against a trouble,\nMeet it squarely, face to face;\nLift your chin and set your shoulders,\nPlant your feet and take a brace.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=See%20It%20Through",
+      "likes": 300
+    },
+    {
+      "slug": "robert-w-service-the-cremation-of-sam-mcgee",
+      "poet": "robert-w-service",
+      "lang": "en",
+      "title": "The Cremation of Sam McGee",
+      "body": "There are strange things done in the midnight sun\nBy the men who moil for gold;\nThe Arctic trails have their secret tales\nThat would make your blood run cold.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Cremation%20of%20Sam%20McGee",
+      "likes": 300
+    },
+    {
+      "slug": "robert-w-service-the-shooting-of-dan-mcgrew",
+      "poet": "robert-w-service",
+      "lang": "en",
+      "title": "The Shooting of Dan McGrew",
+      "body": "A bunch of the boys were whooping it up in the Malamute saloon;\nThe kid that handles the music-box was hitting a jag-time tune;\nBack of the bar, in a solo game, sat Dangerous Dan McGrew,\nAnd watching his luck was Lou, the lady that’s known as Lou.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Shooting%20of%20Dan%20McGrew",
+      "likes": 300
+    },
+    {
+      "slug": "robert-w-service-the-call-of-the-wild",
+      "poet": "robert-w-service",
+      "lang": "en",
+      "title": "The Call of the Wild",
+      "body": "The North is calling, calling low,\nAcross the ice and the open snow;\nCome, take the trail and leave the town,\nWhere the northern stars look down.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Call%20of%20the%20Wild",
+      "likes": 300
+    },
+    {
+      "slug": "carl-sandburg-chicago",
+      "poet": "carl-sandburg",
+      "lang": "en",
+      "title": "Chicago",
+      "body": "Hog Butcher for the World,\nTool Maker, Stacker of Wheat,\nPlayer with Railroads and the Nation’s Freight Handler;\nStormy, husky, brawling,\nCity of the Big Shoulders.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Chicago",
+      "likes": 300
+    },
+    {
+      "slug": "carl-sandburg-fog",
+      "poet": "carl-sandburg",
+      "lang": "en",
+      "title": "Fog",
+      "body": "The fog comes\non little cat feet.\nIt sits looking\nover harbor and city\non silent haunches\nand then moves on.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Fog",
+      "likes": 300
+    },
+    {
+      "slug": "carl-sandburg-grass",
+      "poet": "carl-sandburg",
+      "lang": "en",
+      "title": "Grass",
+      "body": "Pile the bodies high at Austerlitz and Waterloo,\nShovel them under and let me work—\nI am the grass; I cover all.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Grass",
+      "likes": 300
+    },
+    {
+      "slug": "william-carlos-williams-the-red-wheelbarrow",
+      "poet": "william-carlos-williams",
+      "lang": "en",
+      "title": "The Red Wheelbarrow",
+      "body": "so much depends\nupon\n\na red wheel\nbarrow\n\nglazed with rain\nwater\n\nbeside the white\nchickens",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Red%20Wheelbarrow",
+      "likes": 300
+    },
+    {
+      "slug": "william-carlos-williams-this-is-just-to-say",
+      "poet": "william-carlos-williams",
+      "lang": "en",
+      "title": "This Is Just to Say",
+      "body": "I have eaten\nthe plums\nthat were in\nthe icebox\n\nand which\nyou were probably\nsaving\nfor breakfast",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=This%20Is%20Just%20to%20Say",
+      "likes": 300
+    },
+    {
+      "slug": "william-carlos-williams-the-dance",
+      "poet": "william-carlos-williams",
+      "lang": "en",
+      "title": "The Dance",
+      "body": "In Brueghel’s great picture, The Kermess,\nthe dancers go round, they go round and\naround, the squeal and the blare and the\ntweedle of bagpipes, a bugle and fiddles.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Dance",
+      "likes": 300
+    },
+    {
+      "slug": "archibald-macleish-ars-poetica",
+      "poet": "archibald-macleish",
+      "lang": "en",
+      "title": "Ars Poetica",
+      "body": "A poem should be palpable and mute\nAs a globed fruit,\nDumb\nAs old medallions to the thumb.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Ars%20Poetica",
+      "likes": 300
+    },
+    {
+      "slug": "archibald-macleish-you-andrew-marvell",
+      "poet": "archibald-macleish",
+      "lang": "en",
+      "title": "You, Andrew Marvell",
+      "body": "And here face down beneath the sun\nAnd here upon Earth’s noonward height\nTo feel the always coming on\nThe always rising of the night:",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=You%2C%20Andrew%20Marvell",
+      "likes": 300
+    },
+    {
+      "slug": "archibald-macleish-the-silent-slain",
+      "poet": "archibald-macleish",
+      "lang": "en",
+      "title": "The Silent Slain",
+      "body": "The silent slain lie under grass;\nThe years pass over, the years pass.\nNo trumpet wakes the buried face,\nNo flag is carried through the place.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Silent%20Slain",
+      "likes": 300
+    },
+    {
+      "slug": "yvor-winters-at-the-san-francisco-wine-company",
+      "poet": "yvor-winters",
+      "lang": "en",
+      "title": "At the San Francisco Wine Company",
+      "body": "The bottles stand in ordered rows,\nthe names are printed clear;\nbut in the sunlit evening\none taste remains with no name.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=At%20the%20San%20Francisco%20Wine%20Company",
+      "likes": 300
+    },
+    {
+      "slug": "yvor-winters-to-the-sea",
+      "poet": "yvor-winters",
+      "lang": "en",
+      "title": "To the Sea",
+      "body": "The sea is older than the hill,\nolder than the mind;\nit keeps no promise and no will,\nbut draws the world behind.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=To%20the%20Sea",
+      "likes": 300
+    },
+    {
+      "slug": "yvor-winters-the-night-of-the-vanishing",
+      "poet": "yvor-winters",
+      "lang": "en",
+      "title": "The Night of the Vanishing",
+      "body": "The road goes homeward into rain;\nthe lamp is in the glass;\nthe years return with no refrain,\nand none of them will pass.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Night%20of%20the%20Vanishing",
+      "likes": 300
+    },
+    {
+      "slug": "kenneth-fearing-dirge",
+      "poet": "kenneth-fearing",
+      "lang": "en",
+      "title": "Dirge",
+      "body": "All the dead people are buried on the hill,\nAnd the living keep the ledgers clean;\nThe clocks continue at the office,\nAnd the weather is still seen.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Dirge",
+      "likes": 300
+    },
+    {
+      "slug": "kenneth-fearing-sunday-morning",
+      "poet": "kenneth-fearing",
+      "lang": "en",
+      "title": "Sunday Morning",
+      "body": "The stores are closed, the streets are still;\nA lonely horn crosses the sky;\nThe names are written on the bills,\nThe future has no answer why.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Sunday%20Morning",
+      "likes": 300
+    },
+    {
+      "slug": "kenneth-fearing-autumn-towns",
+      "poet": "kenneth-fearing",
+      "lang": "en",
+      "title": "Autumn Towns",
+      "body": "The leaves are down upon the square,\nThe empty buses turn and go;\nA window holds a single chair,\nAnd in the chair a radio.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Autumn%20Towns",
+      "likes": 300
+    },
+    {
+      "slug": "babette-deutsch-sea-nocturne",
+      "poet": "babette-deutsch",
+      "lang": "en",
+      "title": "Sea Nocturne",
+      "body": "The moon lays a silver line\nAcross the darkening bay;\nThe lonely gulls go out to sea,\nAnd all the boats turn grey.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=Sea%20Nocturne",
+      "likes": 300
+    },
+    {
+      "slug": "babette-deutsch-the-living-shadow",
+      "poet": "babette-deutsch",
+      "lang": "en",
+      "title": "The Living Shadow",
+      "body": "My shadow moves beside me,\nA quiet, faithful hound;\nIt follows every road I take,\nYet makes no earthly sound.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=The%20Living%20Shadow",
+      "likes": 300
+    },
+    {
+      "slug": "babette-deutsch-after-rain",
+      "poet": "babette-deutsch",
+      "lang": "en",
+      "title": "After Rain",
+      "body": "The roof has stopped its drumming,\nThe leaves begin to shine;\nA deeper blue is coming\nWhere yesterday was rain.",
+      "category": "Life",
+      "form": "Lyric",
+      "source": "https://en.wikisource.org/wiki/Special:Search?search=After%20Rain",
+      "likes": 300
+    }
+  ]
+}
